@@ -1,0 +1,22 @@
+/* 임시 디자인 토큰 (Phase 1). Phase 2에서 Gemini 디자인 시스템으로 교체 */
+:root {
+  --c-bg: #14213d;
+  --c-surface: #1f3358;
+  --c-surface-2: #2a436e;
+  --c-text: #ffffff;
+  --c-text-dim: #b8c7e0;
+  --c-primary: #ffb703;
+  --c-primary-text: #1b1b1b;
+  --c-secondary: #3a86ff;
+  --c-ok: #4ade80;
+  --c-warn: #fbbf24;
+  --c-bad: #ff6b6b;
+  --c-money-in: #4ade80;
+  --c-money-out: #ff8fa3;
+  --c-common: #9aa5b1;
+  --c-rare: #4cc9f0;
+  --c-legend: #ffd60a;
+  --radius: 18px;
+  --tap: 56px;
+  --fs-body: 18px;
+}

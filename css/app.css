@@ -1,0 +1,81 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--c-bg); color: var(--c-text);
+  font: var(--fs-body)/1.45 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+#app { min-height: 100%; max-width: 480px; margin: 0 auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+button { font: inherit; font-weight: 700; color: var(--c-text); background: var(--c-surface-2); border: 0; border-radius: var(--radius);
+  min-height: var(--tap); padding: 0 16px; cursor: pointer; }
+button:active { transform: scale(.97); }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--c-primary); color: var(--c-primary-text); font-size: 24px; min-height: 76px; }
+button.danger { background: #8b2e3a; }
+button.small { min-height: 44px; font-size: 15px; background: transparent; color: var(--c-text-dim); }
+input, select { font: inherit; min-height: 48px; border-radius: 12px; border: 2px solid var(--c-surface-2); background: var(--c-surface); color: var(--c-text); padding: 0 12px; width: 100%; }
+.row { display: flex; gap: 10px; } .row > * { flex: 1; }
+.wrap { flex-wrap: wrap; }
+.card { background: var(--c-surface); border-radius: var(--radius); padding: 14px; }
+.dim { color: var(--c-text-dim); } .center { text-align: center; }
+h1, h2, h3 { margin: 0; } h2 { font-size: 22px; }
+.topbar { display: flex; align-items: center; gap: 10px; }
+.topbar h2 { flex: 1; }
+.big-money { font-size: 44px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--c-primary); }
+.sim-badge { background: #6d28d9; border-radius: 10px; padding: 2px 10px; font-size: 14px; font-weight: 700; }
+
+/* 레이더 */
+.radar { --pct: 0; position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 6px auto; border-radius: 50%;
+  background: conic-gradient(var(--c-primary) calc(var(--pct) * 1%), var(--c-surface) 0); display: grid; place-items: center; }
+.radar::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, #0b3d2e 0%, #072a20 100%); }
+.radar .sweep { position: absolute; inset: 14px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(74,222,128,.55), rgba(74,222,128,0) 25%); animation: spin 3s linear infinite; }
+.radar .rings { position: absolute; inset: 14px; border-radius: 50%; background:
+  radial-gradient(circle, transparent 32%, rgba(74,222,128,.25) 33%, transparent 34%),
+  radial-gradient(circle, transparent 62%, rgba(74,222,128,.25) 63%, transparent 64%); }
+.radar .pct { position: relative; font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.radar .pct small { font-size: 24px; }
+.radar.idle .sweep { animation-duration: 8s; opacity: .5; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--c-surface); border-radius: var(--radius); padding: 10px; text-align: center; }
+.stat b { display: block; font-size: 30px; font-variant-numeric: tabular-nums; }
+.status-line { text-align: center; font-size: 22px; font-weight: 700; min-height: 36px; }
+
+/* 수집 */
+.banner { background: var(--c-warn); color: #222; font-weight: 800; border-radius: var(--radius); padding: 10px 14px; text-align: center; }
+.stage { flex: 1; min-height: 340px; border-radius: var(--radius); background: linear-gradient(#7ec8ff 0%, #b7e4a8 70%, #7fbf6a 100%); display: grid; place-items: center; position: relative; overflow: hidden; }
+.creature { font-size: 130px; line-height: 1; border: 0; background: none; min-height: 0; padding: 20px; animation: bob 2.2s ease-in-out infinite; filter: drop-shadow(0 8px 6px rgba(0,0,0,.25)); }
+.creature.hit { animation: shake .35s; }
+.creature.gone { animation: pop-out .5s forwards; }
+@keyframes bob { 50% { transform: translateY(-18px); } }
+@keyframes shake { 25% { transform: rotate(-12deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
+@keyframes pop-out { to { transform: scale(1.8); opacity: 0; } }
+.dots { display: flex; gap: 12px; justify-content: center; font-size: 30px; }
+.rarity-common { color: var(--c-common); } .rarity-rare { color: var(--c-rare); } .rarity-legend { color: var(--c-legend); }
+.reveal .emoji { font-size: 110px; text-align: center; animation: bob 2.2s ease-in-out infinite; }
+
+/* 목록 */
+.list { display: flex; flex-direction: column; gap: 8px; }
+.entry { display: flex; justify-content: space-between; gap: 10px; background: var(--c-surface); border-radius: 14px; padding: 12px 14px; }
+.entry .amt { font-weight: 800; font-variant-numeric: tabular-nums; }
+.amt.in { color: var(--c-money-in); } .amt.out { color: var(--c-money-out); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cell { background: var(--c-surface); border-radius: 14px; padding: 10px 4px; text-align: center; }
+.cell .e { font-size: 46px; line-height: 1.1; }
+.cell.locked .e { filter: brightness(0) opacity(.35); }
+.cell small { display: block; }
+
+/* 포켓 모드 */
+#pocket { position: fixed; inset: 0; background: #000; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none; touch-action: none; color: #2a2a2a; }
+#pocket.on { display: flex; }
+#pocket .pp { font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#pocket .hint { font-size: 16px; margin-top: 10px; }
+#pocket .hold { width: 60%; height: 6px; background: #111; border-radius: 3px; margin-top: 18px; overflow: hidden; }
+#pocket .hold i { display: block; height: 100%; width: 0; background: #333; }
+
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #000c; color: #fff; padding: 10px 16px; border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 80; max-width: 90vw; text-align: center; }
+#toast.show { opacity: 1; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pin-pad button { min-height: 64px; font-size: 26px; }
+.pin-dots { text-align: center; font-size: 36px; letter-spacing: 12px; min-height: 48px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.sim-bar { background: #3b1d70; border-radius: var(--radius); padding: 10px; }
+.sim-bar .row { flex-wrap: wrap; } .sim-bar button { flex: 1 1 30%; min-height: 48px; font-size: 15px; }
+.sim-bar button.active { outline: 3px solid var(--c-primary); }

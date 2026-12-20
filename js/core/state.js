@@ -2,7 +2,7 @@
 import { SCHEMA_VERSION, defaultSettings } from './defaults.js';
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [] };
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null }; // pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -37,7 +37,7 @@ export function migrate(raw, nowMs) {
     ...s,
     settings: { ...defaultSettings(), ...(s.settings || {}) },
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...p })),
   };
 }
 
