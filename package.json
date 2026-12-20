@@ -1,0 +1,1 @@
+{ "name": "dragon-radar-bank", "private": true, "type": "module", "scripts": { "test": "node --test" } }

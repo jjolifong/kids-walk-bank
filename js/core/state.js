@@ -1,0 +1,73 @@
+// 상태 구조·마이그레이션·직렬화 (순수 함수 — 저장소 접근은 js/device/storage.js)
+import { SCHEMA_VERSION, defaultSettings } from './defaults.js';
+
+export function createProfile(id, name, avatar) {
+  return { id, name, avatar, ledger: [], collection: {}, missions: [] };
+}
+
+export function createInitialState(nowMs) {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    createdAt: nowMs,
+    settings: defaultSettings(),
+    parent: { pinHash: null },       // SHA-256 해시만 저장
+    activeProfileId: 'p1',
+    profiles: [createProfile('p1', '용사', '🦖')],
+  };
+}
+
+// 구버전 → 현재 버전. 아직 v1뿐이라 검증·누락 필드 보정만 한다.
+// 구조를 바꿀 때는 여기에 (from → to) 단계 함수를 추가한다.
+const MIGRATIONS = {
+  // 예) 1: (s) => ({ ...s, schemaVersion: 2, ... }),
+};
+
+export function migrate(raw, nowMs) {
+  if (!raw || typeof raw !== 'object') return createInitialState(nowMs);
+  let s = raw;
+  if (!Number.isInteger(s.schemaVersion)) throw new Error('schemaVersion missing');
+  if (s.schemaVersion > SCHEMA_VERSION) throw new Error('state is newer than this app');
+  while (s.schemaVersion < SCHEMA_VERSION) {
+    const step = MIGRATIONS[s.schemaVersion];
+    if (!step) throw new Error('no migration from ' + s.schemaVersion);
+    s = step(s);
+  }
+  // 누락 필드 보정 (기존 데이터는 그대로 유지)
+  return {
+    ...s,
+    settings: { ...defaultSettings(), ...(s.settings || {}) },
+    parent: { pinHash: null, ...(s.parent || {}) },
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], ...p })),
+  };
+}
+
+export function serialize(state) {
+  return JSON.stringify(state);
+}
+
+export function parse(text, nowMs) {
+  return migrate(JSON.parse(text), nowMs);
+}
+
+export function activeProfile(state) {
+  return state.profiles.find((p) => p.id === state.activeProfileId) || state.profiles[0];
+}
+
+// 불변 업데이트: 활성 프로필을 fn으로 바꾼 새 상태
+export function updateActiveProfile(state, fn) {
+  const id = activeProfile(state).id;
+  return { ...state, profiles: state.profiles.map((p) => (p.id === id ? fn(p) : p)) };
+}
+
+// 로컬 날짜 키 (하루 미션 횟수 계산용)
+export function dateKey(ms) {
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// 오늘 치른 실제(시뮬 제외) 미션 횟수
+export function missionsToday(profile, nowMs) {
+  const key = dateKey(nowMs);
+  return profile.missions.filter((m) => !m.sim && dateKey(m.endedAt) === key).length;
+}
