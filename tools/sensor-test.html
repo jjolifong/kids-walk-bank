@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>센서 시험 (Phase 0)</title>
+<style>
+  :root { --bg:#10151c; --fg:#eef3f8; --mute:#8fa1b3; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --card:#1b2430; --btn:#2f6fed; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:12px; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui, "Malgun Gothic", sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--mute); font-size:13px; margin-bottom:10px; }
+  .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  button { min-height:56px; padding:0 14px; border:0; border-radius:12px; background:var(--btn); color:#fff; font:inherit; font-weight:700; flex:1 1 140px; }
+  button.alt { background:#3a4656; }
+  button.stop { background:#c0392b; }
+  button:disabled { opacity:.4; }
+  .grid { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-variant-numeric:tabular-nums; }
+  .grid dt { color:var(--mute); }
+  .grid dd { margin:0; font-weight:700; text-align:right; }
+  .big { font-size:34px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  #log { font:12px/1.5 ui-monospace, monospace; max-height:180px; overflow:auto; white-space:pre-wrap; color:var(--mute); }
+  label { display:flex; align-items:center; gap:8px; }
+</style>
+</head>
+<body>
+<h1>🛰️ 센서 시험 <small style="color:var(--mute);font-size:13px">Phase 0</small></h1>
+<div class="sub">https(또는 localhost)에서만 GPS가 동작합니다. 시험 시작 → 화면을 켠 채 주머니에 넣고 10분 걷기 → 기록 내려받기.</div>
+
+<div class="card">
+  <div class="big" id="elapsed">00:00</div>
+  <div class="row" style="margin-top:8px">
+    <button id="btnStart">▶ 시험 시작</button>
+    <button id="btnStop" class="stop" disabled>■ 정지</button>
+  </div>
+  <div class="sub" style="margin-top:8px" id="gpsStatus">대기 중</div>
+</div>
+
+<div class="card">
+  <dl class="grid">
+    <dt>위도</dt><dd id="lat">-</dd>
+    <dt>경도</dt><dd id="lon">-</dd>
+    <dt>정확도 accuracy (m)</dt><dd id="acc">-</dd>
+    <dt>기기 speed (km/h)</dt><dd id="spd">-</dd>
+    <dt>계산 속도 (km/h)</dt><dd id="calc">-</dd>
+    <dt>방향 heading</dt><dd id="hdg">-</dd>
+    <dt>측정 간격 (초)</dt><dd id="dt">-</dd>
+    <dt>기록 수</dt><dd id="count">0</dd>
+  </dl>
+</div>
+
+<div class="card">
+  <dl class="grid">
+    <dt>Wake Lock 지원</dt><dd id="wlSupport">-</dd>
+    <dt>Wake Lock 상태</dt><dd id="wlState">꺼짐</dd>
+    <dt>화면 가시성</dt><dd id="vis">-</dd>
+    <dt>Wake Lock 해제 횟수</dt><dd id="wlReleases">0</dd>
+  </dl>
+  <div class="row" style="margin-top:8px">
+    <button id="btnWl" class="alt">화면 켜짐 유지 요청</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sub">소리·진동·음성 시험 (버튼을 눌러야 소리가 납니다)</div>
+  <div class="row">
+    <button class="alt" id="btnBeep">🔔 띠링</button>
+    <button class="alt" id="btnRadar">📡 삐빅</button>
+    <button class="alt" id="btnWarn">⚠️ 경고음</button>
+    <button class="alt" id="btnVib">📳 진동</button>
+    <button class="alt" id="btnVibLong">📳 길게-짧게-길게</button>
+    <button class="alt" id="btnTts">🗣️ 음성</button>
+  </div>
+  <div class="sub" id="capInfo" style="margin-top:8px"></div>
+  <label style="margin-top:6px"><input type="checkbox" id="autoBeep"> 시험 중 30초마다 띠링+진동 (주머니 속 소리 확인용)</label>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="btnCsv">💾 CSV 내려받기</button>
+    <button id="btnClear" class="alt">기록 지우기</button>
+  </div>
+  <div class="sub" style="margin-top:8px">기록은 자동으로 이 기기에 임시 저장됩니다(앱이 꺼져도 남음).</div>
+  <div id="log"></div>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const STORE_KEY = 'sensorTestLog.v1';
+const HEADER = ['iso_time','elapsed_s','lat','lon','accuracy_m','device_speed_kmh','calc_speed_kmh','heading','altitude','wake_lock','visibility'];
+
+let rows = [];            // CSV 행(배열)
+let watchId = null;
+let startMs = 0;
+let timerId = null;
+let lastFix = null;       // {lat, lon, t}
+let wakeLock = null;
+let wlReleases = 0;
+let audioCtx = null;
+let autoTimer = null;
+
+// 이전 기록 복구
+try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); if (Array.isArray(saved)) rows = saved; } catch (e) { /* 무시 */ }
+$('count').textContent = rows.length;
+
+function log(msg) {
+  const el = $('log');
+  el.textContent = new Date().toLocaleTimeString('ko-KR') + ' ' + msg + '\n' + el.textContent;
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(rows)); } catch (e) { /* 용량 초과 등 무시 */ } }
+
+// 두 좌표 사이 거리(m) — 하버사인
+function haversine(a, b) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+const fmt = (v, d = 1) => (v == null || Number.isNaN(v)) ? '-' : v.toFixed(d);
+const mmss = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+/* ---------- GPS ---------- */
+function onPosition(pos) {
+  const c = pos.coords, t = pos.timestamp;
+  const cur = { lat: c.latitude, lon: c.longitude, t };
+  let calc = null, dt = null;
+  if (lastFix) {
+    dt = (t - lastFix.t) / 1000;
+    if (dt > 0) calc = haversine(lastFix, cur) / dt * 3.6;
+  }
+  lastFix = cur;
+  const devKmh = c.speed == null ? null : c.speed * 3.6;
+  $('lat').textContent = c.latitude.toFixed(6);
+  $('lon').textContent = c.longitude.toFixed(6);
+  $('acc').textContent = fmt(c.accuracy, 1);
+  $('acc').className = c.accuracy <= 25 ? 'ok' : 'bad';
+  $('spd').textContent = fmt(devKmh);
+  $('calc').textContent = fmt(calc);
+  $('hdg').textContent = fmt(c.heading, 0);
+  $('dt').textContent = fmt(dt);
+  $('gpsStatus').textContent = 'GPS 수신 중';
+  $('gpsStatus').className = 'sub ok';
+  rows.push([
+    new Date(t).toISOString(), ((Date.now() - startMs) / 1000).toFixed(1),
+    c.latitude.toFixed(7), c.longitude.toFixed(7), fmt(c.accuracy, 1),
+    devKmh == null ? '' : devKmh.toFixed(2), calc == null ? '' : calc.toFixed(2),
+    c.heading == null ? '' : c.heading.toFixed(0), c.altitude == null ? '' : c.altitude.toFixed(1),
+    wakeLock ? 'on' : 'off', document.visibilityState,
+  ]);
+  $('count').textContent = rows.length;
+  save();
+}
+function onGpsError(err) {
+  const m = { 1: '위치 권한이 거부됐어요', 2: '위치를 알 수 없어요', 3: '시간 초과' }[err.code] || err.message;
+  $('gpsStatus').textContent = 'GPS 오류: ' + m;
+  $('gpsStatus').className = 'sub bad';
+  log('GPS 오류 ' + err.code + ' ' + err.message);
+}
+
+async function start() {
+  if (!('geolocation' in navigator)) { $('gpsStatus').textContent = '이 브라우저는 GPS를 지원하지 않아요'; return; }
+  ensureAudio();           // 사용자 터치 시점에 오디오 열기
+  await requestWakeLock();
+  if (rows.length && !confirm('이전 기록이 있어요. 이어서 기록할까요? (취소 = 이전 기록 지우고 새로 시작)')) rows = [];
+  startMs = Date.now();
+  lastFix = null;
+  watchId = navigator.geolocation.watchPosition(onPosition, onGpsError, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  timerId = setInterval(() => { $('elapsed').textContent = mmss((Date.now() - startMs) / 1000); }, 500);
+  $('btnStart').disabled = true; $('btnStop').disabled = false;
+  $('gpsStatus').textContent = 'GPS 신호 찾는 중…';
+  log('시험 시작');
+  setAuto();
+}
+function stop() {
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  watchId = null; clearInterval(timerId); clearInterval(autoTimer);
+  releaseWakeLock();
+  $('btnStart').disabled = false; $('btnStop').disabled = true;
+  $('gpsStatus').textContent = '정지됨';
+  $('gpsStatus').className = 'sub';
+  log('시험 정지 (기록 ' + rows.length + '개)');
+}
+
+/* ---------- Wake Lock ---------- */
+$('wlSupport').textContent = 'wakeLock' in navigator ? '지원' : '미지원';
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator)) { log('Wake Lock 미지원'); return; }
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; wlReleases++; renderWl(); log('Wake Lock 해제됨'); });
+    log('Wake Lock 켜짐');
+  } catch (e) { log('Wake Lock 실패: ' + e.message); }
+  renderWl();
+}
+function releaseWakeLock() { if (wakeLock) wakeLock.release(); }
+function renderWl() {
+  $('wlState').textContent = wakeLock ? '켜짐' : '꺼짐';
+  $('wlState').className = wakeLock ? 'ok' : 'warn';
+  $('wlReleases').textContent = wlReleases;
+}
+document.addEventListener('visibilitychange', () => {
+  $('vis').textContent = document.visibilityState;
+  log('화면 가시성: ' + document.visibilityState);
+  // 탭이 다시 보이면 Wake Lock 재요청 (시험 중일 때만)
+  if (document.visibilityState === 'visible' && watchId != null && !wakeLock) requestWakeLock();
+});
+$('vis').textContent = document.visibilityState;
+$('btnWl').onclick = () => (wakeLock ? releaseWakeLock() : requestWakeLock());
+renderWl();
+
+/* ---------- 소리 · 진동 · 음성 ---------- */
+function ensureAudio() {
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, startSec, durSec, type = 'sine', vol = 0.35) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  const t0 = ctx.currentTime + startSec;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + durSec);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + durSec + 0.05);
+}
+const sounds = {
+  ding:  () => { tone(1320, 0, 0.18); tone(1760, 0.12, 0.25); },
+  radar: () => { for (let i = 0; i < 3; i++) tone(1000, i * 0.28, 0.16, 'square', 0.25); },
+  warn:  () => { tone(330, 0, 0.3, 'sawtooth', 0.25); tone(247, 0.3, 0.4, 'sawtooth', 0.25); },
+};
+const vibrate = (p) => ('vibrate' in navigator) ? navigator.vibrate(p) : false;
+$('capInfo').textContent = '진동 API: ' + ('vibrate' in navigator ? '지원' : '미지원(iOS·일부 PC)') +
+  ' / 음성(TTS): ' + ('speechSynthesis' in window ? '지원' : '미지원');
+function speak(text) {
+  if (!('speechSynthesis' in window)) { log('TTS 미지원'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR'; u.rate = 1.0;
+  const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith('ko'));
+  if (v) u.voice = v; else log('한국어 음성을 찾지 못했어요(기본 음성 사용)');
+  speechSynthesis.speak(u);
+}
+$('btnBeep').onclick = () => { sounds.ding(); };
+$('btnRadar').onclick = () => { sounds.radar(); };
+$('btnWarn').onclick = () => { sounds.warn(); };
+$('btnVib').onclick = () => { log('진동 ' + (vibrate([200, 100, 200]) ? '요청됨' : '불가')); };
+$('btnVibLong').onclick = () => { vibrate([600, 150, 150, 150, 600]); };
+$('btnTts').onclick = () => { speak('신호 포착! 멈춰서 화면을 켜 보세요!'); };
+function setAuto() {
+  clearInterval(autoTimer);
+  if ($('autoBeep').checked && watchId != null) autoTimer = setInterval(() => { sounds.ding(); vibrate(150); }, 30000);
+}
+$('autoBeep').onchange = setAuto;
+
+/* ---------- CSV ---------- */
+$('btnCsv').onclick = () => {
+  if (!rows.length) { alert('기록이 없어요'); return; }
+  const csv = '\ufeff' + [HEADER, ...rows].map((r) => r.join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  a.download = `sensor-log_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  log('CSV 내려받기 (' + rows.length + '행)');
+};
+$('btnClear').onclick = () => { if (confirm('기록을 모두 지울까요?')) { rows = []; save(); $('count').textContent = 0; log('기록 삭제'); } };
+$('btnStart').onclick = start;
+$('btnStop').onclick = stop;
+if ('speechSynthesis' in window) speechSynthesis.getVoices(); // 음성 목록 미리 로드
+</script>
+</body>
+</html>
