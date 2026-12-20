@@ -1,5 +1,6 @@
 // localStorage 저장·불러오기. 불러오기에 실패해도 기존 데이터는 지우지 않고 따로 보관한다.
-import { createInitialState, parse, serialize } from '../core/state.js';
+import { createInitialState, parse, serialize, versionOf } from '../core/state.js';
+import { SCHEMA_VERSION } from '../core/defaults.js';
 
 const KEY = 'dragonRadar.state';
 
@@ -7,6 +8,11 @@ export function loadState(nowMs = Date.now()) {
   let text = null;
   try { text = localStorage.getItem(KEY); } catch (e) { return { state: createInitialState(nowMs), warning: '저장소를 쓸 수 없어요(저장 안 됨)' }; }
   if (text == null) return { state: createInitialState(nowMs), warning: null };
+  // 구조가 바뀌는 업데이트 직전에 원본을 한 번 복사해 둔다 (아이 데이터 보호)
+  const v = versionOf(text);
+  if (v != null && v < SCHEMA_VERSION) {
+    try { localStorage.setItem(`${KEY}.backup.v${v}`, text); } catch (e) { /* 무시 */ }
+  }
   try {
     return { state: parse(text, nowMs), warning: null };
   } catch (e) {

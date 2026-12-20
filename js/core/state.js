@@ -16,10 +16,18 @@ export function createInitialState(nowMs) {
   };
 }
 
-// 구버전 → 현재 버전. 아직 v1뿐이라 검증·누락 필드 보정만 한다.
+// 구버전 → 현재 버전. 단계 함수를 차례로 적용한 뒤 누락 필드를 보정한다.
 // 구조를 바꿀 때는 여기에 (from → to) 단계 함수를 추가한다.
 const MIGRATIONS = {
-  // 예) 1: (s) => ({ ...s, schemaVersion: 2, ... }),
+  // v1 → v2: 지갑/은행 분리. 기존 장부는 모두 은행 돈으로 옮긴다(잔고 보존).
+  1: (s) => ({
+    ...s,
+    schemaVersion: 2,
+    profiles: (s.profiles || []).map((p) => ({
+      ...p,
+      ledger: (p.ledger || []).map((e) => ({ ...e, account: e.account || 'bank' })),
+    })),
+  }),
 };
 
 export function migrate(raw, nowMs) {
@@ -39,6 +47,11 @@ export function migrate(raw, nowMs) {
     parent: { pinHash: null, ...(s.parent || {}) },
     profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...p })),
   };
+}
+
+// 저장 문자열의 schemaVersion (읽을 수 없으면 null) — 마이그레이션 전 백업 판단용
+export function versionOf(text) {
+  try { const v = JSON.parse(text).schemaVersion; return Number.isInteger(v) ? v : null; } catch (e) { return null; }
 }
 
 export function serialize(state) {

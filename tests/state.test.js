@@ -41,3 +41,38 @@ test('오늘 미션 횟수: 시뮬레이션·다른 날은 제외', () => {
   assert.equal(missionsToday(p, now), 2);
   assert.equal(dateKey(now), '2026-12-20');
 });
+
+import { versionOf } from '../js/core/state.js';
+
+test('v1 → v2 마이그레이션: 기존 장부는 모두 은행으로, 잔고·도감 그대로', () => {
+  const v1 = { schemaVersion: 1, createdAt: 1, activeProfileId: 'p1', parent: { pinHash: 'abc' },
+    settings: { preset: 'hard' },
+    profiles: [{ id: 'p1', name: 'a', avatar: 'x', collection: { c01: 2 }, missions: [{ endedAt: 5 }], pending: null,
+      ledger: [{ id: 'z', type: 'wage', amount: 300, ts: 1, note: '' }, { id: 'y', type: 'wage', amount: 300, ts: 2, note: '', sim: true }] }] };
+  const s = migrate(v1, 9);
+  assert.equal(s.schemaVersion, 2);
+  const p = s.profiles[0];
+  assert.equal(balance(p.ledger, 'bank'), 600);
+  assert.equal(balance(p.ledger, 'wallet'), 0);
+  assert.deepEqual(p.collection, { c01: 2 });
+  assert.equal(p.ledger[1].sim, true);
+  assert.equal(s.parent.pinHash, 'abc');
+  assert.equal(s.settings.preset, 'hard');
+});
+
+test('v2 상태는 다시 마이그레이션해도 그대로(멱등)', () => {
+  const a = migrate(JSON.parse(serialize(createInitialState(1))), 2);
+  const b = migrate(JSON.parse(serialize(a)), 3);
+  assert.deepEqual(a, b);
+});
+
+test('이미 account가 있는 줄은 덮어쓰지 않는다', () => {
+  const s = migrate({ schemaVersion: 1, profiles: [{ id: 'p', ledger: [{ id: 'a', type: 'wage', amount: 5, ts: 1, account: 'wallet' }] }] }, 1);
+  assert.equal(s.profiles[0].ledger[0].account, 'wallet');
+});
+
+test('versionOf', () => {
+  assert.equal(versionOf('{"schemaVersion":1}'), 1);
+  assert.equal(versionOf('not json'), null);
+  assert.equal(versionOf('{}'), null);
+});

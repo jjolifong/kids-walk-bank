@@ -1,7 +1,7 @@
 // 모든 수치(속도 기준, 확률, 보상액)는 이 파일 한 곳에서만 정한다. (계획서 3·5장)
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const DEFAULTS = Object.freeze({
   // 난이도 프리셋 (계획서 3.1)
@@ -43,7 +43,9 @@ export const DEFAULTS = Object.freeze({
   // 경제 (계획서 5.1)
   economy: Object.freeze({
     wage: 300,                                   // 미션 성공 기본급
-    sellPrice: Object.freeze({ common: 50, rare: 150, legend: 500 }), // Phase 3에서 사용
+    sellPrice: Object.freeze({ common: 50, rare: 150, legend: 500 }), // 상점 판매가
+    // 묶음 판매 보너스: 한 번에 같이 팔 때만 적용 (한 벌 세트가 같은 등급 묶음보다 우선)
+    bundleBonus: Object.freeze({ fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 }),
   }),
 
   // 시뮬레이션 속도 버튼 (CLAUDE.md 3장)
