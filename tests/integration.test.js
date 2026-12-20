@@ -1,0 +1,48 @@
+// speed → mission 연결 시나리오 (센서 → 게이지 전체 흐름)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createTracker, addFix } from '../js/core/speed.js';
+import { createMission, applyFix, tick, gaugePct } from '../js/core/mission.js';
+import { DEFAULTS } from '../js/core/defaults.js';
+
+const M = 111194.9;
+// kmh로 북쪽으로 가는 1초 간격 측정을 durationSec 동안 흘려보낸다. 미션 끝나면 멈춤.
+function simulate(kmh, durationSec, { accuracy = 4, speedKnown = false } = {}) {
+  let tr = createTracker(); let m = createMission(DEFAULTS.presets.normal, 0); const events = [];
+  for (let s = 1; s <= durationSec && m.status === 'running'; s++) {
+    const t = s * 1000;
+    const fix = { t, lat: 37 + (kmh / 3.6 * s) / M, lon: 127, accuracy, speed: speedKnown ? kmh / 3.6 : null };
+    const r = addFix(tr, fix); tr = r.tracker;
+    let o = applyFix(m, r.result, t); m = o.mission; events.push(...o.events);
+    o = tick(m, t); m = o.mission; events.push(...o.events);
+  }
+  return { m, events };
+}
+
+test('4.5 km/h로 걸으면 제한 시간 안에 성공 (약 5.5분)', () => {
+  const { m, events } = simulate(4.5, 600);
+  assert.equal(m.status, 'success');
+  assert.ok(m.endedAt / 1000 > 300 && m.endedAt / 1000 < 360, `ended at ${m.endedAt}`);
+  assert.deepEqual(events.filter((e) => e.type === 'milestone').map((e) => e.pct), [25, 50, 75]);
+});
+
+test('기기 speed가 있어도 같은 결과', () => {
+  assert.equal(simulate(4.5, 600, { speedKnown: true }).m.status, 'success');
+});
+
+test('3 km/h(최소 속도 미만)는 충전 0 → 시간 초과 실패, 느림 경고 발생', () => {
+  const { m, events } = simulate(3, 700);
+  assert.equal(m.status, 'failed');
+  assert.ok(gaugePct(m) < 1);
+  assert.ok(events.some((e) => e.type === 'slow'));
+});
+
+test('자전거 18 km/h는 계속 달려도 게이지가 오르지 않고 탈것 경고', () => {
+  const { m, events } = simulate(18, 120);
+  assert.ok(gaugePct(m) < 1);
+  assert.ok(events.some((e) => e.type === 'tooFast'));
+});
+
+test('8 km/h 달리기도 인정된다 (15 km/h 이하)', () => {
+  assert.equal(simulate(8, 600).m.status, 'success');
+});
