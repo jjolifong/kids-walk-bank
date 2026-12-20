@@ -1,6 +1,6 @@
-import { h, won } from './dom.js';
+import { h } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
-import { balance } from '../core/ledger.js';
+import { moneyBar } from './moneybar.js';
 import { missionsToday } from '../core/state.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 
@@ -27,9 +27,7 @@ export function homeScreen(ctx, root) {
     h('div', { class: 'topbar' },
       h('h2', {}, `${p.avatar} ${p.name}`),
       simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션')),
-    h('div', { class: 'card' },
-      h('div', { class: 'dim center' }, '내 통장'),
-      h('div', { class: 'big-money' }, won(balance(p.ledger)))),
+    moneyBar(ctx, { big: true }),
     h('div', { class: 'radar idle', style: { '--pct': 0 } }, h('div', { class: 'rings' }), h('div', { class: 'sweep' }),
       h('div', { class: 'pct' }, '📡')),
     h('div', { class: 'center' },
@@ -37,7 +35,9 @@ export function homeScreen(ctx, root) {
       h('div', { class: 'dim' }, simActive ? '시뮬레이션은 횟수 제한이 없어요' : `오늘 ${doneToday}/${s.dailyMissionLimit}번 했어요`)),
     startBtn,
     h('div', { class: 'row' },
-      h('button', { onclick: () => ctx.go('bank') }, '🏦 은행'),
+      h('button', { onclick: () => ctx.go('shop') }, '🏪 상점'),
+      h('button', { onclick: () => ctx.go('bank') }, '🏦 은행')),
+    h('div', { class: 'row' },
       h('button', { onclick: () => ctx.go('collection') }, `📖 친구들 ${owned}/${CHARACTER_POOL.length}`)),
     h('button', { class: 'small', onclick: () => ctx.go('parent') }, '🔒 부모님'),
   );

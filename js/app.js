@@ -8,8 +8,9 @@ import { missionScreen } from './ui/mission.js';
 import { collectScreen, failScreen } from './ui/collect.js';
 import { bankScreen, collectionScreen } from './ui/bank.js';
 import { parentScreen } from './ui/parent.js';
+import { shopScreen } from './ui/shop.js';
 
-const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, parent: parentScreen };
+const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, parent: parentScreen };
 
 const loaded = loadState();
 const root = document.getElementById('app');

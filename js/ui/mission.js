@@ -149,7 +149,7 @@ export function missionScreen(ctx, root) {
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         missions: [...p.missions, rec],
-        ledger: wage > 0 ? append(p.ledger, makeEntry({ type: 'wage', amount: wage, ts: now, note: '미션 성공', sim: isSim })) : p.ledger,
+        ledger: wage > 0 ? append(p.ledger, makeEntry({ type: 'wage', amount: wage, ts: now, note: '미션 성공', sim: isSim, account: 'wallet' })) : p.ledger,
         pending: { charId: ch.id, wage },     // 앱이 꺼져도 수집할 수 있게 저장
       })));
       ctx.feedback.handle({ type: 'success' });

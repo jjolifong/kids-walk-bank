@@ -50,7 +50,7 @@ export function collectScreen(ctx, root) {
           !wasNew && h('div', { class: 'dim' }, `지금까지 ${ctx.profile.collection[ch.id]}번 만났어요`)),
         h('div', { class: 'card center' },
           pending.wage > 0
-            ? [h('div', { class: 'dim' }, '미션 보상이 통장에 들어왔어요'), h('div', { class: 'big-money' }, `+${won(pending.wage)}`)]
+            ? [h('div', { class: 'dim' }, '미션 보상이 👛 지갑에 들어왔어요'), h('div', { class: 'big-money' }, `+${won(pending.wage)}`)]
             : h('div', { class: 'dim' }, '잘했어요!')),
         h('button', { class: 'primary', onclick: () => ctx.go('home') }, '🏠 홈으로'),
       );

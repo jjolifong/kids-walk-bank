@@ -79,7 +79,7 @@ function panel(ctx, root) {
       h('div', { class: 'dim' }, '시뮬레이션을 켜고 홈으로 가서 미션을 시작하면, 미션 화면에 가짜 GPS 속도 버튼과 강제 충전 버튼이 나와요. 시뮬레이션·강제 충전으로 받은 돈은 🧪 표시가 붙고, 아래 버튼으로 지울 수 있어요.'),
       toggle('시뮬레이션 모드 (가짜 GPS)', 'simMode'),
       h('button', { onclick: () => {
-        ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, ledger: withoutSim(p.ledger), missions: p.missions.filter((m) => !m.sim) })));
+        ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, ledger: withoutSim(p.ledger, ctx.now()), missions: p.missions.filter((m) => !m.sim) })));
         ctx.toast('🧪 거래·기록을 지웠어요');
       } }, '🧪 시뮬레이션 거래·기록 지우기'),
       h('button', { onclick: () => {
