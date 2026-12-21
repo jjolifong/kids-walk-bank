@@ -29,6 +29,11 @@
 <h1>🛰️ 센서 시험 <small style="color:var(--mute);font-size:13px">Phase 0</small></h1>
 <div class="sub">https(또는 localhost)에서만 GPS가 동작합니다. 시험 시작 → 화면을 켠 채 주머니에 넣고 10분 걷기 → 기록 내려받기.</div>
 
+<div class="card" id="inApp" style="display:none;border:2px solid var(--warn)">
+  <b class="warn">⚠️ 앱 안의 브라우저로 열려 있어요</b>
+  <div class="sub">파일 내려받기가 안 될 수 있어요. 새 측정은 Chrome에서 열어 주세요. 이미 쌓인 기록은 여기에 있으니, 아래 "전체 복사하기"로 먼저 꺼내세요.</div>
+</div>
+
 <div class="card">
   <div class="big" id="elapsed">00:00</div>
   <div class="row" style="margin-top:8px">
@@ -82,6 +87,13 @@
     <button id="btnCsv">💾 CSV 내려받기</button>
     <button id="btnClear" class="alt">기록 지우기</button>
   </div>
+  <div class="row" style="margin-top:8px">
+    <button id="btnShare" class="alt">📤 파일 공유하기</button>
+    <button id="btnCopy" class="alt">📋 전체 복사하기</button>
+    <button id="btnText" class="alt">📄 글자로 보기</button>
+  </div>
+  <textarea id="csvText" readonly style="display:none;width:100%;height:160px;margin-top:8px;font-size:12px"></textarea>
+  <div class="sub" id="exportStatus" style="margin-top:8px"></div>
   <div class="sub" style="margin-top:8px">기록은 자동으로 이 기기에 임시 저장됩니다(앱이 꺼져도 남음).</div>
   <div id="log"></div>
 </div>
@@ -257,18 +269,55 @@ function setAuto() {
 }
 $('autoBeep').onchange = setAuto;
 
-/* ---------- CSV ---------- */
-$('btnCsv').onclick = () => {
-  if (!rows.length) { alert('기록이 없어요'); return; }
-  const csv = '\ufeff' + [HEADER, ...rows].map((r) => r.join(',')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+/* ---------- CSV 내보내기 (저장된 기록은 읽기만 한다) ---------- */
+const buildCsv = () => [HEADER, ...rows].map((r) => r.join(',')).join('\r\n');
+function csvName() {
   const d = new Date(), p = (n) => String(n).padStart(2, '0');
-  a.download = `sensor-log_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.csv`;
+  return `sensor-log_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.csv`;
+}
+function report(msg) { $('exportStatus').textContent = msg; log(msg); }
+function hasRows() { if (!rows.length) { alert('기록이 없어요'); return false; } return true; }
+
+$('btnCsv').onclick = () => {
+  if (!hasRows()) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + buildCsv()], { type: 'text/csv;charset=utf-8' }));
+  a.download = csvName();
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  log('CSV 내려받기 (' + rows.length + '행)');
+  report('CSV 내려받기 요청 (' + rows.length + '행). 파일이 안 보이면 "전체 복사하기"를 쓰세요.');
 };
+
+$('btnShare').onclick = async () => {
+  if (!hasRows()) return;
+  const file = new File(['\ufeff' + buildCsv()], csvName(), { type: 'text/csv' });
+  if (!navigator.canShare || !navigator.canShare({ files: [file] })) { report('이 브라우저는 파일 공유를 지원하지 않아요. "전체 복사하기"를 쓰세요.'); return; }
+  try { await navigator.share({ files: [file] }); report('공유 창으로 보냈어요. 받은 쪽에서 파일을 확인해 주세요.'); }
+  catch (e) { report('공유가 취소되었거나 실패: ' + e.message); }
+};
+
+function showText() {
+  const box = $('csvText');
+  box.value = buildCsv(); box.style.display = 'block';
+  box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+  return box;
+}
+
+$('btnCopy').onclick = async () => {
+  if (!hasRows()) return;
+  const csv = buildCsv();
+  let ok = false;
+  try { await navigator.clipboard.writeText(csv); ok = true; }
+  catch (e) { showText(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+  report(ok ? `복사했어요: 머리글 + ${rows.length}행. 삼성 노트나 메일 본문에 붙여넣으세요.`
+            : '자동 복사가 안 돼요. 아래 칸을 길게 눌러 "전체 선택 → 복사"를 해 주세요.');
+};
+
+$('btnText').onclick = () => { if (hasRows()) { showText(); report('아래 칸의 내용을 전체 선택해서 복사하세요 (' + rows.length + '행).'); } };
+
+// 카카오톡 등 앱 안 브라우저 안내
+if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent)) $('inApp').style.display = 'block';
+
 $('btnClear').onclick = () => { if (confirm('기록을 모두 지울까요?')) { rows = []; save(); $('count').textContent = 0; log('기록 삭제'); } };
 $('btnStart').onclick = start;
 $('btnStop').onclick = stop;
