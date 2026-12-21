@@ -42,10 +42,12 @@ export function addFix(tracker, fix, cfg = DEFAULTS.gps) {
     return { tracker: next, result: { accepted: true, reason: 'warmup', avgKmh: null, tooFast: false, creditedM: 0 } };
   }
 
-  // 평균 속도(m/s): 기기 speed가 창 안 모든 측정에 있으면 우선 사용, 아니면 순이동거리÷시간
+  // 평균 속도(m/s): 창 안 측정의 일정 비율 이상에 기기 speed가 있으면 그 값들만 평균,
+  // 아니면 순이동거리÷시간. (값 하나가 빠졌다고 좌표 계산으로 바꾸면 속도가 튄다 — 실측 확인)
+  const speeds = fixes.filter((f) => Number.isFinite(f.speed) && f.speed >= 0).map((f) => f.speed);
   let mps;
-  if (fixes.every((f) => Number.isFinite(f.speed) && f.speed >= 0)) {
-    mps = fixes.reduce((sum, f) => sum + f.speed, 0) / fixes.length;
+  if (speeds.length && speeds.length >= fixes.length * cfg.deviceSpeedMinRatio) {
+    mps = speeds.reduce((sum, v) => sum + v, 0) / speeds.length;
   } else {
     const first = fixes[0];
     const spanSec = (fix.t - first.t) / 1000;

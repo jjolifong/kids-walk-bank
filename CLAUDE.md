@@ -92,4 +92,4 @@ HTML 시안:
 ## 8. 현재 상태
 
 - 기존 프로토타입: `dragon_radar_bank.html` (있다면 참고만 하고, 새 구조로 옮긴다)
-- 진행 Phase: **Phase 1 + 상점·지갑/은행 분리·입금 전표 구현 완료, 사용자 평가 대기** (Phase 0 실측 대기). 브랜치 `phase-1b-shop-wallet`(← `overnight-phase-0-1`). `schemaVersion` 2.
+- 진행 Phase: **Phase 1 + 상점·지갑/은행 분리·입금 전표 구현 완료, 사용자 평가 대기** (Phase 0 실측·분석 완료: 25m·5초·15km/h 유지. 메인 앱 실외 미션은 남음). 브랜치 `phase-1b-shop-wallet`(← `overnight-phase-0-1`). `schemaVersion` 2.

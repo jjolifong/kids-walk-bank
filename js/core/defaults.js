@@ -19,6 +19,7 @@ export const DEFAULTS = Object.freeze({
     windowSec: 5,           // 이동창 평균 길이
     maxSpeedKmh: 15,        // 이 속도 초과는 탈것으로 보고 무효
     driftFactor: 1.0,       // 창 안 순이동거리가 accuracy×이 값보다 작으면 정지(드리프트)로 봄
+    deviceSpeedMinRatio: 0.5, // 창 안 측정 중 이 비율 이상에 기기 speed가 있으면 그 값들만 평균
     maxCreditGapSec: 10,    // 측정 간격이 이보다 길면 이 시간까지만 거리 인정 (신호 끊김 뒤 몰아주기 방지)
   }),
 
@@ -26,6 +27,7 @@ export const DEFAULTS = Object.freeze({
   feedback: Object.freeze({
     pulseEverySec: 30,        // 목표 속도 유지 중 "띠링" 간격
     slowWarnSec: 10,          // 이 시간 이상 느리면 경고
+    slowGraceSec: 20,         // 출발 직후 이 시간 동안은 느림 경고를 하지 않음
     slowRepeatSec: 30,        // 느림 경고 반복 간격
     gpsWeakSec: 20,           // 이 시간 이상 유효 측정이 없으면 "신호를 찾고 있어요"
     tooFastRepeatSec: 10,     // 탈것 경고 반복 간격

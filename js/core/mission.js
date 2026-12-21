@@ -111,7 +111,8 @@ export function tick(m, nowMs) {
     events.push({ type: 'gpsWeak' });
   }
   // 느림: 유효 측정이 계속 들어오는데 최소 속도 미만인 상태가 오래 지속
-  if (next.slowSince != null && nowMs - next.slowSince >= fb.slowWarnSec * 1000 &&
+  if (next.slowSince != null && nowMs - m.startedAt >= fb.slowGraceSec * 1000 &&
+      nowMs - next.slowSince >= fb.slowWarnSec * 1000 &&
       (next.lastSlowWarnAt == null || nowMs - next.lastSlowWarnAt >= fb.slowRepeatSec * 1000)) {
     next = { ...next, lastSlowWarnAt: nowMs };
     events.push({ type: 'slow' });

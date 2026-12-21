@@ -175,8 +175,9 @@ function onGpsError(err) {
 async function start() {
   if (!('geolocation' in navigator)) { $('gpsStatus').textContent = '이 브라우저는 GPS를 지원하지 않아요'; return; }
   ensureAudio();           // 사용자 터치 시점에 오디오 열기
+  // 취소하면 아무것도 하지 않는다. 기록 삭제는 "기록 지우기" 버튼으로만.
+  if (rows.length && !confirm(`이전 기록 ${rows.length}개에 이어서 기록할까요?\n(취소 = 시작하지 않음. 새로 시작하려면 먼저 "기록 지우기")`)) return;
   await requestWakeLock();
-  if (rows.length && !confirm('이전 기록이 있어요. 이어서 기록할까요? (취소 = 이전 기록 지우고 새로 시작)')) rows = [];
   startMs = Date.now();
   lastFix = null;
   watchId = navigator.geolocation.watchPosition(onPosition, onGpsError, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });

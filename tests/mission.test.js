@@ -81,11 +81,11 @@ test('탈것: 거리 인정 없이 tooFast 이벤트, 10초 안에는 반복하�
 
 test('느림 10초 지속 → slow 이벤트, 이후 30초 안에는 반복 안 함', () => {
   let m = createMission(P, T0);
-  m = applyFix(m, ok(2, 0), 1000).mission;            // 느려짐 시작
-  assert.deepEqual(tick({ ...m, lastFixOkAt: 5000 }, 5000).events, []);
-  const r = tick({ ...m, lastFixOkAt: 11_000 }, 11_000);
+  m = applyFix(m, ok(2, 0), 40_000).mission;          // 느려짐 시작
+  assert.deepEqual(tick({ ...m, lastFixOkAt: 45_000 }, 45_000).events, []);
+  const r = tick({ ...m, lastFixOkAt: 50_000 }, 50_000);
   assert.deepEqual(r.events.map((e) => e.type), ['slow']);
-  const again = tick({ ...r.mission, lastFixOkAt: 20_000 }, 20_000);
+  const again = tick({ ...r.mission, lastFixOkAt: 60_000 }, 60_000);
   assert.deepEqual(again.events, []);
 });
 
@@ -128,4 +128,10 @@ test('forceCharge · abort', () => {
   let m = forceCharge(createMission(P, T0), 50, 1).mission; assert.equal(gaugePct(m), 50);
   assert.equal(forceCharge(m, 100, 2).mission.status, 'success');
   assert.equal(abort(m, 3).status, 'failed');
+});
+
+test('출발 직후 20초 동안은 느림 경고를 하지 않는다', () => {
+  const m = applyFix(createMission(P, T0), ok(0, 0), 1000).mission; // 출발부터 정지
+  assert.deepEqual(tick({ ...m, lastFixOkAt: 19_999 }, 19_999).events, []);
+  assert.deepEqual(tick({ ...m, lastFixOkAt: 20_000 }, 20_000).events.map((e) => e.type), ['slow']);
 });

@@ -100,3 +100,15 @@ test('입력 tracker를 변경하지 않는다', () => {
   const tr = createTracker(); const frozen = Object.freeze({ ...tr, fixes: Object.freeze([]) });
   assert.doesNotThrow(() => addFix(frozen, walkFix(0, 4)));
 });
+
+test('창 안에 기기 speed가 하나 빠져도 나머지 값으로 평균한다 (좌표 튐 무시)', () => {
+  const fixes = Array.from({ length: 6 }, (_, i) => ({ t: 1_000_000 + i * 1000, lat: 37, lon: 127, accuracy: 4, speed: 1.25 }));
+  fixes[5] = { ...fixes[5], speed: null, lat: 37 + 30 / M_PER_DEG_LAT }; // 30m 튐 + speed 없음
+  const last = run(fixes).pop();
+  assert.ok(Math.abs(last.avgKmh - 4.5) < 1e-9, `got ${last.avgKmh}`);
+});
+
+test('기기 speed가 절반 미만이면 좌표 계산을 쓴다', () => {
+  const fixes = Array.from({ length: 8 }, (_, i) => walkFix(i, 4.5, i === 7 ? { speed: 0 } : {}));
+  assert.ok(Math.abs(run(fixes).pop().avgKmh - 4.5) < 0.1);
+});
