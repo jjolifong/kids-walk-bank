@@ -4,6 +4,7 @@ import { chancesForStars } from './spawn.js';
 import { quoteSale } from './shop.js';
 import { interestFor } from './bank.js';
 import { dateKey } from './state.js';
+import { weeklyHalfChance } from './coop.js';
 
 const pouchAverage = (table) => table.reduce((s, t) => s + t.amount * t.weight, 0) / table.reduce((s, t) => s + t.weight, 0);
 const factorial = (n) => (n <= 1 ? 1 : n * factorial(n - 1));
@@ -71,6 +72,8 @@ export function monthlyBudget({ settings, slots, stats, bankBalance, children, c
     perMission, byStars: [0, 1, 2].map((s) => missionExpectation({ ...base, chances: chancesForStars(s) })),
     missions, earn, interest, interestMax: settings.interestCap * weeks,
     perChild: earn + interest, total: (earn + interest) * children,
+    // 두 폰이 각자 한 달에 찾는 반쪽 수 = 맞춰지는 보상 횟수(반쪽은 다음 주로 넘어가도 남는다)
+    coopPerMonth: settings.coopOn ? weeklyHalfChance(slots, settings.dailyMissionLimit, stats.successRate) * weeks : 0,
     withdrawMax: settings.weeklyWithdrawLimit * weeks * children,
   };
 }

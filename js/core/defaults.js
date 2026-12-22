@@ -86,6 +86,14 @@ export const DEFAULTS = Object.freeze({
     goalNameMax: 20,            // 목표 이름 글자 수
   }),
 
+  // 형제 협동 보상 "반쪽": 폰마다 매주 1개. 두 폰의 반쪽을 부모가 확인하고 진짜 보상을 준다
+  coop: Object.freeze({
+    chancePct: 5,               // 칸마다 나올 확률(%)
+    guaranteeAt: 5,             // 그 주 이 번째 성공 미션에서는 꼭 나온다
+    rewardName: '치킨',         // 기본 보상 이름(부모가 바꿈)
+    nameMax: 12,
+  }),
+
   // 예산 시뮬레이터 (계획서 5.5)
   budget: Object.freeze({
     monthDays: 30,
@@ -122,6 +130,9 @@ export function defaultSettings() {
     interestRatePct: DEFAULTS.bank.interestRatePct,
     interestCap: DEFAULTS.bank.interestCap,
     budgetChildren: DEFAULTS.budget.children,
+    coopOn: true,
+    coopName: DEFAULTS.coop.rewardName,
+    coopSide: 'left',            // 이 폰이 찾는 반쪽: 'left' | 'right'
     ruleRev: RULE_REV,
     dailyMissionLimit: DEFAULTS.dailyMissionLimit,
     simMode: false,

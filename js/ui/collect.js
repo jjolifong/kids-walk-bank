@@ -5,12 +5,15 @@ import { DEFAULTS } from '../core/defaults.js';
 import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile, pendingItems } from '../core/state.js';
 import { makeEntry, append } from '../core/ledger.js';
+import { addHalf } from '../core/coop.js';
+import { halfIcon, SIDE_LABEL } from './half.js';
 
 const byId = (id) => CHARACTER_POOL.find((c) => c.id === id);
 
 export function collectScreen(ctx, root) {
   const start = ctx.profile.pending;
-  const total = start?.total ?? pendingItems(start).length;
+  const slotsIn = (list) => list.filter((x) => x.kind !== 'half').length;   // 협동 반쪽은 칸 수에 넣지 않는다
+  const total = start?.total ?? slotsIn(pendingItems(start));
   const sim = !!start?.sim;
   const avgKmh = start?.avgKmh ?? null;
   if (!pendingItems(start).length) {
@@ -19,11 +22,45 @@ export function collectScreen(ctx, root) {
   }
   showNext();
 
+  // 하나를 연 뒤의 아래쪽: 남았으면 [다음], 다 열었으면 완료 안내
+  function footer(rest) {
+    if (rest.length) return h('button', { class: 'primary', onclick: showNext }, `다음 ▶ (${total - slotsIn(rest)}/${total})`);
+    return [
+      h('div', { class: 'card center' }, h('h2', {}, '🎉 오늘 목표 완료!'),
+        h('div', { class: 'dim' }, `친구 ${total}번의 신호를 모두 열었어요. ${avgKmh && avgKmh <= DEFAULTS.gps.maxSpeedKmh ? '평균 ' + avgKmh.toFixed(1) + 'km/h' : ''}`),
+        h('div', { class: 'dim' }, '🏪 상점이 열렸어요! 친구를 팔 수 있어요.')),
+      h('button', { class: 'primary', onclick: () => ctx.go('shop') }, '🏪 상점 가기'), h('button', { onclick: () => ctx.go('home') }, '🏠 홈으로'),
+    ];
+  }
+
+  // 협동 보상 반쪽: 한 번 터치해서 연다
+  function showHalf(item, rest) {
+    const { coopSide, coopName } = ctx.state.settings;
+    const btn = h('button', { class: 'creature', 'aria-label': '선물 상자 열기', onclick: () => {
+      btn.disabled = true;
+      ctx.update((st) => updateActiveProfile(st, (p) => ({
+        ...p,
+        pending: rest.length ? { ...p.pending, items: rest, total } : null,
+        coopHalves: addHalf(p.coopHalves, item.weekStart, ctx.now(), sim),
+      })));
+      ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
+      show(root,
+        h('div', { class: 'reveal card center' }, h('h2', {}, `🎊 ${coopName} 반쪽을 찾았어요!`), halfIcon(coopSide, { big: true }),
+          h('b', {}, `${SIDE_LABEL[coopSide]} 반쪽`), h('div', { class: 'dim' }, `형제의 반쪽과 합치면 ${coopName}! 두 폰을 부모님께 보여 주세요.`)),
+        footer(rest));
+    } }, '🎁');
+    show(root,
+      h('div', { class: 'banner' }, '👀 멈춰 섰나요? 주변을 확인하고 화면을 보세요.'),
+      h('div', { class: 'center' }, h('h2', {}, '깜짝 선물이 나타났어요!'), h('div', { class: 'dim' }, '1번 톡!')),
+      h('div', { class: 'stage' }, btn));
+  }
+
   function showNext() {
     const items = pendingItems(ctx.profile.pending);
     if (!items.length) { ctx.go('home'); return; }
     const item = items[0];
-    const number = total - items.length + 1;
+    if (item.kind === 'half') { showHalf(item, items.slice(1)); return; }
+    const number = total - slotsIn(items) + 1;
     const isPouch = item.kind === 'pouch';
     const ch = isPouch ? null : byId(item.charId);
     const need = isPouch ? 1 : DEFAULTS.collectTapsNeeded;
@@ -63,7 +100,6 @@ export function collectScreen(ctx, root) {
       ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
       creature.classList.add('gone');
       setTimeout(() => {
-        const last = rest.length === 0;
         show(root,
           h('div', { class: 'reveal card center' },
             isPouch
@@ -72,12 +108,7 @@ export function collectScreen(ctx, root) {
                  h('div', { class: `rarity-${ch.rarity}`, style: { fontWeight: 800 } }, RARITY_LABEL[ch.rarity]),
                  !wasNew && h('div', { class: 'dim' }, `지금까지 ${ctx.profile.collection[ch.id]}번 만났어요`)],
             item.stars > 0 && h('div', { class: 'banner' }, `${'⭐'.repeat(item.stars)} 이 칸을 빠르게 걸어서 좋은 친구가 잘 나오는 걸음이었어요`)),
-          last && h('div', { class: 'card center' }, h('h2', {}, '🎉 오늘 목표 완료!'),
-            h('div', { class: 'dim' }, `친구 ${total}번의 신호를 모두 열었어요. ${avgKmh && avgKmh <= DEFAULTS.gps.maxSpeedKmh ? '평균 ' + avgKmh.toFixed(1) + 'km/h' : ''}`),
-            h('div', { class: 'dim' }, '🏪 상점이 열렸어요! 친구를 팔 수 있어요.')),
-          last
-            ? [h('button', { class: 'primary', onclick: () => ctx.go('shop') }, '🏪 상점 가기'), h('button', { onclick: () => ctx.go('home') }, '🏠 홈으로')]
-            : h('button', { class: 'primary', onclick: showNext }, `다음 ▶ (${number}/${total})`),
+          footer(rest),
         );
       }, 500);
     }

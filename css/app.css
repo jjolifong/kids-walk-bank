@@ -111,3 +111,11 @@ h1, h2, h3 { margin: 0; } h2 { font-size: 22px; }
 .goal-bar { position: relative; height: 36px; border-radius: 18px; background: var(--c-bg); overflow: hidden; }
 .goal-bar i { display: block; height: 100%; background: var(--c-secondary); transition: width .4s; }
 .goal-bar b { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* 협동 보상 반쪽: 이모지의 절반만 보인다 */
+.half { display: inline-block; width: .7em; overflow: hidden; font-size: 48px; line-height: 1.2; }
+.half i { display: block; width: 1.4em; font-style: normal; text-align: center; }
+.half.right i { margin-left: -.7em; }
+.half.big { font-size: 130px; margin: 0 auto; }
+.coop-row { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; }
+.entry.coop-row { justify-content: space-between; }

@@ -21,6 +21,7 @@ const posInt = (n) => Number.isInteger(n) && n > 0;
 
 function validItem(x) {
   if (!isObj(x)) return false;
+  if (x.kind === 'half') return Number.isFinite(x.weekStart);
   return x.kind === 'pouch' ? posInt(x.amount) : x.kind === 'char' && knownChar(x.charId);
 }
 

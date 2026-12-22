@@ -4,6 +4,7 @@ import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
 import { createMission, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
+import { rollHalfSlot, withHalf } from '../core/coop.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { updateActiveProfile, missionsToday } from '../core/state.js';
 import { createGps } from '../device/gps.js';
@@ -164,11 +165,14 @@ export function missionScreen(ctx, root, args = {}) {
     let route;
     if (status === 'success') {
       // 칸마다 보상을 뽑는다: 돈 주머니(설정에 따라) 또는 그 칸의 ⭐ 등급에 맞는 친구
-      const items = mission.slots.map((sl) => rollSlotReward(Math.random, sl.stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct }));
+      const rewards = mission.slots.map((sl) => rollSlotReward(Math.random, sl.stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct }));
+      // 이번 주 협동 반쪽이 나오면 그 칸 뒤에 추가로 끼운다(친구 수는 줄지 않음)
+      const halfSlot = settings.coopOn ? rollHalfSlot(Math.random, rewards.length, { missions: ctx.profile.missions, halves: ctx.profile.coopHalves, nowMs: now, sim: isSim }) : -1;
+      const items = withHalf(rewards, halfSlot, now);
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         missions: [...p.missions, rec],
-        pending: { items, total: items.length, sim: isSim, avgKmh: mission.avgKmh },     // 앱이 꺼져도 수집할 수 있게 저장
+        pending: { items, total: rewards.length, sim: isSim, avgKmh: mission.avgKmh },     // 앱이 꺼져도 수집할 수 있게 저장
       })));
       ctx.feedback.handle({ type: 'success' });
       route = { name: 'collect' };

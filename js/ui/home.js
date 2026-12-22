@@ -4,7 +4,25 @@ import { moneyBar } from './moneybar.js';
 import { missionsToday, isShopOpen, pendingItems } from '../core/state.js';
 import { slotCount, isResumable } from '../core/mission.js';
 import { loadCheckpoint, clearCheckpoint } from '../device/storage.js';
+import { halfThisWeek, unusedHalves, successesThisWeek } from '../core/coop.js';
+import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
 import { CHARACTER_POOL } from '../core/characters.js';
+
+// 협동 보상: 찾은 반쪽(부모가 '사용함'을 누를 때까지 남음)과 이번 주 상황
+function coopCard(ctx) {
+  const s = ctx.state.settings; const p = ctx.profile;
+  if (!s.coopOn) return null;
+  const mine = unusedHalves(p.coopHalves);
+  const { guaranteeAt } = DEFAULTS.coop;
+  const wins = successesThisWeek(p.missions, ctx.now());
+  const hunting = !halfThisWeek(p.coopHalves, ctx.now(), s.simMode && ctx.parentUnlocked);
+  return h('div', { class: 'card center list' },
+    mine.map((x) => h('div', { class: 'coop-row' }, halfIcon(s.coopSide),
+      h('div', {}, h('b', {}, `${s.coopName} ${SIDE_LABEL[s.coopSide]} 반쪽${x.sim ? ' 🧪' : ''}`), h('div', { class: 'dim' }, `${weekLabel(x.weekStart)}에 찾음`)))),
+    mine.length > 0 && h('div', { class: 'dim' }, '형제의 반쪽과 함께 부모님께 보여 주세요!'),
+    hunting && h('div', { class: 'dim' }, `🍗 이번 주 ${s.coopName} 반쪽 찾는 중 · ${guaranteeAt}번 성공하면 꼭 나와요 (${Math.min(wins, guaranteeAt)}/${guaranteeAt})`),
+    !hunting && !mine.length && h('div', { class: 'dim' }, `🍗 이번 주 ${s.coopName} 반쪽은 이미 썼어요. 일요일부터 새로 찾아요`));
+}
 
 export function homeScreen(ctx, root) {
   const s = ctx.state.settings;
@@ -46,6 +64,7 @@ export function homeScreen(ctx, root) {
       h('div', { class: 'dim' }, simActive ? '시뮬레이션은 횟수 제한이 없어요' : `오늘 ${doneToday}/${s.dailyMissionLimit}번 했어요`)),
     startBtn,
     resumable && h('button', { class: 'small', onclick: () => { clearCheckpoint(); ctx.toast('걷던 미션을 버렸어요'); ctx.go('home'); } }, '이어하기 대신 새로 시작할래요'),
+    coopCard(ctx),
     h('div', { class: 'card dim center', style: { fontSize: '15px' } }, '💡 음악은 미션 전에 틀어요. 다른 앱으로 가면 기록이 멈춰요(분할 화면은 괜찮아요).'),
     h('div', { class: 'row' },
       h('button', { onclick: () => ctx.go('shop') }, shopOpen ? '🏪 상점' : '🏪 상점 🔒'),

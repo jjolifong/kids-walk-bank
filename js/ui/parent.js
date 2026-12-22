@@ -7,6 +7,9 @@ import { balance } from '../core/ledger.js';
 import { updateActiveProfile, clearSimData } from '../core/state.js';
 import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } from '../core/bank.js';
 import { recordStats, monthlyBudget } from '../core/budget.js';
+import { addHalf, useHalf, unusedHalves } from '../core/coop.js';
+import { weekStart } from '../core/state.js';
+import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
 import { validateRule, slotCount } from '../core/mission.js';
 
 // 출금 승인이 있으므로 이 화면에 들어올 때마다 PIN을 묻는다(PIN 직후·화면 새로 그리기·시뮬레이션 모드는 예외)
@@ -76,6 +79,29 @@ function withdrawCard(ctx) {
       h('button', { disabled: !check.ok, onclick: act((x) => approveWithdraw(x, ctx.now(), limit), `승인했어요. ${won(req.amount)}을 건네주세요`) }, '✅ 승인')));
 }
 
+// 협동 보상 반쪽: 쿠폰 확인과 이름·쪽 설정
+function coopCard(ctx, { setSetting, toggle, field }) {
+  const s = ctx.state.settings; const mine = unusedHalves(ctx.profile.coopHalves);
+  const saveHalves = (fn, msg) => { ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, coopHalves: fn(p.coopHalves) }))); ctx.toast(msg); ctx.go('parent', { verified: true }); };
+  const name = h('input', { type: 'text', maxLength: DEFAULTS.coop.nameMax, value: s.coopName, onchange: () => {
+    const v = name.value.trim();
+    if (!v) { name.value = ctx.state.settings.coopName; ctx.toast('보상 이름을 적어 주세요'); return; }
+    setSetting({ coopName: v });
+  } });
+  const side = h('select', { onchange: () => setSetting({ coopSide: side.value }) }, Object.entries(SIDE_LABEL).map(([v, label]) => h('option', { value: v }, `${label} 반쪽`)));
+  side.value = s.coopSide;
+  return h('div', { class: 'card list' },
+    h('h3', {}, '🍗 형제 협동 보상'),
+    mine.length === 0 && h('div', { class: 'dim' }, '이 폰에는 아직 쓰지 않은 반쪽이 없어요'),
+    mine.map((x) => h('div', { class: 'entry coop-row' }, halfIcon(s.coopSide), h('b', {}, `${weekLabel(x.weekStart)}${x.sim ? ' 🧪' : ''}`),
+      h('button', { onclick: () => saveHalves((all) => useHalf(all, x.id, ctx.now()), '사용했다고 표시했어요') }, '사용함'))),
+    h('div', { class: 'dim', style: { fontSize: '15px' } }, `두 폰에 왼쪽·오른쪽 반쪽이 다 있으면 보상을 주고, 두 폰에서 각각 [사용함]을 눌러 주세요. 폰마다 매주 1개, 칸당 ${DEFAULTS.coop.chancePct}%이고 그 주 ${DEFAULTS.coop.guaranteeAt}번째 성공에는 꼭 나와요.`),
+    toggle('협동 보상 켜기', 'coopOn'),
+    field(`보상 이름 (${DEFAULTS.coop.nameMax}글자까지)`, name),
+    field('이 폰의 반쪽 — 두 폰을 서로 다르게', side),
+    s.simMode && h('button', { onclick: () => saveHalves((all) => addHalf(all, weekStart(ctx.now()), ctx.now(), true), '🧪 반쪽을 하나 넣었어요') }, '🧪 시험용 반쪽 넣기'));
+}
+
 // 지금 설정과 이 폰의 기록으로 계산한 한 달 예상 용돈
 function budgetRows(ctx) {
   const s = ctx.state.settings; const p = ctx.profile;
@@ -90,6 +116,7 @@ function budgetRows(ctx) {
     row('· 미션 수입', about(b.earn)),
     row('· 이자 (지금 은행 잔고 기준)', about(b.interest)),
     row('미션 1번 평균', about(b.perMission)),
+    s.coopOn && s.budgetChildren >= 2 && row(`🍗 ${s.coopName} (값은 따로)`, `월 약 ${b.coopPerMonth.toFixed(1)}번`),
     h('div', { class: 'dim', style: { fontSize: '15px', whiteSpace: 'pre-line' } },
       `${stats.fromRecord ? `성공률 ${Math.round(stats.successRate * 100)}% (최근 ${stats.days}일 기록)` : `성공률 ${Math.round(stats.successRate * 100)}%로 가정 (기록이 ${DEFAULTS.budget.minDays}일 쌓이면 실제 값 사용)`}\n`
       + `미션 1번: ⭐ 없음 ${about(b.byStars[0])} · ⭐ ${about(b.byStars[1])} · ⭐⭐ ${about(b.byStars[2])}\n`
@@ -139,7 +166,7 @@ function panel(ctx, root) {
   const cur = () => ctx.state.settings;            // 입력할 때마다 바뀌므로 항상 최신 값을 읽는다
   const s = cur();
   const budgetBox = h('div', { class: 'list' });
-  const refresh = () => { budgetBox.replaceChildren(...budgetRows(ctx)); ruleInfo.textContent = ruleText(); for (const [k, inp] of Object.entries(inputs)) if (document.activeElement !== inp) inp.value = cur()[k]; };
+  const refresh = () => { budgetBox.replaceChildren(...budgetRows(ctx).filter(Boolean)); ruleInfo.textContent = ruleText(); for (const [k, inp] of Object.entries(inputs)) if (document.activeElement !== inp) inp.value = cur()[k]; };
   const setSetting = (patch) => { ctx.update((st) => ({ ...st, settings: { ...st.settings, ...patch } })); refresh(); };
   const field = (label, input) => h('label', { class: 'field' }, h('span', { class: 'dim' }, label), input);
   const toggle = (label, key) => h('label', { class: 'entry' }, h('span', {}, label),
@@ -188,6 +215,7 @@ function panel(ctx, root) {
       h('h3', {}, '🧮 한 달 예상 용돈'),
       budgetBox,
       field('아이 수 (명)', num('budgetChildren', { min: 1, max: 6 }))),
+    coopCard(ctx, { setSetting, toggle, field }),
     backupCard(ctx),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),
