@@ -119,6 +119,8 @@ function panel(ctx, root) {
       field('돈 주머니 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
       field('하루 미션 횟수 상한 (성공 기준)', num('dailyMissionLimit', { min: 1, max: 10 })),
       field('한 주 출금 한도 (원) — 일요일에 새로 시작', num('weeklyWithdrawLimit', L.weeklyWithdrawLimit)),
+      field(`주간 이자 (%, ${L.interestRatePct.min}~${L.interestRatePct.max}) — 한 주 최저 은행 잔고 기준`, num('interestRatePct', L.interestRatePct, 1)),
+      field('이자 1회 상한 (원)', num('interestCap', L.interestCap)),
       toggle('효과음', 'soundOn'), toggle('음성 안내', 'voiceOn'), toggle('진동', 'vibrateOn')),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),

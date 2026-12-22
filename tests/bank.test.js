@@ -63,3 +63,59 @@ test('시뮬레이션 요청을 승인하면 거래에도 표시가 붙는다', 
   const p = requestWithdraw(withBank(bankIn(5000, at(20))), 1000, at(22), LIMIT, { sim: true });
   assert.equal(approveWithdraw(p, at(22), LIMIT).ledger.at(-1).sim, true);
 });
+
+import { minBankBalance, interestFor, settleInterest, previewInterest } from '../js/core/bank.js';
+const RULE = { interestRatePct: 2, interestCap: 500 };
+const bankOut = (amount, ts) => makeEntry({ type: 'withdraw', amount: -amount, ts });
+const SUN = at(20, 0); const NEXT = at(27, 0);
+const settled = (ts, ...entries) => ({ ...withBank(...entries), interestSettledAt: ts });
+
+test('이자 계산: 2%, 원 단위 내림, 상한 500원', () => {
+  assert.equal(interestFor(1000, 2, 500), 20);
+  assert.equal(interestFor(1049, 2, 500), 20);
+  assert.equal(interestFor(49, 2, 500), 0);
+  assert.equal(interestFor(25000, 2, 500), 500);
+  assert.equal(interestFor(90000, 2, 500), 500);
+});
+
+test('최저 잔고: 주중 입금은 안 세고 주중 출금은 센다', () => {
+  assert.equal(minBankBalance([bankIn(1000, at(10)), bankIn(9000, at(23))], SUN, NEXT), 1000);
+  assert.equal(minBankBalance([bankIn(5000, at(10)), bankOut(3000, at(22)), bankIn(3000, at(23))], SUN, NEXT), 2000);
+  assert.equal(minBankBalance([bankIn(5000, at(22))], SUN, NEXT), 0);
+  assert.equal(minBankBalance([bankIn(5000, at(10)), bankIn(5000, at(10), { sim: true })], SUN, NEXT), 5000);
+  assert.equal(minBankBalance([bankIn(5000, at(10)), bankOut(5000, NEXT)], SUN, NEXT), 5000);   // 기간이 끝난 뒤의 출금
+});
+
+test('정산: 첫 실행은 소급 없이 기준만 잡고, 일요일이 지나면 한 번만 붙는다', () => {
+  const first = settleInterest(withBank(bankIn(10000, at(1))), at(22), RULE);
+  assert.equal(first.paid, 0); assert.equal(first.profile.interestSettledAt, SUN);
+  assert.equal(settleInterest(first.profile, at(26, 23), RULE).profile, first.profile);
+  const paid = settleInterest(first.profile, at(27, 9), RULE);
+  assert.equal(paid.paid, 200); assert.equal(balance(paid.profile.ledger, 'bank'), 10200);
+  assert.equal(paid.profile.ledger.at(-1).ts, NEXT); assert.equal(paid.profile.ledger.at(-1).account, 'bank');
+  assert.equal(settleInterest(paid.profile, at(28), RULE).paid, 0);
+});
+
+test('앱을 안 연 주도 차례로 정산하고 앞의 이자가 다음 주에 포함된다', () => {
+  const r = settleInterest(settled(SUN, bankIn(10000, at(1))), at(20 + 21, 9), RULE);
+  assert.deepEqual(r.profile.ledger.slice(1).map((e) => e.amount), [200, 204, 208]);
+  assert.equal(r.paid, 612);
+});
+
+test('정산 전에 새 거래가 먼저 적혀도 지난주 이자는 달라지지 않는다', () => {
+  const r = settleInterest(settled(SUN, bankIn(10000, at(1)), bankOut(5000, at(28))), at(28, 13), RULE);
+  assert.equal(r.paid, 200);
+});
+
+test('이자가 0원이면 거래 없이 기준만 넘어가고, 시계가 뒤로 가도 다시 붙지 않는다', () => {
+  const r = settleInterest(settled(SUN, bankIn(30, at(1))), at(27), RULE);
+  assert.equal(r.profile.ledger.length, 1); assert.equal(r.profile.interestSettledAt, NEXT);
+  assert.equal(settleInterest(r.profile, at(21), RULE).profile, r.profile);
+});
+
+test('이자 예고는 그대로 두었을 때의 실제 정산액과 같다', () => {
+  const p = settled(SUN, bankIn(7777, at(1)), bankIn(5000, at(21)));
+  const pv = previewInterest(p.ledger, at(22), RULE);
+  assert.equal(pv.amount, 155); assert.equal(pv.payAt, NEXT);
+  assert.equal(settleInterest(p, at(27), RULE).paid, pv.amount);
+});

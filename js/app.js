@@ -2,7 +2,9 @@
 import { loadState, saveState, requestPersist } from './device/storage.js';
 import { createFeedback } from './device/feedback.js';
 import { createWakeLock } from './device/wakelock.js';
-import { activeProfile } from './core/state.js';
+import { activeProfile, updateActiveProfile } from './core/state.js';
+import { settleInterest } from './core/bank.js';
+import { won } from './ui/dom.js';
 import { homeScreen } from './ui/home.js';
 import { missionScreen } from './ui/mission.js';
 import { collectScreen, failScreen } from './ui/collect.js';
@@ -27,6 +29,7 @@ export const ctx = {
   go(name, args) {
     if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
     root.replaceChildren();
+    settle();
     window.scrollTo(0, 0);
     cleanup = SCREENS[name](ctx, root, args) || null;
   },
@@ -35,6 +38,13 @@ export const ctx = {
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
   },
 };
+// 일요일이 지났으면 이자를 붙인다. 화면을 옮길 때마다 확인하므로 앱을 켜 둔 채 일요일을 넘겨도 된다.
+function settle() {
+  const { profile, paid } = settleInterest(ctx.profile, ctx.now(), ctx.state.settings);
+  if (profile === ctx.profile) return;
+  ctx.update((st) => updateActiveProfile(st, () => profile));
+  if (paid > 0) ctx.toast(`🌱 은행에 이자 ${won(paid)}이 붙었어요!`);
+}
 ctx.feedback = createFeedback(() => ctx.state.settings);
 ctx.wake = createWakeLock();
 

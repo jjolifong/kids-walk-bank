@@ -1,7 +1,7 @@
 // ④ 은행: 맡기기(입금 전표) · 찾기(출금 요청) · 거래내역 / 친구들(간이 도감)
 import { h, won, clock, show, push } from './dom.js';
 import { balance, deposit, TYPE_LABEL } from '../core/ledger.js';
-import { withdrawLimitLeft, checkWithdraw, requestWithdraw, cancelWithdraw } from '../core/bank.js';
+import { withdrawLimitLeft, checkWithdraw, requestWithdraw, cancelWithdraw, previewInterest } from '../core/bank.js';
 import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile, dateKey } from '../core/state.js';
 import { moneyBar } from './moneybar.js';
@@ -82,14 +82,25 @@ export function bankScreen(ctx, root) {
       h('button', { onclick: () => { updateProfile((p) => ({ ...p, withdrawResult: null })); render(); } }, '확인했어요'));
   }
 
+  function interestCard(p) {
+    const s = ctx.state.settings;
+    if (!(s.interestRatePct > 0 && s.interestCap > 0)) return null;
+    const { min, amount } = previewInterest(p.ledger, ctx.now(), s);
+    const more = balance(p.ledger, 'bank') > min;
+    return h('div', { class: 'card center' },
+      h('b', {}, amount > 0 ? `🌱 그대로 두면 일요일에 이자 ${won(amount)}이 붙어요` : '🌱 은행에 돈을 오래 두면 일요일마다 이자가 붙어요'),
+      h('div', { class: 'dim', style: { fontSize: '15px' } }, more ? '이번 주에 새로 맡긴 돈은 다음 주부터 이자를 받아요' : '한 주 동안 가장 적었던 돈으로 계산해요'));
+  }
+
   function render() {
     const p = ctx.profile;
-    const rows = p.ledger.filter((e) => !(e.type === 'deposit' && e.account === 'wallet')).reverse();
+    const rows = p.ledger.filter((e) => !(e.type === 'deposit' && e.account === 'wallet')).reverse().sort((a, b) => b.ts - a.ts);
     const tab = (id, label) => h('button', { class: `tab${mode === id ? ' active' : ''}`, 'aria-pressed': String(mode === id), disabled: stamping, onclick: () => { mode = id; digits = ''; render(); } }, label);
 
     show(root,
       h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🏦 은행')),
       moneyBar(ctx),
+      interestCard(p),
       p.withdrawResult && resultCard(p.withdrawResult),
       h('div', { class: 'row' }, tab('in', '📝 맡기기'), tab('out', '💸 찾기')),
       mode === 'out' && p.withdrawRequest ? waiting(p.withdrawRequest) : slip(),
