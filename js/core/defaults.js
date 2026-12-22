@@ -86,6 +86,15 @@ export const DEFAULTS = Object.freeze({
     goalNameMax: 20,            // 목표 이름 글자 수
   }),
 
+  // 예산 시뮬레이터 (계획서 5.5)
+  budget: Object.freeze({
+    monthDays: 30,
+    children: 2,                // 아이 수 기본값(폰은 아이마다 따로)
+    assumedSuccessRate: 0.75,   // 기록이 모자랄 때 쓰는 성공률
+    minDays: 7,                 // 기록이 이 날 수 이상이면 실제 성공률을 쓴다
+    windowDays: 28,             // 최근 이 기간의 기록만 본다
+  }),
+
   // 시뮬레이션 속도 버튼 (CLAUDE.md 3장)
   simSpeeds: Object.freeze([
     Object.freeze({ id: 'stop',  label: '멈춤',       kmh: 0 }),
@@ -112,6 +121,7 @@ export function defaultSettings() {
     weeklyWithdrawLimit: DEFAULTS.bank.weeklyWithdrawLimit,
     interestRatePct: DEFAULTS.bank.interestRatePct,
     interestCap: DEFAULTS.bank.interestCap,
+    budgetChildren: DEFAULTS.budget.children,
     ruleRev: RULE_REV,
     dailyMissionLimit: DEFAULTS.dailyMissionLimit,
     simMode: false,

@@ -5,6 +5,7 @@ import { hashPin } from '../device/storage.js';
 import { balance } from '../core/ledger.js';
 import { updateActiveProfile, clearSimData } from '../core/state.js';
 import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } from '../core/bank.js';
+import { recordStats, monthlyBudget } from '../core/budget.js';
 import { validateRule, slotCount } from '../core/mission.js';
 
 // 출금 승인이 있으므로 이 화면에 들어올 때마다 PIN을 묻는다(PIN 직후·화면 새로 그리기·시뮬레이션 모드는 예외)
@@ -74,10 +75,33 @@ function withdrawCard(ctx) {
       h('button', { disabled: !check.ok, onclick: act((x) => approveWithdraw(x, ctx.now(), limit), `승인했어요. ${won(req.amount)}을 건네주세요`) }, '✅ 승인')));
 }
 
+// 지금 설정과 이 폰의 기록으로 계산한 한 달 예상 용돈
+function budgetRows(ctx) {
+  const s = ctx.state.settings; const p = ctx.profile;
+  const stats = recordStats(p.missions, ctx.now(), s.dailyMissionLimit);
+  const b = monthlyBudget({ settings: s, slots: slotCount(s.distanceM, s.slotM), stats, bankBalance: balance(p.ledger, 'bank'), children: s.budgetChildren });
+  const about = (n) => `약 ${won(Math.round(n / 10) * 10)}`;
+  const row = (label, value) => h('div', { class: 'entry' }, h('span', {}, label), h('b', {}, value));
+  return [
+    h('div', { class: 'big-money' }, about(b.total)),
+    h('div', { class: 'dim center' }, `아이 ${s.budgetChildren}명 · 한 달(30일) 예상`),
+    row('아이 1명', about(b.perChild)),
+    row('· 미션 수입', about(b.earn)),
+    row('· 이자 (지금 은행 잔고 기준)', about(b.interest)),
+    row('미션 1번 평균', about(b.perMission)),
+    h('div', { class: 'dim', style: { fontSize: '15px', whiteSpace: 'pre-line' } },
+      `${stats.fromRecord ? `성공률 ${Math.round(stats.successRate * 100)}% (최근 ${stats.days}일 기록)` : `성공률 ${Math.round(stats.successRate * 100)}%로 가정 (기록이 ${DEFAULTS.budget.minDays}일 쌓이면 실제 값 사용)`}\n`
+      + `미션 1번: ⭐ 없음 ${about(b.byStars[0])} · ⭐ ${about(b.byStars[1])} · ⭐⭐ ${about(b.byStars[2])}\n`
+      + `이자는 많아도 한 명당 월 ${about(b.interestMax)}, 출금은 모두 합쳐 월 ${about(b.withdrawMax)}까지예요.\n`
+      + '친구를 그날 모두 판다고 보고 계산했어요. 다른 폰의 기록은 알 수 없어서 이 폰의 값을 아이 수만큼 곱해요.'),
+  ];
+}
+
 function panel(ctx, root) {
   const cur = () => ctx.state.settings;            // 입력할 때마다 바뀌므로 항상 최신 값을 읽는다
   const s = cur();
-  const refresh = () => { ruleInfo.textContent = ruleText(); for (const [k, inp] of Object.entries(inputs)) if (document.activeElement !== inp) inp.value = cur()[k]; };
+  const budgetBox = h('div', { class: 'list' });
+  const refresh = () => { budgetBox.replaceChildren(...budgetRows(ctx)); ruleInfo.textContent = ruleText(); for (const [k, inp] of Object.entries(inputs)) if (document.activeElement !== inp) inp.value = cur()[k]; };
   const setSetting = (patch) => { ctx.update((st) => ({ ...st, settings: { ...st.settings, ...patch } })); refresh(); };
   const field = (label, input) => h('label', { class: 'field' }, h('span', { class: 'dim' }, label), input);
   const toggle = (label, key) => h('label', { class: 'entry' }, h('span', {}, label),
@@ -122,6 +146,10 @@ function panel(ctx, root) {
       field(`주간 이자 (%, ${L.interestRatePct.min}~${L.interestRatePct.max}) — 한 주 최저 은행 잔고 기준`, num('interestRatePct', L.interestRatePct, 1)),
       field('이자 1회 상한 (원)', num('interestCap', L.interestCap)),
       toggle('효과음', 'soundOn'), toggle('음성 안내', 'voiceOn'), toggle('진동', 'vibrateOn')),
+    h('div', { class: 'card list' },
+      h('h3', {}, '🧮 한 달 예상 용돈'),
+      budgetBox,
+      field('아이 수 (명)', num('budgetChildren', { min: 1, max: 6 }))),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),
       h('div', { class: 'dim' }, '시뮬레이션을 켜고 홈으로 가서 미션을 시작하면, 미션 화면에 가짜 GPS 속도 버튼과 강제 충전 버튼이 나와요. 시뮬레이션·강제 충전으로 받은 돈은 🧪 표시가 붙고, 아래 버튼으로 지울 수 있어요.'),
