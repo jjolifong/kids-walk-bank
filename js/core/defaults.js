@@ -25,6 +25,7 @@ export const DEFAULTS = Object.freeze({
     weeklyWithdrawLimit: Object.freeze({ min: 0, max: 100000, step: 500 }),
     interestRatePct: Object.freeze({ min: 0, max: 10, step: 0.5 }),
     interestCap: Object.freeze({ min: 0, max: 10000, step: 100 }),
+    goalAmount: Object.freeze({ min: 100, max: 1000000, step: 100 }),
   }),
   // 속도 보너스: 각 500m 칸을 걸은 평균 속도가 이 값 이상이면 더 좋은 친구가 잘 나온다(높은 등급부터 검사)
   speedTiers: Object.freeze([
@@ -82,6 +83,7 @@ export const DEFAULTS = Object.freeze({
     weeklyWithdrawLimit: 5000,  // 한 주에 찾을 수 있는 최대 금액(원)
     interestRatePct: 2,         // 주 이율(%) — 지난 7일 최저 은행 잔고에 붙는다
     interestCap: 500,           // 이자 1회 상한(원)
+    goalNameMax: 20,            // 목표 이름 글자 수
   }),
 
   // 시뮬레이션 속도 버튼 (CLAUDE.md 3장)

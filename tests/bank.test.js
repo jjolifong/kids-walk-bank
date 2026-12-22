@@ -119,3 +119,19 @@ test('이자 예고는 그대로 두었을 때의 실제 정산액과 같다', (
   assert.equal(pv.amount, 155); assert.equal(pv.payAt, NEXT);
   assert.equal(settleInterest(p, at(27), RULE).paid, pv.amount);
 });
+
+import { makeGoal, goalProgress } from '../js/core/bank.js';
+
+test('목표 만들기: 이름 다듬기, 빈 이름·잘못된 금액 거부', () => {
+  assert.deepEqual(makeGoal('  카드  ', 5000, 7), { ok: true, goal: { name: '카드', amount: 5000, createdAt: 7 } });
+  assert.equal(makeGoal('   ', 5000, 7).reason, 'no-name');
+  for (const bad of [0, 99, 1000001, 10.5, NaN]) assert.equal(makeGoal('a', bad, 7).reason, 'bad-amount');
+  assert.equal(makeGoal('가'.repeat(50), 100, 7).goal.name.length, 20);
+});
+
+test('목표 진행: 100%는 정말 다 모았을 때만', () => {
+  const g = { name: 'a', amount: 12000 };
+  assert.deepEqual(goalProgress(g, 11999, 5000), { pct: 99, left: 1, done: false, weeks: 3 });
+  assert.deepEqual(goalProgress(g, 13000, 5000), { pct: 100, left: 0, done: true, weeks: 3 });
+  assert.equal(goalProgress(g, 0, 0).weeks, null);
+});

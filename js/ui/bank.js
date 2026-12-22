@@ -1,9 +1,10 @@
 // ④ 은행: 맡기기(입금 전표) · 찾기(출금 요청) · 거래내역 / 친구들(간이 도감)
 import { h, won, clock, show, push } from './dom.js';
 import { balance, deposit, TYPE_LABEL } from '../core/ledger.js';
-import { withdrawLimitLeft, checkWithdraw, requestWithdraw, cancelWithdraw, previewInterest } from '../core/bank.js';
+import { withdrawLimitLeft, checkWithdraw, requestWithdraw, cancelWithdraw, previewInterest, makeGoal, goalProgress } from '../core/bank.js';
 import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile, dateKey } from '../core/state.js';
+import { DEFAULTS } from '../core/defaults.js';
 import { moneyBar } from './moneybar.js';
 
 const MAX_DIGITS = 7;
@@ -13,6 +14,8 @@ export function bankScreen(ctx, root) {
   let digits = '';
   let stamping = false;
   let stampTimer = 0;
+  let goalDraft = null;     // 목표를 적는 중이면 { name, amount } (글자 그대로)
+  let goalDropArmed = false;
 
   const isSim = () => ctx.state.settings.simMode && ctx.parentUnlocked;
   const updateProfile = (fn) => ctx.update((st) => updateActiveProfile(st, fn));
@@ -82,6 +85,39 @@ export function bankScreen(ctx, root) {
       h('button', { onclick: () => { updateProfile((p) => ({ ...p, withdrawResult: null })); render(); } }, '확인했어요'));
   }
 
+  function goalCard(p) {
+    if (goalDraft) {
+      const save = () => {
+        const r = makeGoal(goalDraft.name, Number(goalDraft.amount || NaN), ctx.now());
+        const L = DEFAULTS.limits.goalAmount;
+        if (!r.ok) { ctx.toast(r.reason === 'no-name' ? '무엇을 살지 적어 주세요' : `금액은 ${won(L.min)}부터 ${won(L.max)}까지 적어 주세요`); return; }
+        updateProfile((x) => ({ ...x, goal: r.goal })); goalDraft = null; ctx.feedback.play('pop'); render();
+      };
+      return h('div', { class: 'card list' },
+        h('h3', {}, '🎯 목표 정하기'),
+        h('label', { class: 'field' }, h('span', { class: 'dim' }, '무엇을 사고 싶어요?'),
+          h('input', { type: 'text', maxLength: DEFAULTS.bank.goalNameMax, value: goalDraft.name, placeholder: '예: 카드 한 상자', oninput: (e) => { goalDraft.name = e.target.value; } })),
+        h('label', { class: 'field' }, h('span', { class: 'dim' }, '얼마예요? (원)'),
+          h('input', { type: 'number', inputMode: 'numeric', value: goalDraft.amount, placeholder: '5000', oninput: (e) => { goalDraft.amount = e.target.value; } })),
+        h('div', { class: 'row' },
+          h('button', { onclick: () => { goalDraft = null; render(); } }, '그만두기'),
+          h('button', { onclick: save }, '🎯 정했어요')));
+    }
+    if (!p.goal) return h('button', { onclick: () => { goalDraft = { name: '', amount: '' }; render(); } }, '🎯 저축 목표 정하기');
+    const g = goalProgress(p.goal, balance(p.ledger, 'bank'), ctx.state.settings.weeklyWithdrawLimit);
+    return h('div', { class: 'card list' },
+      h('h3', {}, `🎯 ${p.goal.name}`),
+      h('div', { class: 'goal-bar', role: 'progressbar', 'aria-valuenow': g.pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: { width: `${g.pct}%` } }), h('b', {}, `${g.pct}%`)),
+      h('div', { class: 'center' }, g.done ? h('b', {}, `🎉 ${won(p.goal.amount)}을 다 모았어요!`) : `${won(p.goal.amount)}까지 ${won(g.left)} 남았어요`),
+      g.weeks > 1 && h('div', { class: 'dim center', style: { fontSize: '15px' } }, `한 주에 ${won(ctx.state.settings.weeklyWithdrawLimit)}까지라서 ${g.weeks}주에 나눠 찾아요`),
+      h('div', { class: 'row' },
+        h('button', { class: 'small', onclick: () => { goalDraft = { name: p.goal.name, amount: String(p.goal.amount) }; goalDropArmed = false; render(); } }, '바꾸기'),
+        h('button', { class: 'small', onclick: () => {
+          if (!goalDropArmed) { goalDropArmed = true; render(); return; }
+          goalDropArmed = false; updateProfile((x) => ({ ...x, goal: null })); render();
+        } }, goalDropArmed ? '정말 지울까요?' : '지우기')));
+  }
+
   function interestCard(p) {
     const s = ctx.state.settings;
     if (!(s.interestRatePct > 0 && s.interestCap > 0)) return null;
@@ -100,6 +136,7 @@ export function bankScreen(ctx, root) {
     show(root,
       h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🏦 은행')),
       moneyBar(ctx),
+      goalCard(p),
       interestCard(p),
       p.withdrawResult && resultCard(p.withdrawResult),
       h('div', { class: 'row' }, tab('in', '📝 맡기기'), tab('out', '💸 찾기')),

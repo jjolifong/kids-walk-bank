@@ -1,6 +1,7 @@
-// 은행 규칙: 출금 요청·승인, 주간 한도, 주간 이자 (순수 함수). 한 주는 일요일 0시에 시작한다. (계획서 5.3·5.4)
+// 은행 규칙: 출금 요청·승인, 주간 한도, 주간 이자, 목표 저축 (순수 함수). 한 주는 일요일 0시에 시작한다. (계획서 5.3·5.4)
 import { balance, append, makeEntry } from './ledger.js';
 import { weekStart, addWeeks } from './state.js';
+import { DEFAULTS } from './defaults.js';
 
 // 이번 주에 실제로 나간 출금 합계(양수). 시뮬레이션 거래는 세지 않는다.
 export function withdrawnThisWeek(ledger, nowMs) {
@@ -102,4 +103,26 @@ export function previewInterest(ledger, nowMs, { interestRatePct, interestCap })
   const from = weekStart(nowMs);
   const min = minBankBalance(ledger, from, nowMs + 1);
   return { min, amount: interestFor(min, interestRatePct, interestCap), payAt: addWeeks(from, 1) };
+}
+
+/* ---------- 목표 저축 (계획서 5.4) ---------- */
+
+// 입력값 → 목표. 이름이 비었거나 금액이 범위를 벗어나면 이유를 돌려준다.
+export function makeGoal(name, amount, nowMs) {
+  const clean = String(name ?? '').trim().slice(0, DEFAULTS.bank.goalNameMax);
+  const { min, max } = DEFAULTS.limits.goalAmount;
+  if (!clean) return { ok: false, reason: 'no-name' };
+  if (!Number.isInteger(amount) || amount < min || amount > max) return { ok: false, reason: 'bad-amount' };
+  return { ok: true, goal: { name: clean, amount, createdAt: nowMs } };
+}
+
+// 진행 상황은 은행 잔고로 계산한다(따로 저장하지 않음). weeks = 한도 안에서 다 찾는 데 걸리는 주 수
+export function goalProgress(goal, bankBalance, weeklyLimit) {
+  const saved = Math.max(0, bankBalance);
+  return {
+    pct: Math.min(100, Math.floor((saved / goal.amount) * 100)),
+    left: Math.max(0, goal.amount - saved),
+    done: saved >= goal.amount,
+    weeks: weeklyLimit > 0 ? Math.ceil(goal.amount / weeklyLimit) : null,
+  };
 }

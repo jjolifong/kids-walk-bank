@@ -106,3 +106,8 @@ h1, h2, h3 { margin: 0; } h2 { font-size: 22px; }
 
 /* 은행: 맡기기/찾기 고르기 */
 .tab { border: 3px solid transparent; } .tab.active { border-color: var(--c-primary); }
+
+/* 목표 저축 막대 */
+.goal-bar { position: relative; height: 36px; border-radius: 18px; background: var(--c-bg); overflow: hidden; }
+.goal-bar i { display: block; height: 100%; background: var(--c-secondary); transition: width .4s; }
+.goal-bar b { position: absolute; inset: 0; display: grid; place-items: center; }
