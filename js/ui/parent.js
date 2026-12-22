@@ -1,13 +1,15 @@
 // ⑤ 부모 모드: PIN(SHA-256 해시) · 설정 · 테스트 도구
-import { h, push } from './dom.js';
+import { h, push, won, clock } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { hashPin } from '../device/storage.js';
-import { withoutSim } from '../core/ledger.js';
-import { updateActiveProfile } from '../core/state.js';
+import { balance } from '../core/ledger.js';
+import { updateActiveProfile, clearSimData } from '../core/state.js';
+import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } from '../core/bank.js';
 import { validateRule, slotCount } from '../core/mission.js';
 
-export function parentScreen(ctx, root) {
-  if (ctx.parentUnlocked) return panel(ctx, root);
+// 출금 승인이 있으므로 이 화면에 들어올 때마다 PIN을 묻는다(PIN 직후·화면 새로 그리기·시뮬레이션 모드는 예외)
+export function parentScreen(ctx, root, args = {}) {
+  if (ctx.parentUnlocked && (args.verified || ctx.state.settings.simMode)) return panel(ctx, root);
   return pinScreen(ctx, root);
 }
 
@@ -28,7 +30,7 @@ function pinScreen(ctx, root) {
   async function submit() {
     try {
       if (stage === 'enter') {
-        if ((await hashPin(digits)) === ctx.state.parent.pinHash) { ctx.parentUnlocked = true; ctx.go('parent'); return; }
+        if ((await hashPin(digits)) === ctx.state.parent.pinHash) { ctx.parentUnlocked = true; ctx.go('parent', { verified: true }); return; }
         ctx.toast('PIN이 달라요'); digits = '';
       } else if (stage === 'set1') { first = digits; digits = ''; stage = 'set2'; }
       else {
@@ -36,7 +38,7 @@ function pinScreen(ctx, root) {
         else {
           const pinHash = await hashPin(digits);
           ctx.update((st) => ({ ...st, parent: { ...st.parent, pinHash } }));
-          ctx.parentUnlocked = true; ctx.toast('PIN을 만들었어요'); ctx.go('parent'); return;
+          ctx.parentUnlocked = true; ctx.toast('PIN을 만들었어요'); ctx.go('parent', { verified: true }); return;
         }
       }
     } catch (e) { ctx.toast(e.message); digits = ''; }
@@ -50,6 +52,26 @@ function pinScreen(ctx, root) {
     h('button', { onclick: () => { digits = digits.slice(0, -1); paint(); } }, '⌫'));
   push(root, h('div', { class: 'center' }, title), hint, dots, pad);
   paint();
+}
+
+// 출금 요청 승인/거절
+function withdrawCard(ctx) {
+  const p = ctx.profile; const req = p.withdrawRequest; const limit = ctx.state.settings.weeklyWithdrawLimit;
+  if (!req) return h('div', { class: 'card dim' }, '💸 기다리는 출금 요청이 없어요');
+  const check = checkWithdraw(p.ledger, req.amount, ctx.now(), limit);
+  const act = (fn, msg) => () => {
+    try { ctx.update((st) => updateActiveProfile(st, fn)); ctx.toast(msg); } catch (e) { ctx.toast('처리하지 못했어요. 잔고와 한도를 확인해 주세요'); }
+    ctx.go('parent', { verified: true });
+  };
+  return h('div', { class: 'card list' },
+    h('h3', {}, `💸 출금 요청${req.sim ? ' 🧪' : ''}`),
+    h('div', { class: 'big-money' }, won(req.amount)),
+    h('div', { class: 'dim center' }, `${p.name} · ${clock(req.ts)} · 은행 ${won(balance(p.ledger, 'bank'))} · 이번 주 남은 한도 ${won(withdrawLimitLeft(p.ledger, ctx.now(), limit))}`),
+    !check.ok && h('div', { class: 'banner' }, check.reason === 'over-limit' ? '이번 주 한도를 넘어서 지금은 승인할 수 없어요' : '은행 잔고가 모자라서 승인할 수 없어요'),
+    h('div', { class: 'dim center' }, '승인하면 은행에서 빠져요. 현금은 직접 건네주세요.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'danger', onclick: act((x) => rejectWithdraw(x, ctx.now()), '거절했어요') }, '거절'),
+      h('button', { disabled: !check.ok, onclick: act((x) => approveWithdraw(x, ctx.now(), limit), `승인했어요. ${won(req.amount)}을 건네주세요`) }, '✅ 승인')));
 }
 
 function panel(ctx, root) {
@@ -84,6 +106,7 @@ function panel(ctx, root) {
 
   push(root, 
     h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🔓 부모 모드')),
+    withdrawCard(ctx),
     h('div', { class: 'card list' },
       h('h3', {}, '설정'),
       field(`목표 거리 (m, ${L.distanceM.min}~${L.distanceM.max})`, num('distanceM', L.distanceM)),
@@ -95,6 +118,7 @@ function panel(ctx, root) {
       toggle('💰 돈 주머니 (칸마다 가끔 친구 대신 돈이 나와요)', 'pouchOn'),
       field('돈 주머니 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
       field('하루 미션 횟수 상한 (성공 기준)', num('dailyMissionLimit', { min: 1, max: 10 })),
+      field('한 주 출금 한도 (원) — 일요일에 새로 시작', num('weeklyWithdrawLimit', L.weeklyWithdrawLimit)),
       toggle('효과음', 'soundOn'), toggle('음성 안내', 'voiceOn'), toggle('진동', 'vibrateOn')),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),
@@ -104,7 +128,7 @@ function panel(ctx, root) {
         h('button', { onclick: () => { setSetting({ distanceM: 400, slotM: 100 }); ctx.toast('🧪 테스트용: 400m · 100m 구간(4칸)'); } }, '🧪 테스트용으로 바꾸기 (400m / 100m 구간)'),
         h('button', { onclick: () => { setSetting({ distanceM: DEFAULTS.mission.distanceM, slotM: DEFAULTS.mission.slotM }); ctx.toast('기본값으로 되돌렸어요 (2000m / 500m 구간)'); } }, '기본값으로 되돌리기 (2000m / 500m)')),
       h('button', { onclick: () => {
-        ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, ledger: withoutSim(p.ledger, ctx.now()), missions: p.missions.filter((m) => !m.sim) })));
+        ctx.update((st) => updateActiveProfile(st, (p) => clearSimData(p, ctx.now())));
         ctx.toast('🧪 거래·기록을 지웠어요');
       } }, '🧪 시뮬레이션 거래·기록 지우기'),
       h('button', { onclick: () => {

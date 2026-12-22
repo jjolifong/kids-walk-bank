@@ -103,3 +103,6 @@ h1, h2, h3 { margin: 0; } h2 { font-size: 22px; }
 .stamp { position: absolute; right: 16px; top: 30px; border: 6px solid #d62828; color: #d62828; font-size: 30px; font-weight: 900; padding: 6px 14px; border-radius: 12px;
   transform: rotate(-14deg); animation: stamp .35s cubic-bezier(.2,1.6,.4,1) both; background: #fff8e1cc; }
 @keyframes stamp { from { transform: rotate(-14deg) scale(3); opacity: 0; } to { transform: rotate(-14deg) scale(1); opacity: 1; } }
+
+/* 은행: 맡기기/찾기 고르기 */
+.tab { border: 3px solid transparent; } .tab.active { border-color: var(--c-primary); }

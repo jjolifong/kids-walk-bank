@@ -1,8 +1,18 @@
 // 상태 구조·마이그레이션·직렬화 (순수 함수 — 저장소 접근은 js/device/storage.js)
 import { SCHEMA_VERSION, RULE_REV, defaultSettings } from './defaults.js';
+import { withoutSim } from './ledger.js';
+
+// v3에서 추가된 은행 칸의 빈 값
+const emptyBankFields = () => ({
+  withdrawRequest: null,        // 승인을 기다리는 출금 요청 { amount, ts, sim? }
+  withdrawResult: null,         // 마지막 승인/거절 결과(아이에게 한 번 보여 줌) { status, amount, ts }
+  goal: null,                   // 목표 저축 { name, amount, createdAt }
+  interestSettledAt: null,      // 이자를 정산한 마지막 일요일 0시(ms). null이면 첫 실행 때 이번 주로 정한다
+  coopHalves: [],               // 협동 보상 반쪽 [{ id, weekStart, foundAt, usedAt, sim? }]
+});
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null }; // pending: 아직 터치해서 수집하지 않은 캐릭터
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -28,6 +38,12 @@ const MIGRATIONS = {
       ledger: (p.ledger || []).map((e) => ({ ...e, account: e.account || 'bank' })),
     })),
   }),
+  // v2 → v3: 은행 완성(출금 요청·목표·이자 정산 시각·협동 반쪽) 칸 추가. 장부·도감은 건드리지 않는다.
+  2: (s) => ({
+    ...s,
+    schemaVersion: 3,
+    profiles: (s.profiles || []).map((p) => ({ ...emptyBankFields(), ...p })),
+  }),
 };
 
 export function migrate(raw, nowMs) {
@@ -45,7 +61,7 @@ export function migrate(raw, nowMs) {
     ...s,
     settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), ...p })),
   };
 }
 
@@ -90,6 +106,29 @@ export function dateKey(ms) {
   const d = new Date(ms);
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// 그 시각이 속한 주의 시작 = 일요일 0시(기기 시간대)
+export function weekStart(ms) {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()).getTime();
+}
+
+// n주 뒤의 같은 시각(서머타임이 있어도 0시 유지)
+export function addWeeks(ms, n) {
+  const d = new Date(ms); d.setDate(d.getDate() + 7 * n);
+  return d.getTime();
+}
+
+// 시뮬레이션으로 생긴 거래·기록·요청을 모두 지운 프로필 (부모 테스트 도구)
+export function clearSimData(profile, nowMs) {
+  return {
+    ...profile,
+    ledger: withoutSim(profile.ledger, nowMs),
+    missions: profile.missions.filter((m) => !m.sim),
+    withdrawRequest: profile.withdrawRequest?.sim ? null : profile.withdrawRequest,
+    coopHalves: profile.coopHalves.filter((x) => !x.sim),
+  };
 }
 
 // 오늘 성공한 실제(시뮬 제외) 미션 횟수 — 중도 포기·안전 상한 종료는 세지 않는다

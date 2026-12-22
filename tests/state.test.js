@@ -55,7 +55,7 @@ test('v1 → v2 마이그레이션: 기존 장부는 모두 은행으로, 잔고
     profiles: [{ id: 'p1', name: 'a', avatar: 'x', collection: { c01: 2 }, missions: [{ endedAt: 5 }], pending: null,
       ledger: [{ id: 'z', type: 'wage', amount: 300, ts: 1, note: '' }, { id: 'y', type: 'wage', amount: 300, ts: 2, note: '', sim: true }] }] };
   const s = migrate(v1, 9);
-  assert.equal(s.schemaVersion, 2);
+  assert.equal(s.schemaVersion, SCHEMA_VERSION);
   const p = s.profiles[0];
   assert.equal(balance(p.ledger, 'bank'), 600);
   assert.equal(balance(p.ledger, 'wallet'), 0);
@@ -66,7 +66,7 @@ test('v1 → v2 마이그레이션: 기존 장부는 모두 은행으로, 잔고
   assert.equal(s.settings.wage, undefined);
 });
 
-test('v2 상태는 다시 마이그레이션해도 그대로(멱등)', () => {
+test('현재 버전 상태는 다시 마이그레이션해도 그대로(멱등)', () => {
   const a = migrate(JSON.parse(serialize(createInitialState(1))), 2);
   const b = migrate(JSON.parse(serialize(a)), 3);
   assert.deepEqual(a, b);
@@ -121,4 +121,33 @@ test('규칙 개정 3: 예전 기본 최저 속도(4.0)는 3.5로, 부모가 바
   const a = migrate(rev2(4, 1500), 1);
   assert.equal(a.settings.minSpeedKmh, 3.5); assert.equal(a.settings.distanceM, 1500); assert.equal(a.settings.ruleRev, RULE_REV);
   assert.equal(migrate(rev2(5, 2000), 1).settings.minSpeedKmh, 5);
+});
+
+import { weekStart, addWeeks, clearSimData } from '../js/core/state.js';
+
+test('v2 → v3: 은행 칸이 생기고 장부·도감·미션·대기 보상은 그대로', () => {
+  const p2 = { id: 'p1', name: 'a', avatar: 'x', collection: { c01: 2, l01: 1 }, missions: [{ endedAt: 5, status: 'success' }], pending: { items: [{ kind: 'char', charId: 'c02', stars: 0 }], total: 4 },
+    ledger: [{ id: 'z', type: 'sell', amount: 300, ts: 1, note: '', account: 'wallet' }, { id: 'y', type: 'wage', amount: 700, ts: 2, note: '', account: 'bank' }] };
+  const s = migrate({ schemaVersion: 2, createdAt: 1, activeProfileId: 'p1', parent: { pinHash: 'abc' }, settings: { ruleRev: RULE_REV, distanceM: 1500 }, profiles: [p2] }, 9);
+  const p = s.profiles[0];
+  assert.equal(s.schemaVersion, 3);
+  for (const k of Object.keys(p2)) assert.deepEqual(p[k], p2[k], k);
+  assert.equal(p.withdrawRequest, null); assert.equal(p.goal, null); assert.equal(p.interestSettledAt, null); assert.deepEqual(p.coopHalves, []);
+  assert.equal(s.parent.pinHash, 'abc'); assert.equal(s.settings.distanceM, 1500); assert.equal(s.settings.weeklyWithdrawLimit, 5000);
+});
+
+test('한 주는 일요일 0시에 시작', () => {
+  const sun = new Date(2026, 11, 20).getTime();
+  assert.equal(weekStart(sun), sun);
+  assert.equal(weekStart(new Date(2026, 11, 26, 23, 59, 59).getTime()), sun);
+  assert.equal(weekStart(sun - 1), new Date(2026, 11, 13).getTime());
+  assert.equal(addWeeks(sun, 2), new Date(2027, 0, 3).getTime());
+});
+
+test('시뮬레이션 정리: 요청·반쪽·미션도 함께 지우고 진짜 기록은 남긴다', () => {
+  const base = createInitialState(1).profiles[0];
+  const p = { ...base, missions: [{ sim: true }, { sim: false }], withdrawRequest: { amount: 1, ts: 1, sim: true }, coopHalves: [{ id: 'a', sim: true }, { id: 'b' }] };
+  const c = clearSimData(p, 9);
+  assert.equal(c.missions.length, 1); assert.equal(c.withdrawRequest, null); assert.deepEqual(c.coopHalves.map((x) => x.id), ['b']);
+  assert.deepEqual(clearSimData({ ...base, withdrawRequest: { amount: 1, ts: 1 } }, 9).withdrawRequest, { amount: 1, ts: 1 });
 });

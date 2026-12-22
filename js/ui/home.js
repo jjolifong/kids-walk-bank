@@ -53,6 +53,6 @@ export function homeScreen(ctx, root) {
     !shopOpen && h('div', { class: 'dim center', style: { fontSize: '15px' } }, '상점은 오늘 목표를 걸은 뒤에 열려요'),
     h('div', { class: 'row' },
       h('button', { onclick: () => ctx.go('collection') }, `📖 친구들 ${owned}/${CHARACTER_POOL.length}`)),
-    h('button', { class: 'small', onclick: () => ctx.go('parent') }, '🔒 부모님'),
+    h('button', { class: 'small', onclick: () => ctx.go('parent') }, p.withdrawRequest ? '🔒 부모님 · 💸 출금 요청 1건' : '🔒 부모님'),
   );
 }

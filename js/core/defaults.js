@@ -1,7 +1,7 @@
 // 모든 수치(속도 기준, 확률, 보상액)는 이 파일 한 곳에서만 정한다. (계획서 3·5장)
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
 export const RULE_REV = 3;
 
@@ -22,6 +22,7 @@ export const DEFAULTS = Object.freeze({
     minSpeedKmh: Object.freeze({ min: 2, max: 8, step: 0.5 }),
     slotM: Object.freeze({ min: 50, max: 1000, step: 50 }),
     starKmh: Object.freeze({ min: 2, max: 12, step: 0.5 }),   // ⭐ 기준 속도 (탈것 상한 15km/h보다 낮게)
+    weeklyWithdrawLimit: Object.freeze({ min: 0, max: 100000, step: 500 }),
   }),
   // 속도 보너스: 각 500m 칸을 걸은 평균 속도가 이 값 이상이면 더 좋은 친구가 잘 나온다(높은 등급부터 검사)
   speedTiers: Object.freeze([
@@ -74,6 +75,11 @@ export const DEFAULTS = Object.freeze({
     bundleBonus: Object.freeze({ fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 }),
   }),
 
+  // 은행 (계획서 5.3·5.4). 한 주는 일요일 0시에 시작한다.
+  bank: Object.freeze({
+    weeklyWithdrawLimit: 5000,  // 한 주에 찾을 수 있는 최대 금액(원)
+  }),
+
   // 시뮬레이션 속도 버튼 (CLAUDE.md 3장)
   simSpeeds: Object.freeze([
     Object.freeze({ id: 'stop',  label: '멈춤',       kmh: 0 }),
@@ -97,6 +103,7 @@ export function defaultSettings() {
     star2Kmh: DEFAULTS.speedTiers.find((t) => t.stars === 2).minKmh,
     pouchOn: true,
     pouchChancePct: DEFAULTS.economy.pouch.chancePct,
+    weeklyWithdrawLimit: DEFAULTS.bank.weeklyWithdrawLimit,
     ruleRev: RULE_REV,
     dailyMissionLimit: DEFAULTS.dailyMissionLimit,
     simMode: false,
