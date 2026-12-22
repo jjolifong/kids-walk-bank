@@ -72,6 +72,7 @@ export function collectScreen(ctx, root) {
 
     const creature = h('button', { class: 'creature', 'aria-label': isPouch ? '돈 주머니 열기' : '캐릭터 터치' }, isPouch ? '💰' : ch.emoji);
     creature.addEventListener('click', () => {
+      if (taps >= need) return;            // 이미 열었으면 무시(연타로 두 번 받는 것 방지)
       taps++;
       ctx.feedback.play('pop'); ctx.feedback.vibrate(40);
       creature.classList.remove('hit'); void creature.offsetWidth; creature.classList.add('hit');
