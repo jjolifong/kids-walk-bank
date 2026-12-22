@@ -1,5 +1,5 @@
 // ② 수집(임시 간이 버전) · 실패 화면. Phase 3에서 카메라 AR·도감·가방으로 확장.
-import { h, won } from './dom.js';
+import { h, won, show, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile } from '../core/state.js';
@@ -26,7 +26,7 @@ export function collectScreen(ctx, root) {
     if (taps >= need) collected();
   });
 
-  root.append(
+  push(root, 
     h('div', { class: 'banner' }, '👀 멈춰 섰나요? 주변을 확인하고 화면을 보세요.'),
     h('div', { class: 'center' }, h('h2', {}, '신호 포착! 터치해서 잡아요'), h('div', { class: 'dim' }, `${need}번 톡톡톡!`)),
     h('div', { class: 'stage' }, creature),
@@ -41,7 +41,7 @@ export function collectScreen(ctx, root) {
     ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
     creature.classList.add('gone');
     setTimeout(() => {
-      root.replaceChildren(
+      show(root, 
         h('div', { class: 'reveal card center' },
           h('h2', {}, wasNew ? '🎉 새 친구를 만났어요!' : '또 만났어요!'),
           h('div', { class: 'emoji' }, ch.emoji),
@@ -63,7 +63,7 @@ export function failScreen(ctx, root, args = {}) {
   const canRetry = ctx.state.settings.simMode && ctx.parentUnlocked
     ? true
     : args.remainingToday > 0;
-  root.append(
+  push(root, 
     h('div', { class: 'card center' },
       h('h2', {}, '😢 아깝다!'),
       h('div', { class: 'dim' }, '시간이 다 됐어요. 다음엔 꼭 성공할 수 있어요!'),

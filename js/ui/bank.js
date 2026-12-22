@@ -1,4 +1,4 @@
-import { h, won, clock } from './dom.js';
+import { h, won, clock, show, push } from './dom.js';
 import { balance, deposit, TYPE_LABEL } from '../core/ledger.js';
 import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile, dateKey } from '../core/state.js';
@@ -28,7 +28,7 @@ export function bankScreen(ctx, root) {
 
     const rows = [...p.ledger].filter((e) => !(e.type === 'deposit' && e.account === 'wallet')).reverse();
 
-    root.replaceChildren(
+    show(root, 
       h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🏦 은행')),
       moneyBar(ctx),
       h('div', { class: 'card slip' },
@@ -65,7 +65,7 @@ export function bankScreen(ctx, root) {
 
 export function collectionScreen(ctx, root) {
   const p = ctx.profile;
-  root.append(
+  push(root, 
     h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '📖 모은 친구들')),
     h('div', { class: 'dim center' }, `${Object.keys(p.collection).length} / ${CHARACTER_POOL.length} 모았어요 (팔면 도감에서 비어요)`),
     h('div', { class: 'grid' }, CHARACTER_POOL.map((c) => {

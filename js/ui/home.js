@@ -1,4 +1,4 @@
-import { h } from './dom.js';
+import { h, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { moneyBar } from './moneybar.js';
 import { missionsToday } from '../core/state.js';
@@ -23,7 +23,7 @@ export function homeScreen(ctx, root) {
     startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission'); } }, '🚀 미션 시작');
   }
 
-  root.append(
+  push(root, 
     h('div', { class: 'topbar' },
       h('h2', {}, `${p.avatar} ${p.name}`),
       simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션')),

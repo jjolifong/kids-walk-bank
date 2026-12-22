@@ -1,5 +1,5 @@
 // ① 레이더(미션 진행) + 포켓 모드
-import { h, mmss } from './dom.js';
+import { h, mmss, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
 import { createMission, applyFix, tick, gaugePct, remainingSec, forceCharge, abort } from '../core/mission.js';
@@ -45,7 +45,7 @@ export function missionScreen(ctx, root) {
   const abortBtn = h('button', { class: 'danger', onclick: onAbort }, '그만하기');
   const testBar = ctx.parentUnlocked ? buildTestBar() : null;
 
-  root.append(
+  push(root, 
     h('div', { class: 'topbar' }, h('h2', {}, '🚀 미션 중'), useSim && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션')),
     el.radar,
     el.status,

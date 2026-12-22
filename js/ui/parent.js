@@ -1,5 +1,5 @@
 // ⑤ 부모 모드: PIN(SHA-256 해시) · 설정 · 테스트 도구
-import { h } from './dom.js';
+import { h, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { hashPin } from '../device/storage.js';
 import { withoutSim } from '../core/ledger.js';
@@ -47,7 +47,7 @@ function pinScreen(ctx, root) {
     h('button', { onclick: () => ctx.go('home') }, '←'),
     h('button', { onclick: () => press('0') }, '0'),
     h('button', { onclick: () => { digits = digits.slice(0, -1); paint(); } }, '⌫'));
-  root.append(h('div', { class: 'center' }, title), hint, dots, pad);
+  push(root, h('div', { class: 'center' }, title), hint, dots, pad);
   paint();
 }
 
@@ -66,7 +66,7 @@ function panel(ctx, root) {
     if (Number.isFinite(v) && v >= min && v <= max) setSetting({ [key]: v }); else { e.target.value = s[key]; ctx.toast(`${min}~${max} 사이로 넣어 주세요`); }
   } });
 
-  root.append(
+  push(root, 
     h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🔓 부모 모드')),
     h('div', { class: 'card list' },
       h('h3', {}, '설정'),

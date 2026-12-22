@@ -18,6 +18,11 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 
+// 거짓 값(false·null)이 화면에 글자로 찍히지 않게 걸러서 넣는다. root.append/replaceChildren을 직접 쓰지 말 것.
+const clean = (children) => children.flat(Infinity).filter((c) => c != null && c !== false);
+export const push = (root, ...children) => root.append(...clean(children));
+export const show = (root, ...children) => root.replaceChildren(...clean(children));
+
 export const won = (n) => `${n.toLocaleString('ko-KR')}원`;
 export const mmss = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 export function clock(ms) {

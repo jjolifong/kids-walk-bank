@@ -1,5 +1,5 @@
 // 🏪 상점: 가진 캐릭터를 팔면 지갑에 돈이 들어온다. 묶음으로 팔면 보너스.
-import { h, won } from './dom.js';
+import { h, won, show } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { quoteSale, expandSelection, validateSelection, applySale, vanishing } from '../core/shop.js';
@@ -36,7 +36,7 @@ export function shopScreen(ctx, root) {
     }, !chars.length ? '팔 친구를 골라요'
       : armed ? `정말 팔기 +${won(quote.total)}` : `💰 팔기 +${won(quote.total)}`);
 
-    root.replaceChildren(
+    show(root, 
       h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🏪 상점')),
       moneyBar(ctx),
       h('div', { class: 'card dim' },
