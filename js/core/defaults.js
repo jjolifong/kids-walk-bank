@@ -2,16 +2,28 @@
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
 export const SCHEMA_VERSION = 2;
+// 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
+export const RULE_REV = 2;
 
 export const DEFAULTS = Object.freeze({
-  // 난이도 프리셋 (계획서 3.1)
-  presets: Object.freeze({
-    easy:   Object.freeze({ label: '쉬움', distanceM: 300, timeLimitSec: 600, minSpeedKmh: 3.5 }),
-    normal: Object.freeze({ label: '보통', distanceM: 400, timeLimitSec: 600, minSpeedKmh: 4.0 }),
-    hard:   Object.freeze({ label: '도전', distanceM: 600, timeLimitSec: 720, minSpeedKmh: 4.5 }),
+  // 미션 규칙 (계획서 3.1): 거리와 최소 속도는 부모가 직접 정한다. 제한 시간은 없고 안전 상한만 둔다.
+  mission: Object.freeze({
+    distanceM: 2000,          // 하루 목표 약 2km (4.5km/h로 약 27분)
+    slotM: 500,               // 이 거리마다 "신호 포착" 한 칸 — 칸마다 친구 한 마리(또는 돈 주머니)
+    minSpeedKmh: 4.0,
+    maxDurationSec: 3600,     // 켜 둔 채 잊는 경우를 막는 안전 상한 — 넘으면 보상 없이 끝남
+    minSecForStars: 20,       // 화면에 ⭐를 미리 보여 주기 시작하는 구간 충전 시간(처음 몇 초의 튐 방지)
   }),
-  defaultPreset: 'normal',
-  dailyMissionLimit: 2,
+  limits: Object.freeze({
+    distanceM: Object.freeze({ min: 50, max: 3000, step: 50 }),
+    minSpeedKmh: Object.freeze({ min: 2, max: 8, step: 0.5 }),
+  }),
+  // 속도 보너스: 각 500m 칸을 걸은 평균 속도가 이 값 이상이면 더 좋은 친구가 잘 나온다(높은 등급부터 검사)
+  speedTiers: Object.freeze([
+    Object.freeze({ stars: 2, minKmh: 6.0, chances: Object.freeze({ common: 0.4, rare: 0.4, legend: 0.2 }) }),
+    Object.freeze({ stars: 1, minKmh: 5.0, chances: Object.freeze({ common: 0.5, rare: 0.36, legend: 0.14 }) }),
+  ]),
+  dailyMissionLimit: 1,
 
   // GPS 보정 (계획서 3.3) — Phase 0 실측 CSV로 다시 조정할 값들
   gps: Object.freeze({
@@ -31,8 +43,6 @@ export const DEFAULTS = Object.freeze({
     slowRepeatSec: 30,        // 느림 경고 반복 간격
     gpsWeakSec: 20,           // 이 시간 이상 유효 측정이 없으면 "신호를 찾고 있어요"
     tooFastRepeatSec: 10,     // 탈것 경고 반복 간격
-    oneMinuteLeftSec: 60,
-    gaugeMilestones: Object.freeze([25, 50, 75]),
   }),
 
   // 포켓 모드 해제: 길게 누르는 시간 (CLAUDE.md 4장)
@@ -44,8 +54,17 @@ export const DEFAULTS = Object.freeze({
 
   // 경제 (계획서 5.1)
   economy: Object.freeze({
-    wage: 300,                                   // 미션 성공 기본급
-    sellPrice: Object.freeze({ common: 50, rare: 150, legend: 500 }), // 상점 판매가
+    // 기본급은 없다. 수입은 ① 상점에서 파는 돈 ② 가끔 줍는 돈 주머니. 상점은 오늘 미션을 성공한 날만 열린다.
+    sellPrice: Object.freeze({ common: 50, rare: 100, legend: 300 }), // 상점 판매가
+    // 돈 주머니: 칸마다 이 확률로 친구 대신 나온다. 금액은 weight 비율로 뽑는다(가장 큰 주머니도 전설 판매가 이하).
+    pouch: Object.freeze({
+      chancePct: 10,
+      amounts: Object.freeze([
+        Object.freeze({ amount: 100, weight: 60 }),
+        Object.freeze({ amount: 200, weight: 30 }),
+        Object.freeze({ amount: 300, weight: 10 }),
+      ]),
+    }),
     // 묶음 판매 보너스: 한 번에 같이 팔 때만 적용 (한 벌 세트가 같은 등급 묶음보다 우선)
     bundleBonus: Object.freeze({ fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 }),
   }),
@@ -55,6 +74,8 @@ export const DEFAULTS = Object.freeze({
     Object.freeze({ id: 'stop',  label: '멈춤',       kmh: 0 }),
     Object.freeze({ id: 'walk',  label: '걷기 3',     kmh: 3 }),
     Object.freeze({ id: 'fast',  label: '빠르게 4.5', kmh: 4.5 }),
+    Object.freeze({ id: 'brisk', label: '⭐ 5.5',      kmh: 5.5 }),
+    Object.freeze({ id: 'power', label: '⭐⭐ 6.5',    kmh: 6.5 }),
     Object.freeze({ id: 'run',   label: '달리기 8',   kmh: 8 }),
     Object.freeze({ id: 'bike',  label: '자전거 18',  kmh: 18 }),
     Object.freeze({ id: 'weak',  label: '신호 약함',  kmh: 0, weak: true }),
@@ -64,8 +85,11 @@ export const DEFAULTS = Object.freeze({
 // 저장되는 사용자 설정의 기본값 (state.settings)
 export function defaultSettings() {
   return {
-    preset: DEFAULTS.defaultPreset,
-    wage: DEFAULTS.economy.wage,
+    distanceM: DEFAULTS.mission.distanceM,
+    minSpeedKmh: DEFAULTS.mission.minSpeedKmh,
+    pouchOn: true,
+    pouchChancePct: DEFAULTS.economy.pouch.chancePct,
+    ruleRev: RULE_REV,
     dailyMissionLimit: DEFAULTS.dailyMissionLimit,
     simMode: false,
     soundOn: true,

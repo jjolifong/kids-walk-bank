@@ -2,10 +2,9 @@
 import { h, mmss, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
-import { createMission, applyFix, tick, gaugePct, remainingSec, forceCharge, abort } from '../core/mission.js';
-import { rollCharacter } from '../core/spawn.js';
+import { createMission, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort } from '../core/mission.js';
+import { rollSlotReward } from '../core/spawn.js';
 import { CHARACTER_POOL } from '../core/characters.js';
-import { makeEntry, append } from '../core/ledger.js';
 import { updateActiveProfile, missionsToday } from '../core/state.js';
 import { createGps } from '../device/gps.js';
 
@@ -13,8 +12,8 @@ export function missionScreen(ctx, root) {
   const settings = ctx.state.settings;
   const useSim = settings.simMode && ctx.parentUnlocked;   // 시뮬레이션은 부모 모드를 연 상태에서만
   let usedTestTool = false;
-  const preset = { ...DEFAULTS.presets[settings.preset] };
-  let mission = createMission(preset, ctx.now());
+  const params = { distanceM: settings.distanceM, minSpeedKmh: settings.minSpeedKmh };
+  let mission = createMission(params, ctx.now());
   let tracker = createTracker();
   let lastResult = null;
   let gpsError = null;
@@ -39,7 +38,9 @@ export function missionScreen(ctx, root) {
   const el = {
     radar: h('div', { class: 'radar' }, h('div', { class: 'rings' }), h('div', { class: 'sweep' }),
       h('div', { class: 'pct' }, h('span', { id: 'pct' }, '0'), h('small', {}, '%'))),
-    time: h('b', {}, '--:--'), speed: h('b', {}, '-'), dist: h('b', {}, '0m'),
+    time: h('b', {}, '00:00'), speed: h('b', {}, '-'), dist: h('b', {}, '0m'),
+    stars: h('div', { class: 'status-line stars-line' }, ''),
+    notice: h('div', { class: 'banner', style: { display: 'none' } }),
     status: h('div', { class: 'status-line' }, '준비 중…'),
   };
   const abortBtn = h('button', { class: 'danger', onclick: onAbort }, '그만하기');
@@ -50,9 +51,11 @@ export function missionScreen(ctx, root) {
     el.radar,
     el.status,
     h('div', { class: 'stats' },
-      h('div', { class: 'stat' }, el.time, h('span', { class: 'dim' }, '남은 시간')),
+      h('div', { class: 'stat' }, el.time, h('span', { class: 'dim' }, '걸은 시간')),
       h('div', { class: 'stat' }, el.speed, h('span', { class: 'dim' }, '내 속도 km/h'))),
-    h('div', { class: 'stat' }, el.dist, h('span', { class: 'dim' }, `목표 ${preset.distanceM}m · 시속 ${preset.minSpeedKmh}km 이상이면 충전`)),
+    h('div', { class: 'stat' }, el.dist, h('span', { class: 'dim' }, `목표 ${params.distanceM}m · ${mission.slotsTotal}칸 · 시속 ${params.minSpeedKmh}km 이상이면 충전`)),
+    el.stars,
+    el.notice,
     h('button', { class: 'primary', onclick: () => setPocket(true) }, '📱 포켓 모드'),
     testBar,
     abortBtn,
@@ -104,11 +107,11 @@ export function missionScreen(ctx, root) {
   function advance({ mission: m, events }) {
     mission = m;
     for (const e of events) {
-      if (e.type === 'fail' || (e.type === 'success')) continue; // 종료는 finish에서
+      if (e.type === 'timeout' || e.type === 'success') continue; // 종료는 finish에서
       ctx.feedback.handle(e);
     }
     if (events.some((e) => e.type === 'success')) finish('success');
-    else if (events.some((e) => e.type === 'fail')) finish('failed');
+    else if (events.some((e) => e.type === 'timeout')) finish('failed');
     else render();
   }
 
@@ -127,10 +130,13 @@ export function missionScreen(ctx, root) {
     const pct = gaugePct(mission);
     el.radar.style.setProperty('--pct', pct);
     el.radar.querySelector('#pct').textContent = Math.floor(pct);
-    el.time.textContent = mmss(remainingSec(mission, ctx.now()));
+    el.time.textContent = mmss(elapsedSec(mission, ctx.now()));
     el.speed.textContent = mission.lastAvgKmh == null ? '-' : mission.lastAvgKmh.toFixed(1);
     el.dist.textContent = `${Math.round(mission.effectiveM)}m`;
     el.status.textContent = statusText();
+    const seg = segmentAvgKmh(mission); const segStars = starsFor(seg);
+    el.stars.textContent = `🐾 신호 포착 ${mission.slots.length}/${mission.slotsTotal} · 이번 칸 평균 ${seg == null ? '-' : seg.toFixed(1) + 'km/h'}`
+      + (segStars > 0 ? ` ${'⭐'.repeat(segStars)} 좋은 친구가 더 잘 나와요!` : ' · 5km/h를 넘기면 ⭐');
     pocketPct.textContent = `${Math.floor(pct)}%`;
   }
 
@@ -141,28 +147,23 @@ export function missionScreen(ctx, root) {
     gps.stop(); ctx.wake.release(); clearInterval(timer);
     const now = ctx.now();
     const isSim = useSim || usedTestTool;
-    const rec = { startedAt: mission.startedAt, endedAt: now, status, sim: isSim, distanceM: mission.distanceM };
+    const rec = { startedAt: mission.startedAt, endedAt: now, status, sim: isSim, distanceM: mission.distanceM, avgKmh: mission.avgKmh, slotStars: mission.slots.map((x) => x.stars) };
     let route;
     if (status === 'success') {
-      const ch = rollCharacter(Math.random, CHARACTER_POOL, DEFAULTS.rarityChances);
-      const wage = ctx.state.settings.wage;
+      // 칸마다 보상을 뽑는다: 돈 주머니(설정에 따라) 또는 그 칸의 ⭐ 등급에 맞는 친구
+      const items = mission.slots.map((sl) => rollSlotReward(Math.random, sl.stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct }));
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         missions: [...p.missions, rec],
-        ledger: wage > 0 ? append(p.ledger, makeEntry({ type: 'wage', amount: wage, ts: now, note: '미션 성공', sim: isSim, account: 'wallet' })) : p.ledger,
-        pending: { charId: ch.id, wage },     // 앱이 꺼져도 수집할 수 있게 저장
+        pending: { items, total: items.length, sim: isSim, avgKmh: mission.avgKmh },     // 앱이 꺼져도 수집할 수 있게 저장
       })));
       ctx.feedback.handle({ type: 'success' });
       route = { name: 'collect' };
     } else {
-      const ch = rollCharacter(Math.random, CHARACTER_POOL, DEFAULTS.rarityChances, 'common'); // 위로 보상: 흔함, 기본급 없음
-      const comfortNew = !(ctx.profile.collection[ch.id] > 0);
-      ctx.update((st) => updateActiveProfile(st, (p) => ({
-        ...p, missions: [...p.missions, rec], collection: { ...p.collection, [ch.id]: (p.collection[ch.id] || 0) + 1 },
-      })));
-      ctx.feedback.handle({ type: 'fail' });
-      const remainingToday = ctx.state.settings.dailyMissionLimit - missionsToday(ctx.profile, now);
-      route = { name: 'fail', args: { comfortId: ch.id, comfortNew, remainingToday } };
+      // 안전 상한 종료: 보상 없음, 기록만 남김(하루 횟수에는 세지 않음)
+      ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, missions: [...p.missions, rec] })));
+      ctx.feedback.handle({ type: 'timeout' });
+      route = { name: 'fail', args: { remainingToday: ctx.state.settings.dailyMissionLimit - missionsToday(ctx.profile, now) } };
     }
     render();
     if (pocketOn) nextRoute = route; else navigate(route);
@@ -179,6 +180,21 @@ export function missionScreen(ctx, root) {
     disposed = true; ctx.go('home');   // 중도 포기는 기록·보상 없음, 오늘 횟수에도 넣지 않음
   }
 
+  /* ---------- 다른 앱으로 갔다 돌아왔을 때 ---------- */
+  // 브라우저는 화면 밖에 있는 동안 GPS를 전달하지 않는다 → 그 시간 동안은 기록이 멈춘다.
+  let hiddenAt = null; let noticeTimer = 0;
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = ctx.now(); return; }
+    if (hiddenAt == null || mission.status !== 'running') return;
+    const gap = Math.round((ctx.now() - hiddenAt) / 1000); hiddenAt = null;
+    if (gap < 3) return;
+    ctx.feedback.handle({ type: 'hiddenReturn' });
+    el.notice.textContent = `📵 화면을 벗어난 ${gap}초 동안은 기록이 멈췄어요`;
+    el.notice.style.display = '';
+    clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { el.notice.style.display = 'none'; }, 10000);
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+
   /* ---------- 시작 ---------- */
   ctx.wake.acquire();
   gps.start(useSim ? 'sim' : 'real');
@@ -188,6 +204,7 @@ export function missionScreen(ctx, root) {
   return () => {            // 화면을 떠날 때 정리
     disposed = true;
     clearInterval(timer); gps.stop(); ctx.wake.release();
+    document.removeEventListener('visibilitychange', onVisibility); clearTimeout(noticeTimer);
     cancelHold(); pocket.remove();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   };

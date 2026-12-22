@@ -38,3 +38,27 @@ export function rollCharacter(rng, pool, chances = DEFAULTS.rarityChances, force
   const rarity = forceRarity || rollRarity(rng, chances);
   return pickCharacter(rng, pool, rarity);
 }
+
+// 속도 ⭐ 등급에 따른 등급 확률. 해당 없으면 기본 확률.
+export function chancesForStars(stars, tiers = DEFAULTS.speedTiers, base = DEFAULTS.rarityChances) {
+  const t = tiers.find((x) => x.stars === stars);
+  return t ? t.chances : base;
+}
+
+// 돈 주머니 금액: table = [{ amount, weight }]
+export function rollPouchAmount(rng, table = DEFAULTS.economy.pouch.amounts) {
+  const total = table.reduce((a, t) => a + t.weight, 0);
+  let x = rng() * total;
+  for (const t of table) { x -= t.weight; if (x < 0) return t.amount; }
+  return table.at(-1).amount;
+}
+
+/**
+ * 칸 하나의 보상을 뽑는다. 돈 주머니(켜져 있고 chancePct 확률) 또는 친구(칸의 ⭐ 등급에 따른 등급 확률).
+ * 반환: { kind: 'pouch', amount, stars } | { kind: 'char', charId, stars }
+ */
+export function rollSlotReward(rng, stars, { pool, pouchOn = true, pouchChancePct = DEFAULTS.economy.pouch.chancePct } = {}) {
+  if (pouchOn && rng() * 100 < pouchChancePct) return { kind: 'pouch', amount: rollPouchAmount(rng), stars };
+  const ch = rollCharacter(rng, pool, chancesForStars(stars));
+  return { kind: 'char', charId: ch.id, stars };
+}

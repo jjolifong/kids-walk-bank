@@ -4,12 +4,20 @@ import { DEFAULTS } from '../core/defaults.js';
 import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { quoteSale, expandSelection, validateSelection, applySale, vanishing } from '../core/shop.js';
 import { makeEntry, append } from '../core/ledger.js';
-import { updateActiveProfile } from '../core/state.js';
+import { updateActiveProfile, isShopOpen } from '../core/state.js';
 import { moneyBar } from './moneybar.js';
 
 const BONUS_LABEL = { fullSet: '🌈 한 벌 세트 보너스', sameRarity: '🎁 같은 등급 묶음 보너스' };
 
 export function shopScreen(ctx, root) {
+  if (!isShopOpen(ctx.profile, ctx.now(), ctx.parentUnlocked)) {
+    show(root,
+      h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🏪 상점')),
+      moneyBar(ctx),
+      h('div', { class: 'card center' }, h('h2', {}, '🔒 아직 닫혀 있어요'), h('div', { class: 'dim' }, '오늘 목표를 걸으면 상점이 열려요!')),
+      h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('home'); } }, '🏠 홈으로'));
+    return;
+  }
   let sel = {};            // { 캐릭터id: 팔 수량 }
   let armed = false;       // 도감에서 사라지는 판매의 확인 단계
 

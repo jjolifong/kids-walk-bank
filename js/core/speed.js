@@ -24,11 +24,12 @@ export function createTracker() {
  *  reason    거절 이유('accuracy' | 'invalid' | 'time') 또는 'warmup'(창에 값이 1개뿐)
  *  avgKmh    창 평균 속도(없으면 null)
  *  tooFast   탈것 의심(상한 초과)
+ *  dtSec     이 측정이 대표하는 시간(초, 간격 상한 적용). 평균 속도 계산에 쓴다.
  *  creditedM 이 측정으로 인정할 이동거리(m). 탈것·정지·거절이면 0.
  *            ※ 최소 속도 미만 여부는 mission.js가 판단한다.
  */
 export function addFix(tracker, fix, cfg = DEFAULTS.gps) {
-  const reject = (reason) => ({ tracker, result: { accepted: false, reason, avgKmh: null, tooFast: false, creditedM: 0 } });
+  const reject = (reason) => ({ tracker, result: { accepted: false, reason, avgKmh: null, tooFast: false, creditedM: 0, dtSec: 0 } });
 
   if (!fix || !Number.isFinite(fix.lat) || !Number.isFinite(fix.lon) || !Number.isFinite(fix.t)) return reject('invalid');
   if (!(fix.accuracy <= cfg.maxAccuracyM)) return reject('accuracy'); // NaN·undefined도 여기서 걸러짐
@@ -39,7 +40,7 @@ export function addFix(tracker, fix, cfg = DEFAULTS.gps) {
   const next = { fixes, lastAcceptedT: fix.t };
 
   if (fixes.length < 2) {
-    return { tracker: next, result: { accepted: true, reason: 'warmup', avgKmh: null, tooFast: false, creditedM: 0 } };
+    return { tracker: next, result: { accepted: true, reason: 'warmup', avgKmh: null, tooFast: false, creditedM: 0, dtSec: 0 } };
   }
 
   // 평균 속도(m/s): 창 안 측정의 일정 비율 이상에 기기 speed가 있으면 그 값들만 평균,
@@ -62,7 +63,7 @@ export function addFix(tracker, fix, cfg = DEFAULTS.gps) {
   const dtSec = prevT == null ? 0 : Math.min((fix.t - prevT) / 1000, cfg.maxCreditGapSec);
   const creditedM = tooFast ? 0 : mps * dtSec;
 
-  return { tracker: next, result: { accepted: true, reason: null, avgKmh, tooFast, creditedM } };
+  return { tracker: next, result: { accepted: true, reason: null, avgKmh, tooFast, creditedM, dtSec } };
 }
 
 // 마지막 유효 측정 이후 몇 초가 지났는가 (신호 약함 판정용). 한 번도 없으면 null.

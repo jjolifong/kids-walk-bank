@@ -1,5 +1,5 @@
 // 상태 구조·마이그레이션·직렬화 (순수 함수 — 저장소 접근은 js/device/storage.js)
-import { SCHEMA_VERSION, defaultSettings } from './defaults.js';
+import { SCHEMA_VERSION, RULE_REV, defaultSettings } from './defaults.js';
 
 export function createProfile(id, name, avatar) {
   return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null }; // pending: 아직 터치해서 수집하지 않은 캐릭터
@@ -43,10 +43,24 @@ export function migrate(raw, nowMs) {
   // 누락 필드 보정 (기존 데이터는 그대로 유지)
   return {
     ...s,
-    settings: { ...defaultSettings(), ...(s.settings || {}) },
+    settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
     profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...p })),
   };
+}
+
+// 설정 보정: 기본값으로 누락을 채우고, 미션 규칙이 개정되면(ruleRev) 거리·하루 횟수만 새 기본값으로 한 번 바꾼다.
+// 구조 변경이 아니라 설정 값 변경이라 schemaVersion은 그대로 둔다. 기본급(wage)은 폐지되어 버린다.
+function fixSettings(saved) {
+  const base = defaultSettings();
+  const merged = { ...base, ...(saved || {}) };
+  if (((saved && saved.ruleRev) || 0) < RULE_REV) {
+    merged.distanceM = base.distanceM;
+    merged.dailyMissionLimit = base.dailyMissionLimit;
+    merged.ruleRev = RULE_REV;
+  }
+  delete merged.wage; delete merged.preset;
+  return merged;
 }
 
 // 저장 문자열의 schemaVersion (읽을 수 없으면 null) — 마이그레이션 전 백업 판단용
@@ -79,8 +93,21 @@ export function dateKey(ms) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-// 오늘 치른 실제(시뮬 제외) 미션 횟수
+// 오늘 성공한 실제(시뮬 제외) 미션 횟수 — 중도 포기·안전 상한 종료는 세지 않는다
 export function missionsToday(profile, nowMs) {
   const key = dateKey(nowMs);
-  return profile.missions.filter((m) => !m.sim && dateKey(m.endedAt) === key).length;
+  return profile.missions.filter((m) => !m.sim && m.status === 'success' && dateKey(m.endedAt) === key).length;
+}
+
+// 수집 대기 중인 보상 목록. 예전 모양({charId,…})도 읽는다.
+export function pendingItems(pending) {
+  if (!pending) return [];
+  if (Array.isArray(pending.items)) return pending.items;
+  if (pending.charId) return [{ kind: 'char', charId: pending.charId, stars: pending.stars || 0 }];
+  return [];
+}
+
+// 상점은 오늘 미션을 성공한 날만 열린다. 부모 모드에서는 항상 열림(테스트용).
+export function isShopOpen(profile, nowMs, parentUnlocked = false) {
+  return parentUnlocked || missionsToday(profile, nowMs) >= 1;
 }

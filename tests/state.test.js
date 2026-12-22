@@ -24,7 +24,10 @@ test('누락된 필드는 채우되 기존 데이터는 유지', () => {
   const s = migrate(old, 9);
   assert.equal(balance(s.profiles[0].ledger), 300);
   assert.deepEqual(s.profiles[0].collection, {});
-  assert.equal(s.settings.preset, 'normal');
+  assert.equal(s.settings.distanceM, 2000);
+  assert.equal(s.settings.minSpeedKmh, 4);
+  assert.equal(s.settings.dailyMissionLimit, 1);
+  assert.equal(s.settings.pouchOn, true);
 });
 
 test('더 새로운 버전·버전 없음은 예외 (데이터를 덮어쓰지 않도록 호출측이 처리)', () => {
@@ -34,10 +37,11 @@ test('더 새로운 버전·버전 없음은 예외 (데이터를 덮어쓰지 �
 
 test('null이면 새 상태', () => assert.equal(migrate(null, 1).schemaVersion, SCHEMA_VERSION));
 
-test('오늘 미션 횟수: 시뮬레이션·다른 날은 제외', () => {
+test('오늘 미션 횟수: 성공한 실제 미션만 (시뮬레이션·실패·다른 날 제외)', () => {
   const now = new Date(2026, 11, 20, 12).getTime();
   const yesterday = new Date(2026, 11, 19, 12).getTime();
-  const p = { missions: [{ endedAt: now }, { endedAt: now, sim: true }, { endedAt: yesterday }, { endedAt: now + 1000 }] };
+  const ok = (x) => ({ status: 'success', ...x });
+  const p = { missions: [ok({ endedAt: now }), ok({ endedAt: now, sim: true }), ok({ endedAt: yesterday }), ok({ endedAt: now + 1000 }), { status: 'failed', endedAt: now }] };
   assert.equal(missionsToday(p, now), 2);
   assert.equal(dateKey(now), '2026-12-20');
 });
@@ -57,7 +61,8 @@ test('v1 → v2 마이그레이션: 기존 장부는 모두 은행으로, 잔고
   assert.deepEqual(p.collection, { c01: 2 });
   assert.equal(p.ledger[1].sim, true);
   assert.equal(s.parent.pinHash, 'abc');
-  assert.equal(s.settings.preset, 'hard');
+  assert.equal(s.settings.preset, undefined);   // 폐지된 설정은 버려진다
+  assert.equal(s.settings.wage, undefined);
 });
 
 test('v2 상태는 다시 마이그레이션해도 그대로(멱등)', () => {
@@ -75,4 +80,37 @@ test('versionOf', () => {
   assert.equal(versionOf('{"schemaVersion":1}'), 1);
   assert.equal(versionOf('not json'), null);
   assert.equal(versionOf('{}'), null);
+});
+
+import { pendingItems, isShopOpen } from '../js/core/state.js';
+import { RULE_REV } from '../js/core/defaults.js';
+
+test('미션 규칙 개정(ruleRev): 예전 설정의 거리·하루 횟수는 새 기본값으로 한 번 바뀌고, 이미 개정된 설정은 그대로', () => {
+  const old = { schemaVersion: SCHEMA_VERSION, profiles: [], settings: { distanceM: 400, dailyMissionLimit: 2, wage: 300, soundOn: false } };
+  const a = migrate(old, 1);
+  assert.equal(a.settings.distanceM, 2000); assert.equal(a.settings.dailyMissionLimit, 1);
+  assert.equal(a.settings.soundOn, false);           // 다른 설정은 보존
+  assert.equal(a.settings.ruleRev, RULE_REV);
+  const custom = { ...a, settings: { ...a.settings, distanceM: 1500 } };
+  assert.equal(migrate(JSON.parse(serialize(custom)), 2).settings.distanceM, 1500);   // 부모가 바꾼 값은 유지
+});
+
+test('pendingItems: 새 모양·예전 모양·없음', () => {
+  assert.deepEqual(pendingItems(null), []);
+  assert.deepEqual(pendingItems({ charId: 'c01', wage: 300, stars: 1 }), [{ kind: 'char', charId: 'c01', stars: 1 }]);
+  const items = [{ kind: 'pouch', amount: 100, stars: 0 }];
+  assert.equal(pendingItems({ items }), items);
+});
+
+test('상점은 오늘 성공한 날만 열린다 (부모 모드는 항상)', () => {
+  const now = Date.now();
+  const none = { missions: [] };
+  const done = { missions: [{ status: 'success', endedAt: now }] };
+  const failed = { missions: [{ status: 'failed', endedAt: now }] };
+  const sim = { missions: [{ status: 'success', endedAt: now, sim: true }] };
+  assert.equal(isShopOpen(none, now), false);
+  assert.equal(isShopOpen(failed, now), false);
+  assert.equal(isShopOpen(sim, now), false);
+  assert.equal(isShopOpen(done, now), true);
+  assert.equal(isShopOpen(none, now, true), true);
 });

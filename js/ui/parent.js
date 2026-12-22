@@ -58,21 +58,23 @@ function panel(ctx, root) {
   const toggle = (label, key) => h('label', { class: 'entry' }, h('span', {}, label),
     h('input', { type: 'checkbox', checked: s[key], style: { width: '28px', minHeight: '28px' }, onchange: (e) => setSetting({ [key]: e.target.checked }) }));
 
-  const preset = h('select', { onchange: (e) => setSetting({ preset: e.target.value }) },
-    Object.entries(DEFAULTS.presets).map(([k, v]) =>
-      h('option', { value: k, selected: k === s.preset }, `${v.label} — ${v.distanceM}m / ${Math.round(v.timeLimitSec / 60)}분 / ${v.minSpeedKmh}km/h`)));
-  const num = (key, min, max, step = 1) => h('input', { type: 'number', min, max, step, value: s[key], onchange: (e) => {
-    const v = Math.round(Number(e.target.value));
+  // 숫자 입력: decimals=1이면 소수 첫째 자리까지, 범위 밖이면 되돌리고 안내
+  const num = (key, { min, max, step = 1 }, decimals = 0) => h('input', { type: 'number', min, max, step, value: s[key], onchange: (e) => {
+    const raw = Number(e.target.value);
+    const v = decimals ? Math.round(raw * 10) / 10 : Math.round(raw);
     if (Number.isFinite(v) && v >= min && v <= max) setSetting({ [key]: v }); else { e.target.value = s[key]; ctx.toast(`${min}~${max} 사이로 넣어 주세요`); }
   } });
+  const L = DEFAULTS.limits;
 
   push(root, 
     h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🔓 부모 모드')),
     h('div', { class: 'card list' },
       h('h3', {}, '설정'),
-      field('난이도', preset),
-      field('미션 성공 기본급 (원)', num('wage', 0, 10000, 50)),
-      field('하루 미션 횟수 상한', num('dailyMissionLimit', 1, 10)),
+      field(`목표 거리 (m, ${L.distanceM.min}~${L.distanceM.max})`, num('distanceM', L.distanceM)),
+      field(`최소 속도 (km/h, ${L.minSpeedKmh.min}~${L.minSpeedKmh.max}) — 이 속도 이상으로 걸어야 충전`, num('minSpeedKmh', L.minSpeedKmh, 1)),
+      toggle('💰 돈 주머니 (칸마다 가끔 친구 대신 돈이 나와요)', 'pouchOn'),
+      field('돈 주머니 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
+      field('하루 미션 횟수 상한 (성공 기준)', num('dailyMissionLimit', { min: 1, max: 10 })),
       toggle('효과음', 'soundOn'), toggle('음성 안내', 'voiceOn'), toggle('진동', 'vibrateOn')),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),
