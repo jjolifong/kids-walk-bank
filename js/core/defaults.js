@@ -3,25 +3,30 @@
 
 export const SCHEMA_VERSION = 2;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
-export const RULE_REV = 2;
+export const RULE_REV = 3;
 
 export const DEFAULTS = Object.freeze({
   // 미션 규칙 (계획서 3.1): 거리와 최소 속도는 부모가 직접 정한다. 제한 시간은 없고 안전 상한만 둔다.
   mission: Object.freeze({
     distanceM: 2000,          // 하루 목표 약 2km (4.5km/h로 약 27분)
     slotM: 500,               // 이 거리마다 "신호 포착" 한 칸 — 칸마다 친구 한 마리(또는 돈 주머니)
-    minSpeedKmh: 4.0,
+    minSpeedKmh: 3.5,         // 이 속도 이상으로 걸어야 충전 (아이 걸음 기준 중강도의 아래쪽 경계)
+    maxSlots: 10,             // 칸 수 상한 (칸이 너무 많으면 보상이 지나치게 늘어남)
+    resumeMaxAgeSec: 600,     // 이 시간 안에 다시 열면 걷던 미션을 이어서 할 수 있음
+    checkpointEverySec: 5,    // 진행 상황 임시 저장 간격
     maxDurationSec: 3600,     // 켜 둔 채 잊는 경우를 막는 안전 상한 — 넘으면 보상 없이 끝남
     minSecForStars: 20,       // 화면에 ⭐를 미리 보여 주기 시작하는 구간 충전 시간(처음 몇 초의 튐 방지)
   }),
   limits: Object.freeze({
     distanceM: Object.freeze({ min: 50, max: 3000, step: 50 }),
     minSpeedKmh: Object.freeze({ min: 2, max: 8, step: 0.5 }),
+    slotM: Object.freeze({ min: 50, max: 1000, step: 50 }),
+    starKmh: Object.freeze({ min: 2, max: 12, step: 0.5 }),   // ⭐ 기준 속도 (탈것 상한 15km/h보다 낮게)
   }),
   // 속도 보너스: 각 500m 칸을 걸은 평균 속도가 이 값 이상이면 더 좋은 친구가 잘 나온다(높은 등급부터 검사)
   speedTiers: Object.freeze([
-    Object.freeze({ stars: 2, minKmh: 6.0, chances: Object.freeze({ common: 0.4, rare: 0.4, legend: 0.2 }) }),
-    Object.freeze({ stars: 1, minKmh: 5.0, chances: Object.freeze({ common: 0.5, rare: 0.36, legend: 0.14 }) }),
+    Object.freeze({ stars: 2, minKmh: 5.5, chances: Object.freeze({ common: 0.4, rare: 0.4, legend: 0.2 }) }),
+    Object.freeze({ stars: 1, minKmh: 4.5, chances: Object.freeze({ common: 0.5, rare: 0.36, legend: 0.14 }) }),
   ]),
   dailyMissionLimit: 1,
 
@@ -73,9 +78,9 @@ export const DEFAULTS = Object.freeze({
   simSpeeds: Object.freeze([
     Object.freeze({ id: 'stop',  label: '멈춤',       kmh: 0 }),
     Object.freeze({ id: 'walk',  label: '걷기 3',     kmh: 3 }),
-    Object.freeze({ id: 'fast',  label: '빠르게 4.5', kmh: 4.5 }),
-    Object.freeze({ id: 'brisk', label: '⭐ 5.5',      kmh: 5.5 }),
-    Object.freeze({ id: 'power', label: '⭐⭐ 6.5',    kmh: 6.5 }),
+    Object.freeze({ id: 'slow',  label: '천천히 3.8', kmh: 3.8 }),
+    Object.freeze({ id: 'brisk', label: '⭐ 5.0',      kmh: 5.0 }),
+    Object.freeze({ id: 'power', label: '⭐⭐ 6.0',    kmh: 6.0 }),
     Object.freeze({ id: 'run',   label: '달리기 8',   kmh: 8 }),
     Object.freeze({ id: 'bike',  label: '자전거 18',  kmh: 18 }),
     Object.freeze({ id: 'weak',  label: '신호 약함',  kmh: 0, weak: true }),
@@ -87,6 +92,9 @@ export function defaultSettings() {
   return {
     distanceM: DEFAULTS.mission.distanceM,
     minSpeedKmh: DEFAULTS.mission.minSpeedKmh,
+    slotM: DEFAULTS.mission.slotM,
+    star1Kmh: DEFAULTS.speedTiers.find((t) => t.stars === 1).minKmh,
+    star2Kmh: DEFAULTS.speedTiers.find((t) => t.stars === 2).minKmh,
     pouchOn: true,
     pouchChancePct: DEFAULTS.economy.pouch.chancePct,
     ruleRev: RULE_REV,

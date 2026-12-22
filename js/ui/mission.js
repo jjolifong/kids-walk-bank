@@ -2,18 +2,24 @@
 import { h, mmss, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
-import { createMission, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort } from '../core/mission.js';
+import { createMission, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { updateActiveProfile, missionsToday } from '../core/state.js';
 import { createGps } from '../device/gps.js';
+import { saveCheckpoint, loadCheckpoint, clearCheckpoint } from '../device/storage.js';
 
-export function missionScreen(ctx, root) {
+export function missionScreen(ctx, root, args = {}) {
   const settings = ctx.state.settings;
   const useSim = settings.simMode && ctx.parentUnlocked;   // 시뮬레이션은 부모 모드를 연 상태에서만
   let usedTestTool = false;
-  const params = { distanceM: settings.distanceM, minSpeedKmh: settings.minSpeedKmh };
-  let mission = createMission(params, ctx.now());
+  const params = { distanceM: settings.distanceM, minSpeedKmh: settings.minSpeedKmh, slotM: settings.slotM };
+  const tiers = buildTiers(settings.star1Kmh, settings.star2Kmh);
+  // 이어하기: 앱이 닫혔다 다시 열린 경우 저장해 둔 진행 상황을 잇는다(시뮬레이션 미션은 저장하지 않음)
+  const snap = args.resume ? loadCheckpoint() : null;
+  const resumed = !!snap && isResumable(snap, ctx.now()) && !useSim;
+  let mission = resumed ? restoreMission(snap, ctx.now(), DEFAULTS.feedback, tiers) : createMission(params, ctx.now(), DEFAULTS.feedback, tiers);
+  if (!resumed) clearCheckpoint();
   let tracker = createTracker();
   let lastResult = null;
   let gpsError = null;
@@ -115,7 +121,14 @@ export function missionScreen(ctx, root) {
     else render();
   }
 
-  const timer = setInterval(() => { if (!disposed) advance(tick(mission, ctx.now())); }, 1000);
+  // 걷는 중 진행 상황을 몇 초마다 임시 저장(이어하기용). 화면이 가려질 때도 저장한다.
+  let cpTicks = 0;
+  const saveCp = () => { if (!useSim && !done && mission.status === 'running') saveCheckpoint(snapshotMission(mission, ctx.now())); };
+  const timer = setInterval(() => {
+    if (disposed) return;
+    advance(tick(mission, ctx.now()));
+    if (++cpTicks % DEFAULTS.mission.checkpointEverySec === 0) saveCp();
+  }, 1000);
 
   function statusText() {
     if (gpsError) return gpsError.code === 1 ? '🚫 위치 권한을 허용해 주세요' : `📡 GPS 문제: ${gpsError.message}`;
@@ -134,9 +147,9 @@ export function missionScreen(ctx, root) {
     el.speed.textContent = mission.lastAvgKmh == null ? '-' : mission.lastAvgKmh.toFixed(1);
     el.dist.textContent = `${Math.round(mission.effectiveM)}m`;
     el.status.textContent = statusText();
-    const seg = segmentAvgKmh(mission); const segStars = starsFor(seg);
+    const seg = segmentAvgKmh(mission); const segStars = starsFor(seg, mission.tiers);
     el.stars.textContent = `🐾 신호 포착 ${mission.slots.length}/${mission.slotsTotal} · 이번 칸 평균 ${seg == null ? '-' : seg.toFixed(1) + 'km/h'}`
-      + (segStars > 0 ? ` ${'⭐'.repeat(segStars)} 좋은 친구가 더 잘 나와요!` : ' · 5km/h를 넘기면 ⭐');
+      + (segStars > 0 ? ` ${'⭐'.repeat(segStars)} 좋은 친구가 더 잘 나와요!` : ` · ${settings.star1Kmh}km/h를 넘기면 ⭐`);
     pocketPct.textContent = `${Math.floor(pct)}%`;
   }
 
@@ -144,7 +157,7 @@ export function missionScreen(ctx, root) {
   function finish(status) {
     if (disposed || done) return;
     done = true;
-    gps.stop(); ctx.wake.release(); clearInterval(timer);
+    gps.stop(); ctx.wake.release(); clearInterval(timer); clearCheckpoint();
     const now = ctx.now();
     const isSim = useSim || usedTestTool;
     const rec = { startedAt: mission.startedAt, endedAt: now, status, sim: isSim, distanceM: mission.distanceM, avgKmh: mission.avgKmh, slotStars: mission.slots.map((x) => x.stars) };
@@ -176,7 +189,7 @@ export function missionScreen(ctx, root) {
       setTimeout(() => { abortArmed = false; abortBtn.textContent = '그만하기'; }, 3000);
       return;
     }
-    mission = abort(mission, ctx.now());
+    mission = abort(mission, ctx.now()); clearCheckpoint();
     disposed = true; ctx.go('home');   // 중도 포기는 기록·보상 없음, 오늘 횟수에도 넣지 않음
   }
 
@@ -184,7 +197,7 @@ export function missionScreen(ctx, root) {
   // 브라우저는 화면 밖에 있는 동안 GPS를 전달하지 않는다 → 그 시간 동안은 기록이 멈춘다.
   let hiddenAt = null; let noticeTimer = 0;
   const onVisibility = () => {
-    if (document.visibilityState === 'hidden') { hiddenAt = ctx.now(); return; }
+    if (document.visibilityState === 'hidden') { hiddenAt = ctx.now(); saveCp(); return; }
     if (hiddenAt == null || mission.status !== 'running') return;
     const gap = Math.round((ctx.now() - hiddenAt) / 1000); hiddenAt = null;
     if (gap < 3) return;
@@ -194,17 +207,29 @@ export function missionScreen(ctx, root) {
     clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { el.notice.style.display = 'none'; }, 10000);
   };
   document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', saveCp);
+
+  /* ---------- 뒤로 가기 막기 ---------- */
+  // 주머니 속 제스처로 뒤로 가기가 눌려도 미션 화면에 머문다. (시스템이 페이지를 닫는 경우는 이어하기가 받쳐 준다)
+  history.pushState({ mission: true }, '');
+  const onPop = () => {
+    if (disposed || done) return;
+    history.pushState({ mission: true }, '');
+    ctx.toast('미션 중에는 뒤로 갈 수 없어요');
+  };
+  window.addEventListener('popstate', onPop);
 
   /* ---------- 시작 ---------- */
   ctx.wake.acquire();
   gps.start(useSim ? 'sim' : 'real');
-  ctx.feedback.speak('미션 시작! 힘차게 걸어요');
+  ctx.feedback.speak(resumed ? '미션을 이어서 시작해요' : '미션 시작! 힘차게 걸어요');
+  if (resumed) ctx.toast('걷던 미션을 이어서 해요');
   render();
 
   return () => {            // 화면을 떠날 때 정리
     disposed = true;
     clearInterval(timer); gps.stop(); ctx.wake.release();
-    document.removeEventListener('visibilitychange', onVisibility); clearTimeout(noticeTimer);
+    document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', saveCp); window.removeEventListener('popstate', onPop); clearTimeout(noticeTimer);
     cancelHold(); pocket.remove();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   };

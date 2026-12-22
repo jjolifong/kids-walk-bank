@@ -25,7 +25,8 @@ test('누락된 필드는 채우되 기존 데이터는 유지', () => {
   assert.equal(balance(s.profiles[0].ledger), 300);
   assert.deepEqual(s.profiles[0].collection, {});
   assert.equal(s.settings.distanceM, 2000);
-  assert.equal(s.settings.minSpeedKmh, 4);
+  assert.equal(s.settings.minSpeedKmh, 3.5);
+  assert.equal(s.settings.star1Kmh, 4.5); assert.equal(s.settings.star2Kmh, 5.5); assert.equal(s.settings.slotM, 500);
   assert.equal(s.settings.dailyMissionLimit, 1);
   assert.equal(s.settings.pouchOn, true);
 });
@@ -113,4 +114,11 @@ test('상점은 오늘 성공한 날만 열린다 (부모 모드는 항상)', ()
   assert.equal(isShopOpen(sim, now), false);
   assert.equal(isShopOpen(done, now), true);
   assert.equal(isShopOpen(none, now, true), true);
+});
+
+test('규칙 개정 3: 예전 기본 최저 속도(4.0)는 3.5로, 부모가 바꾼 값·거리는 유지', () => {
+  const rev2 = (min, dist) => ({ schemaVersion: SCHEMA_VERSION, profiles: [], settings: { ruleRev: 2, distanceM: dist, dailyMissionLimit: 1, minSpeedKmh: min } });
+  const a = migrate(rev2(4, 1500), 1);
+  assert.equal(a.settings.minSpeedKmh, 3.5); assert.equal(a.settings.distanceM, 1500); assert.equal(a.settings.ruleRev, RULE_REV);
+  assert.equal(migrate(rev2(5, 2000), 1).settings.minSpeedKmh, 5);
 });

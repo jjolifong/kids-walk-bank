@@ -38,3 +38,9 @@ export async function hashPin(pin) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dragon-radar:' + pin));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+// 걷는 중인 미션의 임시 저장(이어하기용). 상태(state)와 별도 칸이라 구조 버전과 무관하다.
+const CP_KEY = 'dragonRadar.activeMission';
+export function saveCheckpoint(snap) { try { localStorage.setItem(CP_KEY, JSON.stringify(snap)); return true; } catch (e) { return false; } }
+export function loadCheckpoint() { try { const t = localStorage.getItem(CP_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+export function clearCheckpoint() { try { localStorage.removeItem(CP_KEY); } catch (e) { /* 무시 */ } }

@@ -54,11 +54,10 @@ export function migrate(raw, nowMs) {
 function fixSettings(saved) {
   const base = defaultSettings();
   const merged = { ...base, ...(saved || {}) };
-  if (((saved && saved.ruleRev) || 0) < RULE_REV) {
-    merged.distanceM = base.distanceM;
-    merged.dailyMissionLimit = base.dailyMissionLimit;
-    merged.ruleRev = RULE_REV;
-  }
+  const rev = (saved && saved.ruleRev) || 0;
+  if (rev < 2) { merged.distanceM = base.distanceM; merged.dailyMissionLimit = base.dailyMissionLimit; }  // 2km 목표 개정
+  if (rev < 3 && merged.minSpeedKmh === 4) merged.minSpeedKmh = base.minSpeedKmh;                           // 최저 속도 3.5 개정(바꾼 값은 유지)
+  merged.ruleRev = RULE_REV;
   delete merged.wage; delete merged.preset;
   return merged;
 }

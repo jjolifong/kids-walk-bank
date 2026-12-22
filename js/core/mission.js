@@ -3,10 +3,31 @@
 // 목표 거리를 slotM(기본 500m)마다 나눈 "칸"을 걸을 때마다 신호 포착 — 칸의 평균 속도가 그 칸의 ⭐를 정한다.
 import { DEFAULTS } from './defaults.js';
 
+// 칸 수 = 목표 거리 ÷ 보상 구간 (반올림, 1~maxSlots)
+export function slotCount(distanceM, slotM = DEFAULTS.mission.slotM, maxSlots = DEFAULTS.mission.maxSlots) {
+  return Math.min(maxSlots, Math.max(1, Math.round(distanceM / slotM)));
+}
+
+// 설정의 ⭐ 기준 속도로 등급표를 만든다 (확률은 기본 등급표에서 가져옴)
+export function buildTiers(star1Kmh, star2Kmh, base = DEFAULTS.speedTiers) {
+  const at = (stars) => base.find((t) => t.stars === stars);
+  return [{ ...at(2), minKmh: star2Kmh }, { ...at(1), minKmh: star1Kmh }];
+}
+
+/**
+ * 미션 규칙(설정) 검증: { ok, message }. 칸 수 상한, 최저 ≤ ⭐ < ⭐⭐ 순서.
+ */
+export function validateRule({ distanceM, slotM, minSpeedKmh, star1Kmh, star2Kmh }, maxSlots = DEFAULTS.mission.maxSlots) {
+  if (Math.round(distanceM / slotM) > maxSlots) return { ok: false, message: `칸이 너무 많아요(최대 ${maxSlots}칸). 보상 구간을 늘리거나 목표 거리를 줄여요` };
+  if (star1Kmh < minSpeedKmh) return { ok: false, message: '⭐ 속도는 최소 속도보다 낮을 수 없어요' };
+  if (star2Kmh <= star1Kmh) return { ok: false, message: '⭐⭐ 속도는 ⭐ 속도보다 높아야 해요' };
+  return { ok: true, message: '' };
+}
+
 // params: { distanceM, minSpeedKmh, slotM?, maxDurationSec? }
 export function createMission(params, nowMs, fb = DEFAULTS.feedback, tiers = DEFAULTS.speedTiers) {
   const slotM = params.slotM ?? DEFAULTS.mission.slotM;
-  const slotsTotal = Math.max(1, Math.round(params.distanceM / slotM));
+  const slotsTotal = slotCount(params.distanceM, slotM);
   return {
     status: 'running',            // running | success | failed
     distanceM: params.distanceM,
@@ -177,4 +198,32 @@ export function forceCharge(m, pct, nowMs) {
 // 사용자가 포기(중단)
 export function abort(m, nowMs) {
   return m.status === 'running' ? finish(m, 'failed', nowMs) : m;
+}
+
+/* ---------- 이어하기: 진행 상황 저장·복원 (앱이 닫혔다 다시 열려도 걷던 미션을 잇는다) ---------- */
+
+// 저장용 스냅샷. 설정에서 오는 fb·tiers는 복원할 때 현재 값으로 다시 붙인다.
+export function snapshotMission(m, nowMs) {
+  const { fb, tiers, ...rest } = m;
+  return { v: 1, savedAt: nowMs, mission: rest };
+}
+
+// 이어할 수 있는 저장본인가: 진행 중이던 미션이고, 너무 오래되지 않았을 것
+export function isResumable(snap, nowMs, maxAgeSec = DEFAULTS.mission.resumeMaxAgeSec) {
+  return !!snap && snap.v === 1 && !!snap.mission && snap.mission.status === 'running'
+    && Number.isFinite(snap.savedAt) && nowMs >= snap.savedAt && (nowMs - snap.savedAt) <= maxAgeSec * 1000;
+}
+
+// 복원: 닫혀 있던 시간은 걸은 시간에 넣지 않는다(안전 상한 계산용 시작 시각을 그만큼 밀어 줌).
+// 신호·경고 타이머는 지금부터 다시 센다.
+export function restoreMission(snap, nowMs, fb = DEFAULTS.feedback, tiers = DEFAULTS.speedTiers) {
+  const m = snap.mission;
+  const elapsedMs = snap.savedAt - m.startedAt;
+  return {
+    ...m, fb, tiers,
+    status: 'running', endedAt: null,
+    startedAt: nowMs - elapsedMs,
+    lastFixOkAt: nowMs, lastPulseAt: nowMs,
+    slowSince: null, lastSlowWarnAt: null, lastTooFastAt: null, gpsWeakFired: false,
+  };
 }

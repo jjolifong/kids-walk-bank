@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMission, applyFix, tick, gaugePct, elapsedSec, forceCharge, abort, avgEffectiveKmh, starsFor, segmentAvgKmh, slotEndM } from '../js/core/mission.js';
+import { createMission, applyFix, tick, gaugePct, elapsedSec, forceCharge, abort, avgEffectiveKmh, starsFor, segmentAvgKmh, slotEndM, slotCount, buildTiers, validateRule, snapshotMission, isResumable, restoreMission } from '../js/core/mission.js';
 import { DEFAULTS } from '../js/core/defaults.js';
 
 const P = { distanceM: 400, minSpeedKmh: 4.0 };       // 400m → 1칸
@@ -149,12 +149,12 @@ test('forceCharge · abort', () => {
 });
 
 /* ---------- 속도 ⭐ 등급 ---------- */
-test('평균 속도 → 별: 5.0 이상 ⭐, 6.0 이상 ⭐⭐', () => {
+test('평균 속도 → 별: 기본 4.5 이상 ⭐, 5.5 이상 ⭐⭐', () => {
   assert.equal(starsFor(null), 0);
-  assert.equal(starsFor(4.99), 0);
-  assert.equal(starsFor(5.0), 1);
-  assert.equal(starsFor(5.99), 1);
-  assert.equal(starsFor(6.0), 2);
+  assert.equal(starsFor(4.49), 0);
+  assert.equal(starsFor(4.5), 1);
+  assert.equal(starsFor(5.49), 1);
+  assert.equal(starsFor(5.5), 2);
   assert.equal(starsFor(12), 2);
 });
 
@@ -172,18 +172,18 @@ function walk(params, kmhOf) {
   return m;
 }
 
-test('칸마다 그 칸의 평균 속도로 ⭐가 정해진다 (4.5 → 6.5 → 5.5 → 4.5km/h)', () => {
-  const speeds = [4.5, 6.5, 5.5, 4.5];
+test('칸마다 그 칸의 평균 속도로 ⭐가 정해진다 (4.0 → 6.5 → 5.0 → 4.0km/h)', () => {
+  const speeds = [4.0, 6.5, 5.0, 4.0];
   const m = walk(P2K, (mm) => speeds[Math.min(3, mm.slots.length)]);
   assert.equal(m.status, 'success');
   assert.deepEqual(m.slots.map((x) => x.stars), [0, 2, 1, 0]);
   m.slots.forEach((x, i) => assert.ok(Math.abs(x.avgKmh - speeds[i]) < 0.2, `slot ${i} avg ${x.avgKmh}`));
 });
 
-test('4.5km/h 내내 → ⭐ 없음, 5.5 내내 → 전 칸 ⭐, 6.5 내내 → 전 칸 ⭐⭐', () => {
-  assert.deepEqual(walk(P2K, () => 4.5).slots.map((x) => x.stars), [0, 0, 0, 0]);
-  assert.deepEqual(walk(P2K, () => 5.5).slots.map((x) => x.stars), [1, 1, 1, 1]);
-  assert.deepEqual(walk(P2K, () => 6.5).slots.map((x) => x.stars), [2, 2, 2, 2]);
+test('4.0km/h 내내 → ⭐ 없음, 5.0 내내 → 전 칸 ⭐, 6.0 내내 → 전 칸 ⭐⭐', () => {
+  assert.deepEqual(walk(P2K, () => 4.0).slots.map((x) => x.stars), [0, 0, 0, 0]);
+  assert.deepEqual(walk(P2K, () => 5.0).slots.map((x) => x.stars), [1, 1, 1, 1]);
+  assert.deepEqual(walk(P2K, () => 6.0).slots.map((x) => x.stars), [2, 2, 2, 2]);
 });
 
 test('전체 평균 속도(avgKmh)는 성공 시 기록된다', () => {
@@ -209,6 +209,71 @@ test('기본 설정값', () => {
   assert.equal(DEFAULTS.mission.distanceM, 2000);
   assert.equal(DEFAULTS.mission.slotM, 500);
   assert.equal(DEFAULTS.dailyMissionLimit, 1);
-  assert.equal(DEFAULTS.mission.minSpeedKmh, 4);
+  assert.equal(DEFAULTS.mission.minSpeedKmh, 3.5);
   assert.equal(DEFAULTS.speedTiers.length, 2);
+});
+
+/* ---------- 설정으로 바꾸는 규칙: ⭐ 기준 속도 · 보상 구간 · 검증 ---------- */
+test('⭐ 기준 속도를 바꾸면 등급표가 바뀐다 (⭐ 4.0, ⭐⭐ 5.0)', () => {
+  const tiers = buildTiers(4.0, 5.0);
+  assert.equal(starsFor(3.9, tiers), 0); assert.equal(starsFor(4.0, tiers), 1); assert.equal(starsFor(5.0, tiers), 2);
+  assert.deepEqual(tiers[0].chances, DEFAULTS.speedTiers[0].chances);          // 확률은 그대로
+  const m = walk({ ...P2K, }, () => 4.2);                                       // 기본 기준(4.5)이면 ⭐ 아님
+  assert.deepEqual(m.slots.map((x) => x.stars), [0, 0, 0, 0]);
+  let mm = createMission(P2K, T0, DEFAULTS.feedback, tiers); let t = 0;
+  while (mm.status === 'running' && t < 20000) { t++; mm = applyFix(mm, ok(4.2, 4.2 / 3.6, 1), t * 1000).mission; }
+  assert.deepEqual(mm.slots.map((x) => x.stars), [1, 1, 1, 1]);                 // 바꾼 기준(4.0)이면 ⭐
+});
+
+test('보상 구간: 400m를 100m씩 → 4칸, 칸 수는 1~10으로 제한', () => {
+  assert.equal(slotCount(400, 100), 4);
+  assert.equal(slotCount(2000, 500), 4);
+  assert.equal(slotCount(2000, 100), 10);     // 20칸이지만 상한 10
+  assert.equal(slotCount(100, 1000), 1);
+  const m = createMission({ distanceM: 400, minSpeedKmh: 3.5, slotM: 100 }, T0);
+  assert.equal(m.slotsTotal, 4); assert.equal(slotEndM(m, 1), 100);
+  let seen = 0, mm = m;
+  for (let i = 1; i <= 8 && mm.status === 'running'; i++) { const r = applyFix(mm, ok(5, 50), i * 1000); mm = r.mission; seen += r.events.filter((e) => e.type === 'slot').length; }
+  assert.equal(seen, 4); assert.equal(mm.status, 'success');
+});
+
+test('설정 검증: 칸 수 상한, 최저 ≤ ⭐ < ⭐⭐', () => {
+  const ok0 = { distanceM: 2000, slotM: 500, minSpeedKmh: 3.5, star1Kmh: 4.5, star2Kmh: 5.5 };
+  assert.equal(validateRule(ok0).ok, true);
+  assert.equal(validateRule({ ...ok0, slotM: 100 }).ok, false);              // 20칸
+  assert.equal(validateRule({ ...ok0, distanceM: 400, slotM: 100 }).ok, true);
+  assert.equal(validateRule({ ...ok0, star1Kmh: 3.0 }).ok, false);            // ⭐ < 최소 속도
+  assert.equal(validateRule({ ...ok0, star2Kmh: 4.5 }).ok, false);            // ⭐⭐ ≤ ⭐
+  assert.equal(validateRule({ ...ok0, minSpeedKmh: 4.5 }).ok, true);          // 최소 = ⭐ 은 허용
+  assert.match(validateRule({ ...ok0, slotM: 100 }).message, /칸이 너무 많아요/);
+});
+
+/* ---------- 이어하기 ---------- */
+test('스냅샷은 JSON으로 저장·복원되고, 칸·거리·평균 기록이 이어진다', () => {
+  let m = createMission(P2K, T0);
+  for (let s = 1; s <= 130; s++) m = applyFix(m, ok(5.0, 5.0 / 3.6, 1), s * 1000).mission;   // 약 180m… 칸 0
+  const snap = JSON.parse(JSON.stringify(snapshotMission(m, 130_000)));
+  assert.equal(snap.mission.fb, undefined); assert.equal(snap.mission.tiers, undefined);
+  const r = restoreMission(snap, 500_000, DEFAULTS.feedback, DEFAULTS.speedTiers);
+  assert.equal(r.effectiveM, m.effectiveM); assert.equal(r.slots.length, m.slots.length);
+  assert.equal(r.status, 'running'); assert.ok(r.fb && r.tiers);
+});
+
+test('복원: 닫혀 있던 시간은 걸은 시간에 넣지 않고, 경고 타이머는 새로 센다', () => {
+  const m = { ...createMission(P2K, 0), slowSince: 5000, lastTooFastAt: 6000, gpsWeakFired: true };
+  const snap = snapshotMission(m, 100_000);                     // 100초 걷다가 저장
+  const r = restoreMission(snap, 1_000_000, DEFAULTS.feedback, DEFAULTS.speedTiers);
+  assert.equal(elapsedSec(r, 1_000_000), 100);                   // 걸은 시간 100초 그대로
+  assert.equal(r.lastFixOkAt, 1_000_000);
+  assert.equal(r.slowSince, null); assert.equal(r.lastTooFastAt, null); assert.equal(r.gpsWeakFired, false);
+});
+
+test('이어하기 조건: 진행 중 + 10분 이내 (끝난 미션·오래된 저장·없음은 불가)', () => {
+  const m = createMission(P2K, 0);
+  const snap = snapshotMission(m, 1000);
+  assert.equal(isResumable(snap, 1000 + 599_000), true);
+  assert.equal(isResumable(snap, 1000 + 601_000), false);
+  assert.equal(isResumable(snapshotMission({ ...m, status: 'success' }, 1000), 2000), false);
+  assert.equal(isResumable(null, 2000), false);
+  assert.equal(isResumable(snap, 500), false);                   // 시계가 되돌려진 경우
 });
