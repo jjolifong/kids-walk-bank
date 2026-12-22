@@ -1,7 +1,8 @@
 // ⑤ 부모 모드: PIN(SHA-256 해시) · 설정 · 테스트 도구
 import { h, push, won, clock } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
-import { hashPin } from '../device/storage.js';
+import { hashPin, downloadText, saveBeforeRestore, loadBeforeRestore, clearCheckpoint } from '../device/storage.js';
+import { makeBackup, backupFileName, readBackup, summarize } from '../core/backup.js';
 import { balance } from '../core/ledger.js';
 import { updateActiveProfile, clearSimData } from '../core/state.js';
 import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } from '../core/bank.js';
@@ -97,6 +98,43 @@ function budgetRows(ctx) {
   ];
 }
 
+// 백업 파일 내보내기 · 가져오기. 가져올 때는 내용을 비교해 보여 주고 한 번 더 확인한다.
+function backupCard(ctx) {
+  const box = h('div', { class: 'card list' });
+  const WHY = { 'not-backup': '이 앱의 백업 파일이 아니에요', newer: '더 새로운 앱에서 만든 백업이에요. 앱을 먼저 업데이트해 주세요', broken: '백업 파일이 망가져 있어서 복원하지 않았어요' };
+  const line = (label, s) => h('div', { class: 'entry' }, h('span', {}, label),
+    h('small', { style: { textAlign: 'right' } }, `👛 ${won(s.wallet)} · 🏦 ${won(s.bank)}`, h('br'), `친구 ${s.friends}마리 · 성공 ${s.missions}번`));
+
+  function apply(next, msg) {
+    if (!saveBeforeRestore(ctx.state)) { ctx.toast('저장 공간이 모자라 복원하지 않았어요'); return; }
+    ctx.update(() => next); clearCheckpoint();
+    ctx.toast(msg); ctx.go('parent', { verified: true });
+  }
+  function confirmView(title, next, msg) {
+    box.replaceChildren(h('h3', {}, title), line('지금', summarize(ctx.state)), line('바뀐 뒤', summarize(next)),
+      h('div', { class: 'banner' }, '⚠️ 지금 기록이 통째로 바뀌어요'),
+      h('div', { class: 'row' }, h('button', { onclick: main }, '취소'), h('button', { class: 'danger', onclick: () => apply(next, msg) }, '이대로 바꾸기')));
+  }
+  const picker = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: async () => {
+    const file = picker.files[0]; picker.value = '';
+    if (!file) return;
+    try {
+      const { state, exportedAt } = readBackup(await file.text(), ctx.state, ctx.now());
+      confirmView(`📂 ${Number.isFinite(exportedAt) ? clock(exportedAt) : ''} 백업으로 복원할까요?`, state, '복원했어요');
+    } catch (e) { ctx.toast(WHY[e.message] || '파일을 읽지 못했어요'); }
+  } });
+  function main() {
+    const undo = loadBeforeRestore(ctx.now());
+    box.replaceChildren(h('h3', {}, '💾 백업 · 복원'),
+      h('div', { class: 'dim' }, '잔고·도감·설정을 파일 하나로 저장해요. PIN은 들어가지 않아요.'),
+      h('button', { onclick: () => { const now = ctx.now(); downloadText(backupFileName(now), makeBackup(ctx.state, now)); ctx.toast('백업 파일을 내려받았어요'); } }, '⬇️ 백업 파일 저장'),
+      h('button', { onclick: () => picker.click() }, '📂 백업 파일에서 복원'), picker,
+      ...(undo ? [h('button', { class: 'small', onclick: () => confirmView('↩️ 복원하기 전으로 되돌릴까요?', { ...undo, parent: ctx.state.parent }, '되돌렸어요') }, '↩️ 마지막 복원 전으로 되돌리기')] : []));
+  }
+  main();
+  return box;
+}
+
 function panel(ctx, root) {
   const cur = () => ctx.state.settings;            // 입력할 때마다 바뀌므로 항상 최신 값을 읽는다
   const s = cur();
@@ -150,6 +188,7 @@ function panel(ctx, root) {
       h('h3', {}, '🧮 한 달 예상 용돈'),
       budgetBox,
       field('아이 수 (명)', num('budgetChildren', { min: 1, max: 6 }))),
+    backupCard(ctx),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),
       h('div', { class: 'dim' }, '시뮬레이션을 켜고 홈으로 가서 미션을 시작하면, 미션 화면에 가짜 GPS 속도 버튼과 강제 충전 버튼이 나와요. 시뮬레이션·강제 충전으로 받은 돈은 🧪 표시가 붙고, 아래 버튼으로 지울 수 있어요.'),

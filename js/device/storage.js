@@ -27,6 +27,19 @@ export function saveState(state) {
   try { localStorage.setItem(KEY, serialize(state)); return true; } catch (e) { return false; }
 }
 
+// 백업에서 복원하기 직전의 상태를 한 벌 남겨 둔다(가장 최근 1개). 남기지 못하면 false → 복원하지 않는다.
+const UNDO_KEY = `${KEY}.beforeRestore`;
+export function saveBeforeRestore(state) { try { localStorage.setItem(UNDO_KEY, serialize(state)); return true; } catch (e) { return false; } }
+export function loadBeforeRestore(nowMs = Date.now()) { try { const t = localStorage.getItem(UNDO_KEY); return t ? parse(t, nowMs) : null; } catch (e) { return null; } }
+
+// 글자를 파일로 내려받기 (기기 안에서만 처리, 전송 없음)
+export function downloadText(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 // 브라우저의 자동 정리를 막도록 영구 저장소 요청 (실패해도 무방)
 export async function requestPersist() {
   try { return navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; } catch (e) { return false; }
