@@ -2,7 +2,7 @@
 // sound: 효과음 이름, vibrate: 진동 패턴(ms 배열), speak: 음성 문구
 const MAP = {
   pulse:     () => ({ sound: 'ding',  vibrate: [120], speak: null }),
-  slot:      (e) => ({ sound: 'rise', vibrate: [120, 80, 120], speak: `${e.index}번째 신호 포착!${e.stars >= 2 ? ' 별 둘! 전설 친구가 더 잘 나와요!' : e.stars === 1 ? ' 별 하나! 좋은 친구가 더 잘 나와요!' : ''}` }),
+  slot:      (e) => ({ sound: 'rise', vibrate: [120, 80, 120], speak: `${e.index}번째 신호 포착!${e.stars >= 2 ? ' 별 둘! 전설 친구가 더 잘 나와요!' : e.stars === 1 ? ' 별 하나! 좋은 친구가 더 잘 나와요!' : ''} 멈춰서 화면을 켜면 잡을 수 있어요` }),
   slow:      () => ({ sound: 'low',   vibrate: [600], speak: '조금 더 빠르게 걸어볼까?' }),
   tooFast:   () => ({ sound: 'warn',  vibrate: [200, 100, 200, 100, 200], speak: '탈것은 안 돼요!' }),
   gpsWeak:   () => ({ sound: null,    vibrate: null, speak: '신호를 찾고 있어요' }),

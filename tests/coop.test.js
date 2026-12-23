@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { successesThisWeek, halfThisWeek, unusedHalves, rollHalfSlot, withHalf, addHalf, useHalf, weeklyHalfChance } from '../js/core/coop.js';
+import { successesThisWeek, halfThisWeek, unusedHalves, rollHalfSlot, halfItem, addHalf, useHalf, weeklyHalfChance } from '../js/core/coop.js';
 import { weekStart } from '../js/core/state.js';
 import { mulberry32 } from '../js/core/spawn.js';
 
@@ -40,12 +40,7 @@ test('시뮬레이션으로 찾은 반쪽은 실제 미션을 막지 않는다',
   assert.equal(halfThisWeek(halves, NOW), null);
 });
 
-test('반쪽은 추가 보상: 친구·주머니는 그대로 남는다', () => {
-  const items = [{ kind: 'char', charId: 'c01' }, { kind: 'pouch', amount: 100 }];
-  const out = withHalf(items, 0, NOW);
-  assert.deepEqual(out.map((x) => x.kind), ['char', 'half', 'pouch']); assert.equal(out[1].weekStart, at(20, 0));
-  assert.equal(withHalf(items, -1, NOW), items);
-});
+test('반쪽 항목은 찾은 주를 기억한다', () => assert.deepEqual(halfItem(NOW), { kind: 'half', weekStart: at(20, 0), stars: 0 }));
 
 test('사용함: 한 개만 표시되고 나머지는 남는다', () => {
   let h = addHalf(addHalf([], at(13, 0), at(15)), at(20, 0), NOW);

@@ -14,7 +14,7 @@ export function shopScreen(ctx, root) {
     show(root,
       h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🏪 상점')),
       moneyBar(ctx),
-      h('div', { class: 'card center' }, h('h2', {}, '🔒 아직 닫혀 있어요'), h('div', { class: 'dim' }, '오늘 목표를 걸으면 상점이 열려요!')),
+      h('div', { class: 'card center' }, h('h2', {}, '🔒 아직 닫혀 있어요'), h('div', { class: 'dim' }, '오늘 목표를 끝까지 걸으면 상점이 열려요!')),
       h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('home'); } }, '🏠 홈으로'));
     return;
   }

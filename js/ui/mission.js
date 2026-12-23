@@ -1,12 +1,14 @@
 // ① 레이더(미션 진행) + 포켓 모드
 import { h, mmss, push } from './dom.js';
+import { collectScreen } from './collect.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
 import { createMission, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
-import { rollHalfSlot, withHalf } from '../core/coop.js';
+import { rollHalfSlot, halfItem } from '../core/coop.js';
+import { grantSlots, completeMission } from '../core/reward.js';
 import { CHARACTER_POOL } from '../core/characters.js';
-import { updateActiveProfile, missionsToday } from '../core/state.js';
+import { updateActiveProfile, missionsUsedToday, pendingItems } from '../core/state.js';
 import { createGps } from '../device/gps.js';
 import { saveCheckpoint, loadCheckpoint, clearCheckpoint } from '../device/storage.js';
 
@@ -14,18 +16,22 @@ export function missionScreen(ctx, root, args = {}) {
   const settings = ctx.state.settings;
   const useSim = settings.simMode && ctx.parentUnlocked;   // 시뮬레이션은 부모 모드를 연 상태에서만
   let usedTestTool = false;
+  const isSimRun = () => useSim || usedTestTool;
   const params = { distanceM: settings.distanceM, minSpeedKmh: settings.minSpeedKmh, slotM: settings.slotM };
   const tiers = buildTiers(settings.star1Kmh, settings.star2Kmh);
   // 이어하기: 앱이 닫혔다 다시 열린 경우 저장해 둔 진행 상황을 잇는다(시뮬레이션 미션은 저장하지 않음)
   const snap = args.resume ? loadCheckpoint() : null;
   const resumed = !!snap && isResumable(snap, ctx.now()) && !useSim;
   let mission = resumed ? restoreMission(snap, ctx.now(), DEFAULTS.feedback, tiers) : createMission(params, ctx.now(), DEFAULTS.feedback, tiers);
+  // runId: 이 미션의 번호. 칸 보상을 두 번 주지 않도록 기록과 짝을 맞춘다(이어해도 유지)
+  mission = { ...mission, runId: mission.runId ?? ctx.now() };
   if (!resumed) clearCheckpoint();
   let tracker = createTracker();
   let lastResult = null;
   let gpsError = null;
   let pocketOn = false;
-  let nextRoute = null;       // 포켓 모드 중에 미션이 끝나면 해제 후 이동
+  let catching = null;        // 걷는 중 친구 잡기 화면(겹쳐 열림)
+  let nextRoute = null;       // 포켓 모드·친구 잡기 중에 미션이 끝나면 닫은 뒤 이동
   let abortArmed = false;
   let disposed = false;
   let done = false;
@@ -50,11 +56,13 @@ export function missionScreen(ctx, root, args = {}) {
     notice: h('div', { class: 'banner', style: { display: 'none' } }),
     status: h('div', { class: 'status-line' }, '준비 중…'),
   };
+  const catchBtn = h('button', { class: 'primary catch', style: { display: 'none' }, onclick: openCatch }, '');
   const abortBtn = h('button', { class: 'danger', onclick: onAbort }, '그만하기');
   const testBar = ctx.parentUnlocked ? buildTestBar() : null;
 
   push(root, 
     h('div', { class: 'topbar' }, h('h2', {}, '🚀 미션 중'), useSim && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션')),
+    catchBtn,
     el.radar,
     el.status,
     h('div', { class: 'stats' },
@@ -88,7 +96,26 @@ export function missionScreen(ctx, root, args = {}) {
     pocketOn = on;
     pocket.classList.toggle('on', on);
     if (on) { ctx.feedback.speak('포켓 모드 시작'); }
-    if (!on && nextRoute) { const r = nextRoute; nextRoute = null; navigate(r); }
+    if (!on) followRoute();
+  }
+  // 포켓 모드와 친구 잡기가 모두 닫혔을 때만 다음 화면으로 넘어간다
+  function followRoute() {
+    if (!nextRoute || pocketOn || catching) return;
+    const r = nextRoute; nextRoute = null; navigate(r);
+  }
+
+  /* ---------- 걷는 중 친구 잡기 ---------- */
+  // 미션 화면(GPS·시간)은 뒤에서 그대로 돌고, 그 위에 수집 화면을 겹쳐 연다.
+  function openCatch() {
+    if (catching || disposed || !pendingItems(ctx.profile.pending).length) return;
+    catching = h('div', { class: 'overlay' });
+    document.body.append(catching);
+    collectScreen(ctx, catching, { onDone: closeCatch });
+  }
+  function closeCatch() {
+    if (catching) { catching.remove(); catching = null; }
+    mission = { ...mission, slowSince: null };       // 멈춰서 잡은 시간은 "느림"으로 치지 않는다
+    if (nextRoute) followRoute(); else if (!disposed) render();
   }
 
   /* ---------- 시뮬레이션·테스트 도구 (부모 모드에서만 보임) ---------- */
@@ -113,13 +140,24 @@ export function missionScreen(ctx, root, args = {}) {
   /* ---------- 진행 ---------- */
   function advance({ mission: m, events }) {
     mission = m;
+    if (mission.slots.length > (mission.awarded || 0)) awardSlots();
     for (const e of events) {
+      if (catching && (e.type === 'slow' || e.type === 'pulse')) continue;   // 잡는 동안에는 재촉하지 않는다
       if (e.type === 'timeout' || e.type === 'success') continue; // 종료는 finish에서
       ctx.feedback.handle(e);
     }
     if (events.some((e) => e.type === 'success')) finish('success');
     else if (events.some((e) => e.type === 'timeout')) finish('failed');
     else render();
+  }
+
+  // 새로 채운 칸의 보상을 바로 뽑아 저장한다. 임시 저장도 함께 남겨 이어하기에서 두 번 받지 않게 한다.
+  function awardSlots() {
+    const roll = (stars) => rollSlotReward(Math.random, stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct });
+    const r = grantSlots(ctx.profile, mission, { nowMs: ctx.now(), sim: isSimRun(), roll });
+    mission = r.mission;
+    if (r.profile !== ctx.profile) ctx.update((st) => updateActiveProfile(st, () => r.profile));
+    saveCp();
   }
 
   // 걷는 중 진행 상황을 몇 초마다 임시 저장(이어하기용). 화면이 가려질 때도 저장한다.
@@ -141,6 +179,9 @@ export function missionScreen(ctx, root, args = {}) {
   }
 
   function render() {
+    const waiting = pendingItems(ctx.profile.pending).length;
+    catchBtn.style.display = waiting && !done ? '' : 'none';
+    catchBtn.textContent = `🐾 신호 포착! 지금 잡기${waiting > 1 ? ` (${waiting}번)` : ''}`;
     const pct = gaugePct(mission);
     el.radar.style.setProperty('--pct', pct);
     el.radar.querySelector('#pct').textContent = Math.floor(pct);
@@ -160,41 +201,38 @@ export function missionScreen(ctx, root, args = {}) {
     done = true;
     gps.stop(); ctx.wake.release(); clearInterval(timer); clearCheckpoint();
     const now = ctx.now();
-    const isSim = useSim || usedTestTool;
-    const rec = { startedAt: mission.startedAt, endedAt: now, status, sim: isSim, distanceM: mission.distanceM, avgKmh: mission.avgKmh, slotStars: mission.slots.map((x) => x.stars) };
+    const sim = isSimRun();
     let route;
     if (status === 'success') {
-      // 칸마다 보상을 뽑는다: 돈 주머니(설정에 따라) 또는 그 칸의 ⭐ 등급에 맞는 친구
-      const rewards = mission.slots.map((sl) => rollSlotReward(Math.random, sl.stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct }));
-      // 이번 주 협동 반쪽이 나오면 그 칸 뒤에 추가로 끼운다(친구 수는 줄지 않음)
-      const halfSlot = settings.coopOn ? rollHalfSlot(Math.random, rewards.length, { missions: ctx.profile.missions, halves: ctx.profile.coopHalves, nowMs: now, sim: isSim }) : -1;
-      const items = withHalf(rewards, halfSlot, now);
-      ctx.update((st) => updateActiveProfile(st, (p) => ({
-        ...p,
-        missions: [...p.missions, rec],
-        pending: { items, total: rewards.length, sim: isSim, avgKmh: mission.avgKmh },     // 앱이 꺼져도 수집할 수 있게 저장
-      })));
+      // 칸 보상은 걷는 동안 이미 줬다. 목표를 다 걸었을 때만 이번 주 협동 반쪽을 추첨한다.
+      const others = ctx.profile.missions.filter((m) => m.runId !== mission.runId);
+      const gotHalf = settings.coopOn && rollHalfSlot(Math.random, mission.slotsTotal, { missions: others, halves: ctx.profile.coopHalves, nowMs: now, sim }) >= 0;
+      ctx.update((st) => updateActiveProfile(st, (p) => completeMission(p, mission, { nowMs: now, sim, half: gotHalf ? halfItem(now) : null })));
       ctx.feedback.handle({ type: 'success' });
-      route = { name: 'collect' };
+      route = { name: 'collect', args: { finished: { total: mission.slotsTotal, avgKmh: mission.avgKmh } } };
     } else {
-      // 안전 상한 종료: 보상 없음, 기록만 남김(하루 횟수에는 세지 않음)
-      ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, missions: [...p.missions, rec] })));
+      // 안전 상한 종료: 채운 칸의 보상은 그대로 두고, 한 칸도 못 채웠으면 실패 기록만 남긴다
+      if (!mission.slots.length) {
+        const rec = { startedAt: mission.startedAt, endedAt: now, status, sim, distanceM: mission.distanceM, avgKmh: mission.avgKmh, slotStars: [] };
+        ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, missions: [...p.missions, rec] })));
+      }
       ctx.feedback.handle({ type: 'timeout' });
-      route = { name: 'fail', args: { remainingToday: ctx.state.settings.dailyMissionLimit - missionsToday(ctx.profile, now) } };
+      route = { name: 'fail', args: { slots: mission.slots.length, remainingToday: ctx.state.settings.dailyMissionLimit - missionsUsedToday(ctx.profile, now) } };
     }
     render();
-    if (pocketOn) nextRoute = route; else navigate(route);
+    nextRoute = route; followRoute();
   }
   function navigate(r) { disposed = true; ctx.go(r.name, r.args); }
 
   function onAbort() {
     if (!abortArmed) {
-      abortArmed = true; abortBtn.textContent = '정말 그만할까요? 한 번 더 누르면 끝나요';
+      abortArmed = true; abortBtn.textContent = mission.slots.length ? '정말 그만할까요? 오늘은 상점이 안 열려요' : '정말 그만할까요? 한 번 더 누르면 끝나요';
       setTimeout(() => { abortArmed = false; abortBtn.textContent = '그만하기'; }, 3000);
       return;
     }
     mission = abort(mission, ctx.now()); clearCheckpoint();
-    disposed = true; ctx.go('home');   // 중도 포기는 기록·보상 없음, 오늘 횟수에도 넣지 않음
+    // 채운 칸이 있으면 그 보상은 갖고 오늘 횟수 1번을 쓴다. 한 칸도 못 채웠으면 기록도 횟수도 없다.
+    disposed = true; ctx.go(pendingItems(ctx.profile.pending).length ? 'collect' : 'home');
   }
 
   /* ---------- 다른 앱으로 갔다 돌아왔을 때 ---------- */
@@ -234,7 +272,7 @@ export function missionScreen(ctx, root, args = {}) {
     disposed = true;
     clearInterval(timer); gps.stop(); ctx.wake.release();
     document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', saveCp); window.removeEventListener('popstate', onPop); clearTimeout(noticeTimer);
-    cancelHold(); pocket.remove();
+    cancelHold(); pocket.remove(); if (catching) { catching.remove(); catching = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   };
 }

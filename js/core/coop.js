@@ -29,11 +29,8 @@ export function rollHalfSlot(rng, slotCount, { missions, halves, nowMs, sim = fa
   return successesThisWeek(missions, nowMs, sim) + 1 >= cfg.guaranteeAt ? slotCount - 1 : -1;
 }
 
-// 보상 목록의 해당 칸 바로 뒤에 반쪽을 끼운다. 친구·돈 주머니는 그대로다(추가 보상).
-export function withHalf(items, slot, nowMs) {
-  if (slot < 0) return items;
-  return [...items.slice(0, slot + 1), { kind: 'half', weekStart: weekStart(nowMs), stars: 0 }, ...items.slice(slot + 1)];
-}
+// 수집 대기에 넣을 반쪽. 친구·돈 주머니와 별개인 추가 보상이다.
+export const halfItem = (nowMs) => ({ kind: 'half', weekStart: weekStart(nowMs), stars: 0 });
 
 export function addHalf(halves, week, nowMs, sim = false) {
   return [...halves, { id: `${week}-${nowMs}`, weekStart: week, foundAt: nowMs, usedAt: null, ...(sim ? { sim: true } : {}) }];

@@ -121,3 +121,10 @@ h1, h2, h3 { margin: 0; } h2 { font-size: 22px; }
 .half.big { display: grid; font-size: 130px; margin: 0 auto; }
 .coop-row { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; }
 .entry.coop-row { justify-content: space-between; }
+
+/* 걷는 중 친구 잡기: 미션 화면 위에 겹쳐 연다 (포켓 모드보다는 아래) */
+.overlay { position: fixed; inset: 0; z-index: 40; background: var(--c-bg); overflow: auto; display: flex; flex-direction: column; gap: 12px;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+.overlay > * { width: 100%; max-width: 452px; margin-inline: auto; }
+button.catch { animation: catch-pulse 1.2s ease-in-out infinite; }
+@keyframes catch-pulse { 50% { transform: scale(1.03); } }

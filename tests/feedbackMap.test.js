@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { feedbackFor } from '../js/core/feedbackMap.js';
 
 test('계획서 3.4 표의 문구', () => {
-  assert.equal(feedbackFor({ type: 'slot', index: 2, total: 4, stars: 0 }).speak, '2번째 신호 포착!');
+  assert.equal(feedbackFor({ type: 'slot', index: 2, total: 4, stars: 0 }).speak, '2번째 신호 포착! 멈춰서 화면을 켜면 잡을 수 있어요');
   assert.equal(feedbackFor({ type: 'tooFast' }).speak, '탈것은 안 돼요!');
   assert.equal(feedbackFor({ type: 'slow' }).speak, '조금 더 빠르게 걸어볼까?');
   assert.equal(feedbackFor({ type: 'gpsWeak' }).speak, '신호를 찾고 있어요');
-  assert.equal(feedbackFor({ type: 'slot', index: 1, total: 4, stars: 1 }).speak, '1번째 신호 포착! 별 하나! 좋은 친구가 더 잘 나와요!');
-  assert.equal(feedbackFor({ type: 'slot', index: 3, total: 4, stars: 2 }).speak, '3번째 신호 포착! 별 둘! 전설 친구가 더 잘 나와요!');
+  assert.equal(feedbackFor({ type: 'slot', index: 1, total: 4, stars: 1 }).speak, '1번째 신호 포착! 별 하나! 좋은 친구가 더 잘 나와요! 멈춰서 화면을 켜면 잡을 수 있어요');
+  assert.equal(feedbackFor({ type: 'slot', index: 3, total: 4, stars: 2 }).speak, '3번째 신호 포착! 별 둘! 전설 친구가 더 잘 나와요! 멈춰서 화면을 켜면 잡을 수 있어요');
   assert.equal(feedbackFor({ type: 'hiddenReturn' }).speak, '화면을 벗어난 동안은 기록이 멈춰요');
   assert.equal(feedbackFor({ type: 'success' }).speak, '목표 달성! 멈춰서 화면을 켜 보세요!');
 });

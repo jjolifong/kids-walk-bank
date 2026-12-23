@@ -137,6 +137,12 @@ export function missionsToday(profile, nowMs) {
   return profile.missions.filter((m) => !m.sim && m.status === 'success' && dateKey(m.endedAt) === key).length;
 }
 
+// 오늘 쓴 미션 횟수(하루 상한 계산용): 성공 + 한 칸이라도 보상을 받고 멈춘 미션. 한 칸만 걷고 반복하는 것을 막는다.
+export function missionsUsedToday(profile, nowMs) {
+  const key = dateKey(nowMs);
+  return profile.missions.filter((m) => !m.sim && (m.status === 'success' || m.status === 'partial') && dateKey(m.endedAt) === key).length;
+}
+
 // 수집 대기 중인 보상 목록. 예전 모양({charId,…})도 읽는다.
 export function pendingItems(pending) {
   if (!pending) return [];
