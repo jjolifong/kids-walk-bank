@@ -43,7 +43,7 @@ function settle() {
   const { profile, paid } = settleInterest(ctx.profile, ctx.now(), ctx.state.settings);
   if (profile === ctx.profile) return;
   ctx.update((st) => updateActiveProfile(st, () => profile));
-  if (paid > 0) ctx.toast(`🌱 은행에 이자 ${won(paid)}이 붙었어요!`);
+  if (paid > 0) ctx.toast(`은행에 이자 +${won(paid)}!`);
 }
 ctx.feedback = createFeedback(() => ctx.state.settings);
 ctx.wake = createWakeLock();

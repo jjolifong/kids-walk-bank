@@ -80,4 +80,4 @@ test('시뮬레이션 정리 후 음수가 되면 조정으로 0을 맞춘다', 
   assert.ok(balance(cleaned, 'bank') >= 0);
 });
 
-test('입금 종류 라벨', () => assert.equal(TYPE_LABEL.deposit, '입금'));
+test('입금 종류 라벨', () => assert.equal(TYPE_LABEL.deposit, '저금'));

@@ -53,5 +53,5 @@ export function withoutSim(ledger, ts = 0) {
 }
 
 export const TYPE_LABEL = Object.freeze({
-  wage: '미션 보상', find: '💰 돈 주머니 발견', sell: '캐릭터 판매', interest: '이자', shenron: '신룡 보너스', withdraw: '출금', adjust: '조정', deposit: '입금',
+  wage: '미션 보상', find: '돈 주머니 발견', sell: '친구 판매', interest: '이자', shenron: '신룡 보너스', withdraw: '출금', adjust: '조정', deposit: '저금',
 });

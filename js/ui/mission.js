@@ -1,9 +1,10 @@
 // ① 레이더(미션 진행) + 포켓 모드
-import { h, mmss, push } from './dom.js';
+import { h, mmss, push, show } from './dom.js';
+import { art, friendImg, say, starRow } from './art.js';
 import { collectScreen } from './collect.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
-import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
+import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, slotEndM, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
 import { rollHalfSlot, halfItem } from '../core/coop.js';
 import { grantSlots, completeMission } from '../core/reward.js';
@@ -49,37 +50,42 @@ export function missionScreen(ctx, root, args = {}) {
 
   /* ---------- 화면 요소 ---------- */
   const el = {
-    radar: h('div', { class: 'radar' }, h('div', { class: 'rings' }), h('div', { class: 'sweep' }),
-      h('div', { class: 'pct' }, h('span', { id: 'pct' }, '0'), h('small', {}, '%'))),
-    time: h('b', {}, '00:00'), speed: h('b', {}, '-'), dist: h('b', {}, '0m'),
-    stars: h('div', { class: 'status-line stars-line' }, ''),
+    next: h('span', {}, '-'), nextLabel: h('div', { class: 'dim fine' }, '다음 친구까지'),
+    pace: h('div', { class: 'pace', role: 'status' }, '준비 중…'),
+    hero: art('hero-walk', 0, 'who hero'), bipi: art('bipi-walk', 0, 'who bipi bounce'), target: art('mystery', 0, 'who target'),
+    fill: h('i', {}), dist: h('b', {}, ''),
+    slots: h('div', { class: 'slots', style: {} }),
+    say: h('div', {}), time: h('span', {}, '00:00'), speed: h('span', {}, '-'),
     notice: h('div', { class: 'banner', style: { display: 'none' } }),
-    status: h('div', { class: 'status-line' }, '준비 중…'),
   };
-  const catchBtn = h('button', { class: 'primary catch', style: { display: 'none' }, onclick: openCatch }, '');
-  const abortBtn = h('button', { class: 'danger', onclick: onAbort }, '그만하기');
+  el.slots.style.setProperty('--n', mission.slotsTotal > 5 ? Math.ceil(mission.slotsTotal / 2) : mission.slotsTotal);
+  const faces = {};           // 칸 번호 → 그 칸에서 나온 보상(잡은 뒤 얼굴을 보여 준다)
+  let slotsKey = ''; let sayKey = '';
+  const catchBtn = h('button', { class: 'primary catch', style: { display: 'none' }, onclick: openCatch });
+  const pocketBtn = h('button', { class: 'pocket-btn', onclick: () => setPocket(true) }, art('pocket', 24), '포켓 모드');
+  const abortBtn = h('button', { class: 'quit', onclick: onAbort }, '그만하기');
   const testBar = ctx.parentUnlocked ? buildTestBar() : null;
 
-  push(root, 
-    h('div', { class: 'topbar' }, h('h2', {}, '🚀 미션 중'), useSim && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션')),
-    catchBtn,
-    el.radar,
-    el.status,
-    h('div', { class: 'stats' },
-      h('div', { class: 'stat' }, el.time, h('span', { class: 'dim' }, '걸은 시간')),
-      h('div', { class: 'stat' }, el.speed, h('span', { class: 'dim' }, '내 속도 km/h'))),
-    h('div', { class: 'stat' }, el.dist, h('span', { class: 'dim' }, `목표 ${params.distanceM}m · ${mission.slotsTotal}칸 · 시속 ${params.minSpeedKmh}km 이상이면 충전`)),
-    el.stars,
+  push(root,
+    h('div', { class: 'topbar' }, h('h2', {}, art('star', 24), '걷기'), useSim && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션'),
+      h('span', { class: 'pill gold' }, `목표 ${params.distanceM}m`)),
     el.notice,
-    h('button', { class: 'primary', onclick: () => setPocket(true) }, '📱 포켓 모드'),
+    h('div', { class: 'walk' },
+      h('div', { class: 'walk-top' }, h('div', {}, el.nextLabel, h('div', { class: 'next-num' }, el.next, 'm')), el.pace),
+      h('div', { class: 'scene' }, art('scene-walk', 0, 'bg'), el.target, el.hero, el.bipi),
+      h('div', { class: 'bar-row' }, h('div', { class: 'bar' }, el.fill), el.dist)),
+    h('div', { class: 'walk-info' }, h('span', {}, '지금 ', el.speed, 'km/h'), el.time),
+    el.slots,
+    el.say,
+    catchBtn,
+    h('div', { class: 'walk-util' }, pocketBtn, abortBtn),
     testBar,
-    abortBtn,
   );
 
   /* ---------- 포켓 모드 ---------- */
   const pocketPct = h('div', { class: 'pp' }, '0%');
   const holdBar = h('i');
-  const pocket = h('div', { id: 'pocket' }, pocketPct, h('div', { class: 'hint' }, '2초 길게 눌러 열기'), h('div', { class: 'hold' }, holdBar));
+  const pocket = h('div', { id: 'pocket' }, pocketPct, h('div', { class: 'hint' }, '2초 꾹 눌러 열기'), h('div', { class: 'hold' }, holdBar));
   document.body.append(pocket);
   let holdStart = 0, holdRaf = 0;
   const holdLoop = () => {
@@ -95,7 +101,7 @@ export function missionScreen(ctx, root, args = {}) {
   function setPocket(on) {
     pocketOn = on;
     pocket.classList.toggle('on', on);
-    if (on) { ctx.feedback.speak('포켓 모드 시작'); }
+    if (on) { ctx.feedback.speak('포켓 모드! 주머니에 쏙!'); }
     if (!on) followRoute();
   }
   // 포켓 모드와 친구 잡기가 모두 닫혔을 때만 다음 화면으로 넘어간다
@@ -169,29 +175,60 @@ export function missionScreen(ctx, root, args = {}) {
     if (++cpTicks % DEFAULTS.mission.checkpointEverySec === 0) saveCp();
   }, 1000);
 
-  function statusText() {
-    if (gpsError) return gpsError.code === 1 ? '🚫 위치 권한을 허용해 주세요' : `📡 GPS 문제: ${gpsError.message}`;
+  // 지금 상태 한마디: [문구, 색 이름]. 색만으로 구별하지 않도록 문구가 항상 다르다.
+  function paceState() {
+    if (gpsError) return [gpsError.code === 1 ? '위치 권한을 켜 줘!' : `GPS 문제: ${gpsError.message}`, 'stop'];
     const sinceOk = (ctx.now() - mission.lastFixOkAt) / 1000;
-    if (sinceOk > 5) return '📡 신호를 찾고 있어요';
-    if (lastResult && lastResult.tooFast) return '🚫 탈것은 안 돼요!';
-    if (mission.lastAvgKmh == null) return '⏳ 준비 중…';
-    return mission.lastAvgKmh >= mission.minSpeedKmh ? '🟢 좋아요! 이 속도로!' : '🐢 조금 더 빠르게!';
+    if (sinceOk > 5) return ['위치 찾는 중…', ''];
+    if (lastResult && lastResult.tooFast) return ['바퀴 감지! 걸어야 올라가', 'stop'];
+    if (mission.lastAvgKmh == null) return ['준비 중…', ''];
+    return mission.lastAvgKmh >= mission.minSpeedKmh ? ['좋아, 이 박자!', 'ok'] : ['한 박자만 더 빠르게!', 'low'];
+  }
+
+  function renderSlots(items) {
+    for (const it of items) if (it.slot) faces[it.slot] = it;
+    const waiting = new Set(items.map((x) => x.slot));
+    const key = `${mission.slots.length}|${[...waiting].join()}`;
+    if (key === slotsKey) return;
+    slotsKey = key;
+    show(el.slots, Array.from({ length: mission.slotsTotal }, (_, i) => {
+      const n = i + 1; const filled = n <= mission.slots.length; const face = faces[n];
+      if (filled && waiting.has(n)) return h('div', { class: 'slot now' }, h('em', {}, n), art('mystery'), h('u', {}, '!'));
+      if (filled) return h('div', { class: 'slot met' }, h('em', {}, n), face?.charId ? friendImg(face.charId) : art(face ? 'pouch' : 'star'), h('u', {}, '✓'));
+      return h('div', { class: 'slot' }, h('em', {}, n), art('mystery'));
+    }));
   }
 
   function render() {
-    const waiting = pendingItems(ctx.profile.pending).length;
+    const items = pendingItems(ctx.profile.pending); const waiting = items.length;
+    const k = mission.slots.length;
     catchBtn.style.display = waiting && !done ? '' : 'none';
-    catchBtn.textContent = `🐾 신호 포착! 지금 잡기${waiting > 1 ? ` (${waiting}번)` : ''}`;
+    if (waiting) show(catchBtn, art('star', 26), `지금 잡기${waiting > 1 ? ` (${waiting}번)` : ''}`);
+    pocketBtn.classList.toggle('primary', !waiting);
+
+    // 다음 친구까지 남은 거리와, 친구 쪽으로 다가가는 용사
+    const from = k ? slotEndM(mission, k) : 0; const to = slotEndM(mission, Math.min(k + 1, mission.slotsTotal));
+    const left = Math.max(0, to - mission.effectiveM); const part = to > from ? Math.min(1, Math.max(0, (mission.effectiveM - from) / (to - from))) : 1;
+    el.next.textContent = Math.ceil(left);
+    el.hero.style.left = `${3 + part * 38}%`; el.bipi.style.left = `${22 + part * 38}%`;
+
+    const [text, cls] = paceState();
+    el.pace.textContent = text; el.pace.className = `pace ${cls}`;
     const pct = gaugePct(mission);
-    el.radar.style.setProperty('--pct', pct);
-    el.radar.querySelector('#pct').textContent = Math.floor(pct);
-    el.time.textContent = mmss(elapsedSec(mission, ctx.now()));
+    el.fill.style.width = `${pct}%`;
+    el.dist.textContent = `${Math.floor(mission.effectiveM)}m / ${mission.distanceM}m`;
+    el.time.textContent = `걸은 시간 ${mmss(elapsedSec(mission, ctx.now()))}`;
     el.speed.textContent = mission.lastAvgKmh == null ? '-' : mission.lastAvgKmh.toFixed(1);
-    el.dist.textContent = `${Math.round(mission.effectiveM)}m`;
-    el.status.textContent = statusText();
-    const seg = segmentAvgKmh(mission); const segStars = starsFor(seg, mission.tiers);
-    el.stars.textContent = `🐾 신호 포착 ${mission.slots.length}/${mission.slotsTotal} · 이번 칸 평균 ${seg == null ? '-' : seg.toFixed(1) + 'km/h'}`
-      + (segStars > 0 ? ` ${'⭐'.repeat(segStars)} 좋은 친구가 더 잘 나와요!` : ` · ${settings.star1Kmh}km/h를 넘기면 ⭐`);
+    const segStars = starsFor(segmentAvgKmh(mission), mission.tiers);
+    renderSlots(items);
+    const last = items.findLast?.((x) => x.slot)?.slot;
+    const sk = waiting ? `w${last}` : `s${segStars}`;
+    if (sk !== sayKey) {
+      sayKey = sk;
+      show(el.say, waiting ? say(last ? `삐빅! ${last}번 친구 등장. 멈추고 확인!` : '친구가 기다려. 멈추고 확인!', 'cheer')
+        : segStars ? say([starRow(segStars, 22), ' 귀한 친구가 더 잘 나와!'], 'cheer')
+          : say(`시속 ${settings.star1Kmh}km를 넘으면 별이 떠!`));
+    }
     pocketPct.textContent = `${Math.floor(pct)}%`;
   }
 
@@ -208,7 +245,7 @@ export function missionScreen(ctx, root, args = {}) {
       const others = ctx.profile.missions.filter((m) => m.runId !== mission.runId);
       const gotHalf = settings.coopOn && rollHalfSlot(Math.random, mission.slotsTotal, { missions: others, halves: ctx.profile.coopHalves, nowMs: now, sim }) >= 0;
       ctx.update((st) => updateActiveProfile(st, (p) => completeMission(p, mission, { nowMs: now, sim, half: gotHalf ? halfItem(now) : null })));
-      ctx.feedback.handle({ type: 'success' });
+      ctx.feedback.handle({ type: 'success', distanceM: mission.distanceM });
       route = { name: 'collect', args: { finished: { total: mission.slotsTotal, avgKmh: mission.avgKmh } } };
     } else {
       // 안전 상한 종료: 채운 칸의 보상은 그대로 두고, 한 칸도 못 채웠으면 실패 기록만 남긴다
@@ -226,8 +263,8 @@ export function missionScreen(ctx, root, args = {}) {
 
   function onAbort() {
     if (!abortArmed) {
-      abortArmed = true; abortBtn.textContent = mission.slots.length ? '정말 그만할까요? 오늘은 상점이 안 열려요' : '정말 그만할까요? 한 번 더 누르면 끝나요';
-      setTimeout(() => { abortArmed = false; abortBtn.textContent = '그만하기'; }, 3000);
+      abortArmed = true; abortBtn.classList.add('armed'); abortBtn.textContent = mission.slots.length ? '끝낼래? 오늘 상점은 못 열어' : '끝낼래? 한 번 더 누르면 끝!';
+      setTimeout(() => { abortArmed = false; abortBtn.classList.remove('armed'); abortBtn.textContent = '그만하기'; }, 3000);
       return;
     }
     mission = abort(mission, ctx.now()); clearCheckpoint();
@@ -244,7 +281,7 @@ export function missionScreen(ctx, root, args = {}) {
     const gap = Math.round((ctx.now() - hiddenAt) / 1000); hiddenAt = null;
     if (gap < 3) return;
     ctx.feedback.handle({ type: 'hiddenReturn' });
-    el.notice.textContent = `📵 화면을 벗어난 ${gap}초 동안은 기록이 멈췄어요`;
+    el.notice.textContent = `화면을 벗어난 ${gap}초는 기록이 멈췄어!`;
     el.notice.style.display = '';
     clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { el.notice.style.display = 'none'; }, 10000);
   };
@@ -257,15 +294,15 @@ export function missionScreen(ctx, root, args = {}) {
   const onPop = () => {
     if (disposed || done) return;
     history.pushState({ mission: true }, '');
-    ctx.toast('미션 중에는 뒤로 갈 수 없어요');
+    ctx.toast('걷는 중에는 뒤로 못 가!');
   };
   window.addEventListener('popstate', onPop);
 
   /* ---------- 시작 ---------- */
   ctx.wake.acquire();
   gps.start(useSim ? 'sim' : 'real');
-  ctx.feedback.speak(resumed ? '미션을 이어서 시작해요' : '미션 시작! 힘차게 걸어요');
-  if (resumed) ctx.toast('걷던 미션을 이어서 해요');
+  ctx.feedback.speak(resumed ? '이어서 출발!' : '출발! 비피랑 같이 걷자!');
+  if (resumed) ctx.toast('아까 걷던 데서 이어서!');
   render();
 
   return () => {            // 화면을 떠날 때 정리

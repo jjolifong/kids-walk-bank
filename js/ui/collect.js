@@ -1,4 +1,4 @@
-// ② 수집(임시 간이 버전) · 실패 화면. Phase 3에서 카메라 AR·도감·가방으로 확장.
+// ② 잡기 · 목표 달성 · 실패 화면. Phase 3에서 카메라 AR·가방으로 확장.
 // 칸마다 확보한 보상(친구 또는 💰 돈 주머니)을 차례로 연다. 하나 열 때마다 저장해서 앱이 꺼져도 이어진다.
 // 걷는 중에는 미션 화면 위에 겹쳐 열리고(args.onDone), 미션 뒤에는 홈·미션 화면에서 단독으로 열린다.
 import { h, won, show, push } from './dom.js';
@@ -9,6 +9,9 @@ import { makeEntry, append } from '../core/ledger.js';
 import { takeFirst } from '../core/reward.js';
 import { addHalf } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL } from './half.js';
+import { art, friendImg, say, scene, starRow } from './art.js';
+
+const safety = () => h('div', { class: 'banner' }, '멈췄어? 주변 먼저 확인!');
 
 const byId = (id) => CHARACTER_POOL.find((c) => c.id === id);
 
@@ -24,7 +27,7 @@ export function collectScreen(ctx, root, args = {}) {
   const complete = !!args.finished || (start?.complete ?? !pendingItems(start).some((x) => x.slot));
   if (!pendingItems(start).length) {
     if (start) ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, pending: null })));
-    if (args.finished) show(root, footer()); else leave();
+    if (args.finished) showWin(); else leave();
     return;
   }
   showNext();
@@ -32,24 +35,29 @@ export function collectScreen(ctx, root, args = {}) {
   // 하나를 연 뒤의 아래쪽: 남았으면 [다음], 다 열었으면 완료 안내
   function footer() {
     const left = pendingItems(ctx.profile.pending).length;
-    if (left) return h('button', { class: 'primary', onclick: showNext }, `다음 친구 만나기 ▶ (${left}번 남음)`);
+    if (left) return h('button', { class: 'primary', onclick: showNext }, `다음 친구 만나기 (${left}번 남음)`);
     if (inMission) return h('button', { class: 'primary', onclick: leave }, '▶ 이어서 걷기');
-    if (!complete) return [
-      h('div', { class: 'card center' }, h('b', {}, '여기까지 만난 친구는 모두 내 친구!'),
-        h('div', { class: 'dim' }, '🏪 상점은 목표를 끝까지 걸은 날에 열려요.')),
-      h('button', { class: 'primary', onclick: leave }, '🏠 홈으로')];
-    return [
-      h('div', { class: 'card center' }, h('h2', {}, '🎉 오늘 목표 완료!'),
-        h('div', { class: 'dim' }, `${total}칸을 모두 걸었어요. ${avgKmh && avgKmh <= DEFAULTS.gps.maxSpeedKmh ? '평균 ' + avgKmh.toFixed(1) + 'km/h' : ''}`),
-        h('div', { class: 'dim' }, '🏪 상점이 열렸어요! 친구를 팔 수 있어요.')),
-      h('button', { class: 'primary', onclick: () => ctx.go('shop') }, '🏪 상점 가기'), h('button', { onclick: () => ctx.go('home') }, '🏠 홈으로'),
-    ];
+    if (complete) return h('button', { class: 'primary', onclick: showWin }, art('star', 26), '오늘 목표 완료!');
+    return [say('여기까지 만난 친구는 다 네 친구! 상점은 끝까지 걸은 날 열려.'), h('button', { class: 'primary', onclick: leave }, '홈으로')];
+  }
+
+  // 목표 달성: 활짝 열린 상점 앞에서 친구들과 함께 축하한다
+  function showWin() {
+    const crew = CHARACTER_POOL.filter((c) => ctx.profile.collection[c.id] > 0).slice(-4);
+    const avg = avgKmh && avgKmh <= DEFAULTS.gps.maxSpeedKmh ? `평균 시속 ${avgKmh.toFixed(1)}km로 ` : '';
+    show(root,
+      h('div', { class: 'card win center' }, h('span', { class: 'pill green' }, '오늘 목표 완료!'), h('h2', {}, `${total}칸 클리어! 상점 열림!`)),
+      scene('win', 'win-scene', art('hero-front', 0, 'who hero'), art('bipi-jump', 0, 'who bipi bounce'),
+        h('div', { class: 'crew' }, crew.map((c) => friendImg(c.id)))),
+      say(`${avg}끝까지 걸었어. 최고야!`, 'jump'),
+      h('button', { class: 'primary', onclick: () => ctx.go('shop') }, art('shop', 28), '상점 가기'),
+      h('button', { class: 'quiet', onclick: () => ctx.go('home') }, '홈으로'));
   }
 
   // 협동 보상 반쪽: 한 번 터치해서 연다
   function showHalf(item) {
     const { coopSide, coopName } = ctx.state.settings;
-    const btn = h('button', { class: 'creature', 'aria-label': '선물 상자 열기', onclick: () => {
+    const btn = h('button', { class: 'creature item', 'aria-label': '선물 상자 열기', onclick: () => {
       btn.disabled = true;
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
@@ -58,14 +66,11 @@ export function collectScreen(ctx, root, args = {}) {
       })));
       ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
       show(root,
-        h('div', { class: 'reveal card center' }, h('h2', {}, `🎊 ${coopName} 반쪽을 찾았어요!`), halfIcon(coopSide, { big: true }),
-          h('b', {}, `${SIDE_LABEL[coopSide]} 반쪽`), h('div', { class: 'dim' }, `형제의 반쪽과 합치면 ${coopName}! 두 폰을 부모님께 보여 주세요.`)),
+        h('div', { class: 'reveal card center bg-legend' }, h('h2', {}, `${coopName} 반쪽 발견!`), halfIcon(coopSide, { big: true }),
+          h('b', {}, `${SIDE_LABEL[coopSide]} 반쪽`), h('div', { class: 'dim' }, `형제의 반쪽이랑 합치면 ${coopName}! 두 폰을 부모님께 보여 드려.`)),
         footer());
-    } }, '🎁');
-    show(root,
-      h('div', { class: 'banner' }, '👀 멈춰 섰나요? 주변을 확인하고 화면을 보세요.'),
-      h('div', { class: 'center' }, h('h2', {}, '깜짝 선물이 나타났어요!'), h('div', { class: 'dim' }, '1번 톡!')),
-      h('div', { class: 'stage' }, btn));
+    } }, art('gift'));
+    show(root, safety(), say('어? 깜짝 선물이야! 한 번 톡!', 'cheer'), scene('catch', 'stage', btn));
   }
 
   function showNext() {
@@ -80,25 +85,25 @@ export function collectScreen(ctx, root, args = {}) {
     let taps = 0;
 
     const dots = h('div', { class: 'dots' });
-    const renderDots = () => dots.replaceChildren(...Array.from({ length: need }, (_, i) => h('span', {}, i < taps ? '⭐' : '☆')));
+    const tok = h('span', { class: 'tok', 'aria-hidden': 'true' });
+    const renderDots = () => show(dots, Array.from({ length: need }, (_, i) => h('span', { class: i < taps ? 'on' : '' }, art(i < taps ? 'star' : 'star-empty', 30))));
     renderDots();
 
-    const creature = h('button', { class: 'creature', 'aria-label': isPouch ? '돈 주머니 열기' : '캐릭터 터치' }, isPouch ? '💰' : ch.emoji);
+    const creature = h('button', { class: `creature${isPouch ? ' item' : ''}`, 'aria-label': isPouch ? '돈 주머니 열기' : '친구 톡 누르기' }, isPouch ? art('pouch') : friendImg(ch.id));
     creature.addEventListener('click', () => {
       if (taps >= need) return;            // 이미 열었으면 무시(연타로 두 번 받는 것 방지)
       taps++;
       ctx.feedback.play('pop'); ctx.feedback.vibrate(40);
       creature.classList.remove('hit'); void creature.offsetWidth; creature.classList.add('hit');
-      renderDots();
+      renderDots(); tok.textContent = '톡!';
       if (taps >= need) collected();
     });
 
     show(root,
-      h('div', { class: 'banner' }, '👀 멈춰 섰나요? 주변을 확인하고 화면을 보세요.'),
-      h('div', { class: 'center' },
-        h('h2', {}, `신호 포착 ${number}/${total}! ${isPouch ? '주머니를 열어요' : '터치해서 잡아요'}`),
-        h('div', { class: 'dim' }, `${need}번 톡${'톡'.repeat(need - 1)}!${item.stars > 0 ? '  ' + '⭐'.repeat(item.stars) : ''}`)),
-      h('div', { class: 'stage' }, creature),
+      h('div', { class: 'topbar' }, h('h2', {}, `${number}번 ${isPouch ? '선물' : '친구'}`), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`)),
+      safety(),
+      say(isPouch ? '어? 돈 주머니야! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아', 'cheer'),
+      scene('catch', 'stage', creature, tok),
       dots,
     );
 
@@ -114,13 +119,13 @@ export function collectScreen(ctx, root, args = {}) {
       creature.classList.add('gone');
       setTimeout(() => {
         show(root,
-          h('div', { class: 'reveal card center' },
+          h('div', { class: `reveal card center bg-${isPouch ? 'legend' : ch.rarity}` },
             isPouch
-              ? [h('h2', {}, '💰 돈 주머니를 찾았어요!'), h('div', { class: 'emoji' }, '💰'), h('div', { class: 'big-money' }, `+${won(item.amount)}`), h('div', { class: 'dim' }, '👛 지갑에 들어왔어요')]
-              : [h('h2', {}, wasNew ? '🎉 새 친구를 만났어요!' : '또 만났어요!'), h('div', { class: 'emoji' }, ch.emoji), h('h2', {}, ch.name),
-                 h('div', { class: `rarity-${ch.rarity}`, style: { fontWeight: 800 } }, RARITY_LABEL[ch.rarity]),
-                 !wasNew && h('div', { class: 'dim' }, `지금까지 ${ctx.profile.collection[ch.id]}번 만났어요`)],
-            item.stars > 0 && h('div', { class: 'banner' }, `${'⭐'.repeat(item.stars)} 이 칸을 빠르게 걸어서 좋은 친구가 잘 나오는 걸음이었어요`)),
+              ? [h('h2', {}, '돈 주머니 발견!'), art('pouch'), h('div', { class: 'big-money' }, `+${won(item.amount)}`), h('div', { class: 'dim' }, '지갑에 쏙 넣었어')]
+              : [h('h2', {}, wasNew ? '새 친구 저장 완료!' : '또 만났네!'), friendImg(ch.id), h('h2', {}, ch.name),
+                 h('span', { class: `pill rarity-${ch.rarity}` }, RARITY_LABEL[ch.rarity]),
+                 !wasNew && h('div', { class: 'dim' }, `지금 ${ctx.profile.collection[ch.id]}마리 있어`)],
+            !isPouch && item.stars > 0 && h('div', { class: 'banner' }, starRow(item.stars), ' 빠르게 걸어서 귀한 친구가 잘 나오는 칸이었어!')),
           footer(),
         );
       }, 500);
@@ -133,11 +138,11 @@ export function failScreen(ctx, root, args = {}) {
   const canRetry = (ctx.state.settings.simMode && ctx.parentUnlocked) || args.remainingToday > 0;
   push(root,
     h('div', { class: 'card center' },
-      h('h2', {}, '⏰ 미션이 끝났어요'),
-      h('div', { class: 'dim' }, args.slots > 0 ? '너무 오래 지나서 미션이 멈췄어요. 채운 칸의 친구는 만날 수 있어요.' : '너무 오래 지나서 미션이 멈췄어요. 이번에는 보상이 없어요.')),
-    pendingItems(ctx.profile.pending).length > 0 ? h('button', { class: 'primary', onclick: () => ctx.go('collect') }, '🐾 친구 만나러 가기')
-      : canRetry ? h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission'); } }, '🔁 다시 도전')
-             : h('div', { class: 'card dim center' }, '오늘 미션은 다 했어요. 내일 또 만나요!'),
-    h('button', { onclick: () => ctx.go('home') }, '🏠 홈으로'),
+      h('h2', {}, '시간이 다 됐어!'),
+      h('div', { class: 'dim' }, args.slots > 0 ? '너무 오래 걸려서 멈췄어. 채운 칸의 친구는 만날 수 있어!' : '너무 오래 걸려서 멈췄어. 이번엔 만난 친구가 없네.')),
+    pendingItems(ctx.profile.pending).length > 0 ? h('button', { class: 'primary', onclick: () => ctx.go('collect') }, art('star', 26), '친구 만나러 가기')
+      : canRetry ? h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission'); } }, '▶ 다시 도전!')
+             : h('div', { class: 'card dim center' }, '오늘은 끝! 내일 또 걷자'),
+    h('button', { onclick: () => ctx.go('home') }, '홈으로'),
   );
 }

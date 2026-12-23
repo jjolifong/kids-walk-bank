@@ -1,22 +1,36 @@
-/* 임시 디자인 토큰 (Phase 1). Phase 2에서 Gemini 디자인 시스템으로 교체 */
+/* 디자인 토큰 — 포켓 게임기 (제미나이 시안 3번 수정본의 팔레트) */
 :root {
-  --c-bg: #14213d;
-  --c-surface: #1f3358;
-  --c-surface-2: #2a436e;
-  --c-text: #ffffff;
-  --c-text-dim: #b8c7e0;
-  --c-primary: #ffb703;
-  --c-primary-text: #1b1b1b;
-  --c-secondary: #3a86ff;
-  --c-ok: #4ade80;
-  --c-warn: #fbbf24;
-  --c-bad: #ff6b6b;
-  --c-money-in: #4ade80;
-  --c-money-out: #ff8fa3;
-  --c-common: #9aa5b1;
-  --c-rare: #4cc9f0;
-  --c-legend: #ffd60a;
-  --radius: 18px;
+  --c-ink: #1d2b3a;          /* 외곽선·기본 글자 */
+  --c-bg: #fff9e8;
+  --c-surface: #ffffff;
+  --c-surface-2: #fff3c4;
+  --c-text: #1d2b3a;
+  --c-text-dim: #4a5c6e;
+  --c-primary: #c84308;      /* 화면마다 하나뿐인 큰 버튼 */
+  --c-primary-hi: #ff7a29;
+  --c-primary-text: #ffffff;
+  --c-secondary: #1668a8;
+  --c-sky: #5bc4f5;
+  --c-sky-soft: #e6f6ff;
+  --c-gold: #ffd43b;
+  --c-sand: #fff2c6;
+  --c-grass: #54c45e;
+  --c-ok: #1a7434;
+  --c-ok-soft: #e7f9e9;
+  --c-bad: #b3261e;
+  --c-disabled: #f2ecdc;
+  --c-sim: #ede3ff;
+  --c-money-in: #1a7434;
+  --c-money-out: #b3261e;
+  --c-common: #4a5c6e;   --c-common-soft: #e9f8e4;
+  --c-rare: #1668a8;     --c-rare-soft: #ddf3ff;
+  --c-legend: #8a5200;   --c-legend-soft: #fff0b8;
+  --line: 2px solid var(--c-ink);
+  --shadow: 3px 3px 0 var(--c-ink);
   --tap: 56px;
+  --fs-small: 16px;
   --fs-body: 18px;
+  --fs-title: 21px;
+  --fs-num: 28px;
+  --fs-hero: 42px;
 }

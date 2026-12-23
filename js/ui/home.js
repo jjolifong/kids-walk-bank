@@ -2,11 +2,12 @@ import { h, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { moneyBar } from './moneybar.js';
 import { missionsUsedToday, isShopOpen, pendingItems } from '../core/state.js';
-import { slotCount, isResumable } from '../core/mission.js';
+import { isResumable } from '../core/mission.js';
 import { loadCheckpoint, clearCheckpoint } from '../device/storage.js';
 import { halfThisWeek, unusedHalves, successesThisWeek } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
 import { CHARACTER_POOL } from '../core/characters.js';
+import { art, friendImg, scene, starRow } from './art.js';
 
 // 협동 보상: 찾은 반쪽(부모가 '사용함'을 누를 때까지 남음)과 이번 주 상황
 function coopCard(ctx) {
@@ -18,10 +19,11 @@ function coopCard(ctx) {
   const hunting = !halfThisWeek(p.coopHalves, ctx.now(), s.simMode && ctx.parentUnlocked);
   return h('div', { class: 'card center list' },
     mine.map((x) => h('div', { class: 'coop-row' }, halfIcon(s.coopSide),
-      h('div', {}, h('b', {}, `${s.coopName} ${SIDE_LABEL[s.coopSide]} 반쪽${x.sim ? ' 🧪' : ''}`), h('div', { class: 'dim' }, `${weekLabel(x.weekStart)}에 찾음`)))),
-    mine.length > 0 && h('div', { class: 'dim' }, '형제의 반쪽과 함께 부모님께 보여 주세요!'),
-    hunting && h('div', { class: 'dim' }, `🍗 이번 주 ${s.coopName} 반쪽 찾는 중 · ${guaranteeAt}번 성공하면 꼭 나와요 (${Math.min(wins, guaranteeAt)}/${guaranteeAt})`),
-    !hunting && !mine.length && h('div', { class: 'dim' }, `🍗 이번 주 ${s.coopName} 반쪽은 이미 썼어요. 일요일부터 새로 찾아요`));
+      h('div', {}, h('b', {}, `${s.coopName} ${SIDE_LABEL[s.coopSide]} 반쪽${x.sim ? ' 🧪' : ''}`), h('div', { class: 'dim' }, `${weekLabel(x.weekStart)}에 찾았어`)))),
+    mine.length > 0 && h('div', { class: 'dim' }, '형제의 반쪽이랑 같이 부모님께 보여 드려!'),
+    hunting && h('div', { class: 'coop-row' }, art('chicken', 40), h('div', {}, h('div', {}, `이번 주 ${s.coopName} 반쪽 찾는 중!`),
+      h('div', { class: 'dim fine' }, `목표를 ${guaranteeAt}번 깨면 꼭 나와 (${Math.min(wins, guaranteeAt)}/${guaranteeAt})`))),
+    !hunting && !mine.length && h('div', { class: 'dim' }, `이번 주 ${s.coopName} 반쪽은 이미 썼어. 일요일에 다시 찾자!`));
 }
 
 export function homeScreen(ctx, root) {
@@ -32,47 +34,52 @@ export function homeScreen(ctx, root) {
   const limitReached = !simActive && doneToday >= s.dailyMissionLimit;
   const hasPending = pendingItems(p.pending).length > 0;
   const shopOpen = isShopOpen(p, ctx.now(), ctx.parentUnlocked);
-  const slots = slotCount(s.distanceM, s.slotM);
   const cp = loadCheckpoint();
   const resumable = isResumable(cp, ctx.now());
   const owned = Object.keys(p.collection).length;
 
-  let startBtn;
+  const lastFriend = CHARACTER_POOL.findLast((c) => p.collection[c.id] > 0);   // 가진 친구 중 가장 귀한 친구
+
+  let startBtn; let line = '같이 걷자!';
   if (resumable) {
-    const m = cp.mission;
+    const m = cp.mission; line = '이어서 갈까?';
     startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission', { resume: true }); } },
-      `▶ 걷던 미션 이어하기 (${m.slots.length}/${m.slotsTotal}칸 · ${Math.round(m.effectiveM)}m)`);
+      `이어서 걷기 (${m.slots.length}/${m.slotsTotal}칸)`);
   } else if (hasPending) {
-    startBtn = h('button', { class: 'primary', onclick: () => ctx.go('collect') }, '📡 신호 포착! 수집하러 가기');
+    line = '친구가 기다려!';
+    startBtn = h('button', { class: 'primary', onclick: () => ctx.go('collect') }, art('star', 26), '친구 만나러 가기');
   } else if (limitReached) {
-    startBtn = h('button', { class: 'primary', disabled: true }, '😴 오늘은 다 했어요');
+    line = '오늘도 멋졌어!';
+    startBtn = h('button', { class: 'primary', disabled: true }, '오늘은 끝! 내일 또 걷자');
   } else {
-    startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission'); } }, '🚀 미션 시작');
+    startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission'); } }, '▶ 출발!');
   }
 
-  push(root, 
+  push(root,
     h('div', { class: 'topbar' },
-      h('h2', {}, `${p.avatar} ${p.name}`),
-      simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션')),
-    moneyBar(ctx, { big: true }),
-    h('div', { class: 'radar idle', style: { '--pct': 0 } }, h('div', { class: 'rings' }), h('div', { class: 'sweep' }),
-      h('div', { class: 'pct' }, '📡')),
-    h('div', { class: 'center' },
-      h('b', {}, `${s.distanceM}m 걷기`), h('div', { class: 'dim' }, `시속 ${s.minSpeedKmh}km 이상으로 · 시간 제한 없음`),
-      h('div', { class: 'dim' }, `${s.slotM}m마다 친구를 바로 잡아요 (모두 ${slots}번)`),
-      h('div', { class: 'dim' }, `⭐ 한 칸을 평균 ${s.star1Kmh}km/h 이상으로 걸으면 좋은 친구가 더 잘 나와요 (${s.star2Kmh}km/h 이상이면 ⭐⭐)`),
-      h('div', { class: 'dim' }, simActive ? '시뮬레이션은 횟수 제한이 없어요' : `오늘 ${doneToday}/${s.dailyMissionLimit}번 했어요`)),
+      h('h2', {}, art('cap', 26), p.name),
+      simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션'),
+      h('span', { class: 'pill' }, art('star', 18), `친구 ${owned}/${CHARACTER_POOL.length}`)),
+    moneyBar(ctx),
+    scene('home', 'home-scene', art('hero-front', 0, 'who hero'), art('bipi-wave', 0, 'who bipi bounce'),
+      lastFriend ? friendImg(lastFriend.id, { cls: 'who friend' }) : art('mystery', 0, 'who friend'),
+      h('div', { class: 'bubble' }, `비피: ${line}`)),
+    h('div', { class: 'card' },
+      h('div', { class: 'goal-top' }, h('span', { class: 'pill sky' }, '오늘 목표'),
+        h('span', { class: 'pill gold' }, simActive ? '연습 모드' : `오늘 ${doneToday}/${s.dailyMissionLimit}번`)),
+      h('div', { class: 'goal-txt' }, `${s.distanceM}m 도전! ${s.slotM}m마다 한 마리`),
+      h('div', { class: 'dim fine' }, `시속 ${s.minSpeedKmh}km보다 빠르게! 시간 제한은 없어`),
+      h('div', { class: 'dim fine' }, starRow(1), ` 시속 ${s.star1Kmh}km를 넘으면 귀한 친구가 더 잘 나와`)),
     startBtn,
-    resumable && h('button', { class: 'small', onclick: () => { clearCheckpoint(); ctx.toast('걷던 미션을 끝냈어요'); ctx.go('home'); } }, limitReached ? '이어하지 않고 오늘은 여기서 끝낼래요' : '이어하기 대신 새로 시작할래요'),
-    resumable && hasPending && h('button', { onclick: () => ctx.go('collect') }, '🐾 잡아 둔 신호 먼저 열기'),
+    resumable && h('button', { class: 'small', onclick: () => { clearCheckpoint(); ctx.toast('걷던 미션을 끝냈어'); ctx.go('home'); } }, limitReached ? '오늘은 여기서 끝낼래' : '처음부터 새로 할래'),
+    resumable && hasPending && h('button', { onclick: () => ctx.go('collect') }, art('star', 24), '기다리는 친구 먼저 만나기'),
+    h('div', { class: 'nav3' },
+      h('button', { class: shopOpen ? '' : 'locked', onclick: () => ctx.go('shop') }, art(shopOpen ? 'shop' : 'lock', 30), '상점', h('small', {}, shopOpen ? '열림' : '잠김')),
+      h('button', { onclick: () => ctx.go('bank') }, art('bank', 30), '은행', h('small', {}, '저금')),
+      h('button', { onclick: () => ctx.go('collection') }, art('book', 30), '친구들', h('small', {}, '도감'))),
+    !shopOpen && h('div', { class: 'dim center fine' }, '상점 잠김. 끝까지 걸으면 열려!'),
     coopCard(ctx),
-    h('div', { class: 'card dim center', style: { fontSize: '15px' } }, '💡 음악은 미션 전에 틀어요. 다른 앱으로 가면 기록이 멈춰요(분할 화면은 괜찮아요).'),
-    h('div', { class: 'row' },
-      h('button', { onclick: () => ctx.go('shop') }, shopOpen ? '🏪 상점' : '🏪 상점 🔒'),
-      h('button', { onclick: () => ctx.go('bank') }, '🏦 은행')),
-    !shopOpen && h('div', { class: 'dim center', style: { fontSize: '15px' } }, '상점은 오늘 목표를 끝까지 걸은 뒤에 열려요'),
-    h('div', { class: 'row' },
-      h('button', { onclick: () => ctx.go('collection') }, `📖 친구들 ${owned}/${CHARACTER_POOL.length}`)),
-    h('button', { class: 'small', onclick: () => ctx.go('parent') }, p.withdrawRequest ? '🔒 부모님 · 💸 출금 요청 1건' : '🔒 부모님'),
+    h('div', { class: 'dim center fine' }, '음악은 출발 전에 틀어 줘. 다른 앱으로 가면 기록이 멈춰!'),
+    h('button', { class: 'small', onclick: () => ctx.go('parent') }, art('lock', 20), p.withdrawRequest ? '부모님 · 출금 요청 1건' : '부모님'),
   );
 }
