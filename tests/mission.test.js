@@ -94,14 +94,53 @@ test('탈것: 거리 인정 없이 tooFast 이벤트, 10초 안에는 반복하�
   assert.equal(r3.mission.effectiveM, 0);
 });
 
-test('느림 10초 지속 → slow 이벤트, 이후 30초 안에는 반복 안 함', () => {
+test('느림 5초 지속 → slow 이벤트, 이후 10초마다 반복, 말은 3번에 1번', () => {
   let m = createMission(P, T0);
   m = applyFix(m, ok(2, 0), 40_000).mission;          // 느려짐 시작
-  assert.deepEqual(tick({ ...m, lastFixOkAt: 45_000 }, 45_000).events, []);
-  const r = tick({ ...m, lastFixOkAt: 50_000 }, 50_000);
-  assert.deepEqual(r.events.map((e) => e.type), ['slow']);
-  const again = tick({ ...r.mission, lastFixOkAt: 60_000 }, 60_000);
-  assert.deepEqual(again.events, []);
+  const fired = [];
+  for (let s = 41; s <= 80; s++) {
+    m = applyFix(m, ok(2, 0), s * 1000).mission;
+    const r = tick(m, s * 1000); m = r.mission;
+    for (const e of r.events) fired.push([s, e.type, e.speak]);
+  }
+  assert.deepEqual(fired, [[45, 'slow', true], [55, 'slow', false], [65, 'slow', false], [75, 'slow', true]]);
+});
+
+// kmhAt(초)대로 걸을 때 나온 경고·회복 이벤트 [초, 종류]
+function slowEvents(kmhAt, fromS, toS) {
+  let m = createMission(P, T0); const out = [];
+  for (let s = fromS; s <= toS; s++) {
+    const a = applyFix(m, ok(kmhAt(s), 0), s * 1000); const b = tick(a.mission, s * 1000); m = b.mission;
+    for (const e of [...a.events, ...b.events]) if (e.type === 'slow' || e.type === 'recovered') out.push([s, e.type]);
+  }
+  return out;
+}
+
+test('기준 속도 근처를 오가도 느림 경고가 울린다', () => {
+  const out = slowEvents((s) => (s % 3 === 0 ? P.minSpeedKmh + 0.1 : P.minSpeedKmh - 0.2), 40, 60);
+  assert.deepEqual(out.map((e) => e[1]), ['slow', 'slow']);
+});
+
+test('완전히 멈추면 한 번만 울리고, 느리게 다시 걸으면 또 울린다', () => {
+  assert.deepEqual(slowEvents(() => 0, 40, 100), [[45, 'slow']]);
+  assert.deepEqual(slowEvents((s) => (s < 70 ? 0 : 2), 40, 75), [[45, 'slow'], [70, 'slow']]);
+});
+
+test('경고 뒤 3초 동안 제 속도로 걸으면 회복 소리 한 번, 경고가 없었으면 소리 없음', () => {
+  assert.deepEqual(slowEvents((s) => (s < 46 ? 2 : 5), 40, 60), [[45, 'slow'], [49, 'recovered']]);
+  assert.deepEqual(slowEvents((s) => (s < 42 ? 2 : 5), 40, 60), []);
+});
+
+test('느림이 풀리기 전에는 잠깐 빨라져도 칭찬 소리(pulse)를 내지 않는다', () => {
+  let m = applyFix(createMission(P, T0), ok(2, 0), 29_000).mission;
+  const r = applyFix(m, ok(5, 1), 31_000);
+  assert.deepEqual(r.events, []);
+});
+
+test('측정이 끊기면 느림 경고를 반복하지 않는다', () => {
+  const m = applyFix(createMission(P, T0), ok(2, 0), 40_000).mission;
+  const r = tick(m, 45_000); assert.equal(r.events[0].type, 'slow');
+  assert.deepEqual(tick(r.mission, 55_000).events, []);
 });
 
 test('출발 직후 20초 동안은 느림 경고를 하지 않는다', () => {
@@ -110,9 +149,11 @@ test('출발 직후 20초 동안은 느림 경고를 하지 않는다', () => {
   assert.deepEqual(tick({ ...m, lastFixOkAt: 20_000 }, 20_000).events.map((e) => e.type), ['slow']);
 });
 
-test('다시 빨라지면 느림 타이머가 초기화된다', () => {
+test('다시 빨라진 상태가 이어지면 느림 타이머가 초기화된다', () => {
   let m = applyFix(createMission(P, T0), ok(2, 0), 1000).mission;
   m = applyFix(m, ok(5, 1), 6000).mission;
+  assert.notEqual(m.slowSince, null);
+  m = applyFix(m, ok(5, 1), 9000).mission;
   assert.equal(m.slowSince, null);
 });
 

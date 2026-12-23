@@ -47,9 +47,13 @@ export const DEFAULTS = Object.freeze({
   // 피드백 타이밍 (계획서 3.4)
   feedback: Object.freeze({
     pulseEverySec: 30,        // 목표 속도 유지 중 "띠링" 간격
-    slowWarnSec: 10,          // 이 시간 이상 느리면 경고
+    slowWarnSec: 5,           // 이 시간 이상 느리면 경고음
     slowGraceSec: 20,         // 출발 직후 이 시간 동안은 느림 경고를 하지 않음
-    slowRepeatSec: 30,        // 느림 경고 반복 간격
+    slowRepeatSec: 10,        // 느림 경고음 반복 간격
+    slowRecoverSec: 3,        // 제 속도로 이만큼 걸어야 느림이 풀림 (기준 근처를 오갈 때 경고가 사라지지 않게)
+    slowSpeakEvery: 3,        // 경고음 이 횟수마다 한 번만 말한다 (첫 번째는 항상)
+    slowSpeakDelayMs: 1500,   // 경고음이 끝난 뒤 말하기까지 기다리는 시간
+    stoppedKmh: 1,            // 이 속도 아래는 멈춤: 신호등 앞에서 재촉하지 않도록 한 번만 울린다
     gpsWeakSec: 20,           // 이 시간 이상 유효 측정이 없으면 "신호를 찾고 있어요"
     tooFastRepeatSec: 10,     // 탈것 경고 반복 간격
   }),

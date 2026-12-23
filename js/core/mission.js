@@ -24,6 +24,10 @@ export function validateRule({ distanceM, slotM, minSpeedKmh, star1Kmh, star2Kmh
   return { ok: true, message: '' };
 }
 
+// 느림 경고 상태의 처음 값: 느려진 시각, 다시 제 속도가 된 시각, 마지막 경고 시각, 이번 느림에서 울린 횟수
+const NOT_SLOW = Object.freeze({ slowSince: null, okSince: null, lastSlowWarnAt: null, slowWarnCount: 0 });
+export const clearSlow = (m) => ({ ...m, ...NOT_SLOW });
+
 // params: { distanceM, minSpeedKmh, slotM?, maxDurationSec? }
 export function createMission(params, nowMs, fb = DEFAULTS.feedback, tiers = DEFAULTS.speedTiers) {
   const slotM = params.slotM ?? DEFAULTS.mission.slotM;
@@ -44,8 +48,7 @@ export function createMission(params, nowMs, fb = DEFAULTS.feedback, tiers = DEF
     avgKmh: null,                 // 끝났을 때의 전체 평균 속도
     lastAvgKmh: null,
     lastFixOkAt: nowMs,           // 유효 측정을 마지막으로 받은 시각(시작 시각으로 초기화)
-    slowSince: null,
-    lastSlowWarnAt: null,
+    ...NOT_SLOW,
     lastTooFastAt: null,
     lastPulseAt: nowMs,
     gpsWeakFired: false,
@@ -112,7 +115,7 @@ function crossSlots(m, prevM, prevSec) {
 /**
  * speed.addFix의 결과를 반영한다.
  * 반환: { mission, events } — events: [{type, ...}]
- *   slot(index,total,stars) · pulse · slow · tooFast · success
+ *   slot(index,total,stars) · pulse · recovered · tooFast · success
  */
 export function applyFix(m, result, nowMs) {
   if (m.status !== 'running' || !result.accepted) return { mission: m, events: [] };
@@ -122,8 +125,8 @@ export function applyFix(m, result, nowMs) {
 
   if (result.tooFast) {
     // 탈것: 거리 인정 없음. 경고는 일정 간격으로만.
+    next = clearSlow(next);
     next.lastAvgKmh = result.avgKmh;
-    next.slowSince = null;
     if (next.lastTooFastAt == null || nowMs - next.lastTooFastAt >= fb.tooFastRepeatSec * 1000) {
       next.lastTooFastAt = nowMs;
       events.push({ type: 'tooFast' });
@@ -139,13 +142,21 @@ export function applyFix(m, result, nowMs) {
   if (fastEnough) {
     next.effectiveM = m.effectiveM + result.creditedM; // 게이지는 줄지 않음
     next.effectiveSec = m.effectiveSec + (result.dtSec || 0);
-    next.slowSince = null;
-    if (nowMs - m.lastPulseAt >= fb.pulseEverySec * 1000) {
+    if (next.slowSince != null) {
+      // 잠깐 빨라진 것으로는 풀지 않는다: 제 속도가 slowRecoverSec 동안 이어져야 회복
+      if (next.okSince == null) next.okSince = nowMs;
+      if (nowMs - next.okSince >= fb.slowRecoverSec * 1000) {
+        if (next.slowWarnCount > 0) { next.lastPulseAt = nowMs; events.push({ type: 'recovered' }); }
+        next = clearSlow(next);
+      }
+    }
+    if (next.slowSince == null && nowMs - next.lastPulseAt >= fb.pulseEverySec * 1000) { // 느림이 풀리기 전에는 칭찬하지 않는다
       next.lastPulseAt = nowMs;
       events.push({ type: 'pulse' });
     }
-  } else if (next.slowSince == null) {
-    next.slowSince = nowMs;
+  } else {
+    next.okSince = null;
+    if (next.slowSince == null) next.slowSince = nowMs;
   }
 
   const crossed = crossSlots(next, m.effectiveM, m.effectiveSec);
@@ -171,15 +182,18 @@ export function tick(m, nowMs) {
     return { mission: finish(m, 'failed', nowMs), events: [{ type: 'timeout' }] };
   }
   if (!m.gpsWeakFired && nowMs - m.lastFixOkAt >= fb.gpsWeakSec * 1000) {
-    next = { ...next, gpsWeakFired: true, slowSince: null };
+    next = { ...clearSlow(next), gpsWeakFired: true };
     events.push({ type: 'gpsWeak' });
   }
   // 느림: 유효 측정이 계속 들어오는데 최소 속도 미만인 상태가 오래 지속 (출발 직후에는 유예)
-  if (next.slowSince != null && nowMs - m.startedAt >= fb.slowGraceSec * 1000 &&
+  // 완전히 멈춘 동안은 한 번만 울린다(신호등 앞에서 재촉 금지). 측정이 끊겼으면 느린지 알 수 없으니 울리지 않는다.
+  const stopped = next.lastAvgKmh != null && next.lastAvgKmh < fb.stoppedKmh;
+  if (next.slowSince != null && next.okSince == null && !(stopped && next.slowWarnCount > 0) &&
+      nowMs - next.lastFixOkAt <= fb.slowWarnSec * 1000 && nowMs - m.startedAt >= fb.slowGraceSec * 1000 &&
       nowMs - next.slowSince >= fb.slowWarnSec * 1000 &&
       (next.lastSlowWarnAt == null || nowMs - next.lastSlowWarnAt >= fb.slowRepeatSec * 1000)) {
-    next = { ...next, lastSlowWarnAt: nowMs };
-    events.push({ type: 'slow' });
+    events.push({ type: 'slow', speak: next.slowWarnCount % fb.slowSpeakEvery === 0 });
+    next = { ...next, lastSlowWarnAt: nowMs, slowWarnCount: next.slowWarnCount + 1 };
   }
   return { mission: next, events };
 }
@@ -224,6 +238,6 @@ export function restoreMission(snap, nowMs, fb = DEFAULTS.feedback, tiers = DEFA
     status: 'running', endedAt: null,
     startedAt: nowMs - elapsedMs,
     lastFixOkAt: nowMs, lastPulseAt: nowMs,
-    slowSince: null, lastSlowWarnAt: null, lastTooFastAt: null, gpsWeakFired: false,
+    ...NOT_SLOW, lastTooFastAt: null, gpsWeakFired: false,
   };
 }

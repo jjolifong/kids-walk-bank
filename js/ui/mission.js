@@ -3,7 +3,7 @@ import { h, mmss, push } from './dom.js';
 import { collectScreen } from './collect.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
-import { createMission, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
+import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
 import { rollHalfSlot, halfItem } from '../core/coop.js';
 import { grantSlots, completeMission } from '../core/reward.js';
@@ -114,7 +114,7 @@ export function missionScreen(ctx, root, args = {}) {
   }
   function closeCatch() {
     if (catching) { catching.remove(); catching = null; }
-    mission = { ...mission, slowSince: null };       // 멈춰서 잡은 시간은 "느림"으로 치지 않는다
+    mission = clearSlow(mission);       // 멈춰서 잡은 시간은 "느림"으로 치지 않는다
     if (nextRoute) followRoute(); else if (!disposed) render();
   }
 
@@ -142,7 +142,7 @@ export function missionScreen(ctx, root, args = {}) {
     mission = m;
     if (mission.slots.length > (mission.awarded || 0)) awardSlots();
     for (const e of events) {
-      if (catching && (e.type === 'slow' || e.type === 'pulse')) continue;   // 잡는 동안에는 재촉하지 않는다
+      if (catching && (e.type === 'slow' || e.type === 'recovered' || e.type === 'pulse')) continue;   // 잡는 동안에는 재촉하지 않는다
       if (e.type === 'timeout' || e.type === 'success') continue; // 종료는 finish에서
       ctx.feedback.handle(e);
     }
@@ -273,6 +273,6 @@ export function missionScreen(ctx, root, args = {}) {
     clearInterval(timer); gps.stop(); ctx.wake.release();
     document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', saveCp); window.removeEventListener('popstate', onPop); clearTimeout(noticeTimer);
     cancelHold(); pocket.remove(); if (catching) { catching.remove(); catching = null; }
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    ctx.feedback.hush();
   };
 }

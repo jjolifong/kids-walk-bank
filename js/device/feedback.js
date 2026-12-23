@@ -3,6 +3,7 @@ import { feedbackFor } from '../core/feedbackMap.js';
 
 export function createFeedback(getSettings) {
   let ctx = null;
+  let speakTimer = 0;   // 경고음 뒤에 말하려고 기다리는 중인 음성
 
   function open() {
     if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
@@ -23,6 +24,7 @@ export function createFeedback(getSettings) {
     ding:  () => { tone(1320, 0, 0.18); tone(1760, 0.12, 0.25); },
     rise:  () => { tone(660, 0, 0.14); tone(880, 0.12, 0.14); tone(1320, 0.24, 0.3); },
     low:   () => { tone(260, 0, 0.35, 'triangle', 0.35); },
+    alarm: () => { for (let i = 0; i < 3; i++) { tone(1480, i * 0.45, 0.14, 'square', 0.6); tone(1980, i * 0.45 + 0.15, 0.18, 'square', 0.6); } }, // 삐빅! ×3 — 폰 스피커에서 잘 들리는 높은 음
     warn:  () => { tone(330, 0, 0.3, 'sawtooth', 0.22); tone(247, 0.3, 0.4, 'sawtooth', 0.22); },
     radar: () => { for (let i = 0; i < 3; i++) tone(1000, i * 0.28, 0.16, 'square', 0.22); },
     tick:  () => { for (let i = 0; i < 4; i++) tone(900, i * 0.25, 0.05, 'square', 0.15); },
@@ -32,8 +34,10 @@ export function createFeedback(getSettings) {
 
   function play(name) { const s = getSettings(); if (s.soundOn && SOUNDS[name]) SOUNDS[name](); }
   function vibrate(pattern) { const s = getSettings(); if (s.vibrateOn && pattern && 'vibrate' in navigator) navigator.vibrate(pattern); }
+  function hush() { clearTimeout(speakTimer); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
   function speak(text) {
     const s = getSettings();
+    clearTimeout(speakTimer);
     if (!s.voiceOn || !text || !('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -47,8 +51,9 @@ export function createFeedback(getSettings) {
     const f = feedbackFor(event);
     if (f.sound) play(f.sound);
     if (f.vibrate) vibrate(f.vibrate);
-    if (f.speak) speak(f.speak);
+    if (f.speak && f.speakDelayMs) { clearTimeout(speakTimer); speakTimer = setTimeout(() => speak(f.speak), f.speakDelayMs); }
+    else if (f.speak) speak(f.speak);
   }
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
-  return { open, play, vibrate, speak, handle };
+  return { open, play, vibrate, speak, hush, handle };
 }
