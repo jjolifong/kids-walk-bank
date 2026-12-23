@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>솔잎 장터와 숲친구</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:transparent;font-family:system-ui,"Malgun Gothic",sans-serif;color:#1F2D22;-webkit-font-smoothing:antialiased}
+
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+.screen{display:block;width:360px;height:780px;overflow:hidden;position:relative;word-break:keep-all;background-color:#FFF9E8;background-image:radial-gradient(rgba(232,193,112,.3) 1.3px,transparent 1.4px),radial-gradient(rgba(255,255,255,.75) 1.2px,transparent 1.3px);background-size:18px 18px,26px 26px;background-position:0 0,9px 11px}
+
+.awning{display:block;width:360px;height:18px;flex-shrink:0}
+
+.wrap{height:762px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:9px}
+
+.sign{height:44px;flex-shrink:0;padding:0 12px;border-radius:14px;background:linear-gradient(180deg,#7B4E2A,#5E391C);border:2px solid #3E230F;box-shadow:inset 0 2px 0 rgba(255,236,198,.34),0 3px 0 #3E230F;display:flex;align-items:center;justify-content:space-between;color:#FFFDF7}
+
+.sign-l,.sign-r{display:flex;align-items:center;gap:7px}
+
+.nail{width:7px;height:7px;border-radius:50%;background:#E6D3B1;border:1.5px solid #3B220F;flex-shrink:0}
+
+.sign-title{font-size:18px;font-weight:800;letter-spacing:-.2px;color:#FFFDF7}
+
+.pill{padding:3px 10px;border-radius:12px;background:#1B7A39;border:1.5px solid #D9F2DF;font-size:15px;font-weight:800;color:#FFFFFF;display:inline-flex;align-items:center;gap:4px;line-height:1.2}
+
+.pill.warm{background:#C24410;border-color:#FFE0C8}
+
+.card{background:#FFFDF7;border-radius:22px;border:2.2px solid #E5D4AE;box-shadow:inset 0 3px 0 rgba(255,255,255,.85),0 4px 0 #DFC99B}
+
+.btn-pri{width:100%;min-height:62px;padding:10px 18px;border-radius:30px;background:linear-gradient(180deg,#259447,#1B7A39);color:#FFFFFF;border:2.5px solid #125427;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 5px 0 #125427;font:inherit;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;flex-shrink:0}
+
+.btn-pri.warm{background:linear-gradient(180deg,#DF5B1E,#BF420E);border-color:#7E2805;box-shadow:inset 0 3px 0 rgba(255,235,205,.32),0 5px 0 #7E2805}
+
+.bal-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex-shrink:0}
+
+.bal{height:52px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between}
+
+.bal-k{font-size:15px;font-weight:800;color:#44594A;display:flex;align-items:center;gap:5px}
+
+.bal-v{font-size:19px;font-weight:800;color:#1F2D22;letter-spacing:-.3px}
+
+.bal-v.in{color:#166A31}
+
+.hero{height:372px;padding:0;overflow:hidden;position:relative;flex-shrink:0}
+
+.hero svg,.stage svg,.done-stage svg{display:block;width:100%;height:100%}
+
+.speech{padding:11px 13px;display:flex;align-items:center;gap:10px;flex-shrink:0;position:relative}
+
+.speech-txt{font-size:18px;font-weight:800;color:#1F2D22;line-height:1.32}
+
+.speech-tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#FFF0B8;border:1.5px solid #E5B946;font-size:15px;font-weight:800;color:#6E3D07;margin-bottom:4px}
+
+.dock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;flex-shrink:0}
+
+.menu-btn{min-height:72px;padding:7px 6px;border-radius:19px;background:#FFFDF7;border:2px solid #E2D1AC;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #DAC598;font:inherit;color:#2E3E32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+
+.menu-btn.locked{background:#F3EDE0;border-color:#D4C8AF;box-shadow:0 3px 0 #CFC1A5;color:#4C5B50}
+
+.menu-lbl{font-size:16px;font-weight:800;line-height:1.15}
+
+.menu-sub{font-size:15px;font-weight:800;color:#B83F0E;line-height:1.1}
+
+.trail-card{padding:10px 10px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+
+.next-head{display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px}
+
+.next-lbl{font-size:15px;font-weight:800;color:#44594A;line-height:1.1}
+
+.next-big{font-size:29px;font-weight:900;color:#166A31;letter-spacing:-.6px;line-height:1.1;margin-top:2px}
+
+.next-big em{font-style:normal;color:#C24410}
+
+.next-meta{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+
+.meta-dist{font-size:16px;font-weight:800;color:#1F2D22}
+
+.meta-spd{font-size:15px;font-weight:700;color:#4E6354;background:#F3EEDB;padding:2px 8px;border-radius:10px;border:1.5px solid #DED1B1}
+
+.trail-svg{display:block;width:100%;height:316px;border-radius:16px;overflow:hidden;border:2px solid #D9E5C8}
+
+.uncle-card{padding:10px 12px;display:flex;align-items:center;gap:11px;flex-shrink:0}
+
+.avatar{width:72px;height:72px;border-radius:20px;border:2.5px solid #DFC99B;background:#E9F6DC;flex-shrink:0;overflow:hidden}
+
+.avatar.sm{width:60px;height:60px;border-radius:18px}
+
+.good-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:11px;background:#E5F6E8;border:1.5px solid #9CD4A7;font-size:15px;font-weight:800;color:#16602D;margin-bottom:5px;line-height:1.25}
+
+.slot-txt{font-size:18px;font-weight:800;color:#1F2D22;line-height:1.28}
+
+.walk-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;flex-shrink:0}
+
+.btn-quiet{flex:1;min-height:56px;padding:8px 14px;border-radius:22px;background:#FFFDF7;border:2px solid #DFCCA4;box-shadow:0 3px 0 #D8C293;font:inherit;font-size:16px;font-weight:800;color:#2E3E32;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+
+.btn-stop{height:38px;padding:0 12px;border-radius:14px;background:#F7F0E0;border:1.5px solid #D5C6A8;font:inherit;font-size:15px;font-weight:700;color:#5B4A3C;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;flex-shrink:0}
+
+.stage{height:532px;padding:0;overflow:hidden;position:relative;flex-shrink:0;border-color:#D8BE87}
+
+.catch-panel{padding:11px 13px;display:flex;flex-direction:column;gap:9px;flex-shrink:0}
+
+.catch-top{display:flex;align-items:center;gap:10px}
+
+.taps{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:2px dashed #E5D6B5}
+
+.tap-dots{display:flex;align-items:center;gap:10px}
+
+.tap{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+
+.tap.hit{background:#1B7A39;border:2.5px solid #125427;box-shadow:0 3px 0 #125427;color:#FFFFFF}
+
+.tap.next{background:#FFF1E2;border:2.5px dashed #C24410;color:#C24410}
+
+.tap.wait{background:#F5EFE0;border:2px dashed #C7B99B;color:#4C5B50}
+
+.tap-stat{font-size:18px;font-weight:800;color:#C24410}
+
+.done-stage{height:476px;padding:0;overflow:hidden;position:relative;flex-shrink:0;border-color:#E8B84E}
+
+.done-msg{padding:12px 14px;display:flex;flex-direction:column;gap:9px;flex-shrink:0;text-align:center}
+
+.done-txt{font-size:19px;font-weight:900;color:#1F2D22;line-height:1.3}
+
+.done-crew{display:flex;align-items:center;justify-content:center;gap:8px}
+
+.mini-f{width:42px;height:42px;border-radius:50%;background:#FFF4D6;border:2px solid #E5B946;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+.done-sub{font-size:15px;font-weight:800;color:#166A31;background:#E5F6E8;border:1.5px solid #9CD4A7;padding:4px 11px;border-radius:14px}
+
+.passbook{background:#1B7A39;border-radius:24px;padding:8px;border:2.5px solid #125427;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 4px 0 #125427;flex-shrink:0;position:relative}
+
+.pb-inner{background:#FFFDF7;border:2.5px dashed #2E954D;border-radius:17px;padding:11px 12px 10px}
+
+.pb-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.pb-lbl{font-size:15px;font-weight:800;color:#44594A}
+
+.pb-bal{font-size:30px;font-weight:900;color:#166A31;letter-spacing:-.5px;line-height:1.1;margin-top:2px}
+
+.goal-art{display:block;width:100%;height:186px;margin-top:6px;border-radius:14px;border:2px solid #EAD9B3;background:#FFF7DF}
+
+.pb-bar-row{margin-top:7px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:800;color:#1F2D22}
+
+.pb-pct{color:#C24410}
+
+.track{height:14px;margin-top:5px;border-radius:9px;background:#EFE5CB;border:2px solid #D9C89E;overflow:hidden;position:relative}
+
+.fill{height:100%;background:linear-gradient(90deg,#39B54A,#1B7A39);border-radius:7px}
+
+.notch{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,253,247,.8)}
+
+.dep-card{padding:11px 13px;display:flex;flex-direction:column;gap:7px;flex-shrink:0;border-left:6px solid #D9571A}
+
+.dep-main{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.dep-left{display:flex;align-items:center;gap:9px}
+
+.dep-k{font-size:15px;font-weight:800;color:#44594A;line-height:1.1}
+
+.dep-v{font-size:24px;font-weight:900;color:#166A31;line-height:1.15}
+
+.dep-wallet{padding:4px 10px;border-radius:12px;background:#FFF3C8;border:1.5px solid #E5B946;font-size:15px;font-weight:800;color:#6E3D07}
+
+.dep-sub{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;color:#44594A;padding-top:6px;border-top:2px dashed #E8D9B8}
+
+.dep-sub b{color:#1F2D22}
+
+.mt-auto{margin-top:auto}
+
+
+/* 비교 화면용 배치 */
+[data-name="홈"] .hero{flex:none!important;height:362px!important;min-height:0!important;overflow:hidden}[data-name="홈"] .hero svg{display:block;width:100%;height:100%}.done-sub,.tap-stat{white-space:nowrap}
+html,body{margin:0!important;padding:0!important;background:transparent!important}
+body{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:24px!important;width:1896px}
+.screen{flex:0 0 360px;margin:0!important}
+</style>
+
+</head>
+
+<body>
+
+
+
+<svg class="defs" aria-hidden="true">
+
+<defs>
+
+  <symbol id="awning" viewBox="0 0 360 18">
+
+    <path d="M0 0h360v9c-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0z" fill="#279246"/>
+
+    <path d="M30 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0z" fill="#FFF2C6"/>
+
+    <path d="M0 9c9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0" fill="none" stroke="#145A29" stroke-width="1.8"/>
+
+  </symbol>
+
+
+
+  <!-- Friend 1: 솔몽이 (Cream fluffy + pinecone beret + leaf) -->
+
+  <symbol id="f1" viewBox="0 0 100 100">
+
+    <ellipse cx="50" cy="88" rx="28" ry="6" fill="rgba(26,54,32,.18)"/>
+
+    <ellipse cx="36" cy="83" rx="9" ry="6" fill="#F2D7A8" stroke="#6E4B2A" stroke-width="2.6"/>
+
+    <ellipse cx="64" cy="83" rx="9" ry="6" fill="#F2D7A8" stroke="#6E4B2A" stroke-width="2.6"/>
+
+    <path d="M22 61c-5-4-6-13 0-18-1-12 10-21 28-21s29 9 28 21c6 5 5 14 0 18 2 13-10 24-28 24s-30-11-28-24z" fill="#FFF5DE" stroke="#6E4B2A" stroke-width="3"/>
+
+    <ellipse cx="50" cy="67" rx="19" ry="13" fill="#FFFDF7"/>
+
+    <!-- Pinecone beret hat -->
+
+    <path d="M31 28c2-11 10-17 19-17s17 6 19 17c-12 5-26 5-38 0z" fill="#B56E39" stroke="#5E3415" stroke-width="2.6"/>
+
+    <path d="M39 24q11-5 22 0M42 18q8-4 16 0" fill="none" stroke="#E0A168" stroke-width="2.2" stroke-linecap="round"/>
+
+    <path d="M51 11c5-7 13-7 15-1-6 4-11 4-15 1z" fill="#39B54A" stroke="#18602B" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Face -->
+
+    <circle cx="38" cy="52" r="5.5" fill="#1F2D22"/><circle cx="62" cy="52" r="5.5" fill="#1F2D22"/>
+
+    <circle cx="36" cy="50" r="2.1" fill="#FFF"/><circle cx="60" cy="50" r="2.1" fill="#FFF"/>
+
+    <ellipse cx="29" cy="59" rx="5.5" ry="3.5" fill="#FF9C84" opacity=".82"/>
+
+    <ellipse cx="71" cy="59" rx="5.5" ry="3.5" fill="#FF9C84" opacity=".82"/>
+
+    <path d="M45 58q5 5 10 0" fill="none" stroke="#6E4B2A" stroke-width="2.6" stroke-linecap="round"/>
+
+    <ellipse cx="26" cy="65" rx="6" ry="5" fill="#FFF5DE" stroke="#6E4B2A" stroke-width="2.4"/>
+
+    <ellipse cx="74" cy="65" rx="6" ry="5" fill="#FFF5DE" stroke="#6E4B2A" stroke-width="2.4"/>
+
+  </symbol>
+
+
+
+  <!-- Friend 2: 포포 (Apricot fluffy + sprout tail & head sprout) -->
+
+  <symbol id="f2" viewBox="0 0 100 100">
+
+    <ellipse cx="50" cy="88" rx="28" ry="6" fill="rgba(26,54,32,.18)"/>
+
+    <!-- Sprout tail -->
+
+    <path d="M74 68c11-2 17-10 15-18" fill="none" stroke="#2CA043" stroke-width="4.5" stroke-linecap="round"/>
+
+    <path d="M88 49c-1-8 7-12 10-6-1 6-5 9-10 6z" fill="#59CC52" stroke="#1B6B2E" stroke-width="2" stroke-linejoin="round"/>
+
+    <ellipse cx="36" cy="83" rx="9" ry="6" fill="#F0A868" stroke="#7A421E" stroke-width="2.6"/>
+
+    <ellipse cx="64" cy="83" rx="9" ry="6" fill="#F0A868" stroke="#7A421E" stroke-width="2.6"/>
+
+    <!-- Head sprout -->
+
+    <path d="M50 24c0-7 1-11 1-14" stroke="#2CA043" stroke-width="3.2" stroke-linecap="round"/>
+
+    <path d="M50 14c-7-7-14-3-12 3 4 3 9 2 12-3z" fill="#63D458" stroke="#1B6B2E" stroke-width="2" stroke-linejoin="round"/>
+
+    <path d="M51 13c7-7 14-3 12 3-4 3-9 2-12-3z" fill="#39B54A" stroke="#1B6B2E" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Body -->
+
+    <path d="M21 60c-5-5-6-14 0-19 0-12 11-20 29-20s29 8 29 20c6 5 5 14 0 19 2 13-10 25-29 25s-31-12-29-25z" fill="#FFC994" stroke="#7A421E" stroke-width="3"/>
+
+    <ellipse cx="50" cy="68" rx="20" ry="13" fill="#FFF4DF"/>
+
+    <!-- Face -->
+
+    <circle cx="38" cy="51" r="5.8" fill="#1F2D22"/><circle cx="62" cy="51" r="5.8" fill="#1F2D22"/>
+
+    <circle cx="36" cy="49" r="2.2" fill="#FFF"/><circle cx="60" cy="49" r="2.2" fill="#FFF"/>
+
+    <ellipse cx="28" cy="58" rx="5.8" ry="3.6" fill="#FF866B" opacity=".82"/>
+
+    <ellipse cx="72" cy="58" rx="5.8" ry="3.6" fill="#FF866B" opacity=".82"/>
+
+    <path d="M44 58q6 6 12 0" fill="#B8421B" stroke="#7A421E" stroke-width="2.4" stroke-linecap="round"/>
+
+    <ellipse cx="25" cy="64" rx="6" ry="5" fill="#FFC994" stroke="#7A421E" stroke-width="2.4"/>
+
+    <ellipse cx="75" cy="64" rx="6" ry="5" fill="#FFC994" stroke="#7A421E" stroke-width="2.4"/>
+
+  </symbol>
+
+
+
+  <!-- Friend 3: 토리 (Butter-yellow fluffy + acorn cap) -->
+
+  <symbol id="f3" viewBox="0 0 100 100">
+
+    <ellipse cx="50" cy="88" rx="27" ry="6" fill="rgba(26,54,32,.18)"/>
+
+    <ellipse cx="37" cy="83" rx="8.5" ry="5.5" fill="#E8C252" stroke="#6E4E16" stroke-width="2.6"/>
+
+    <ellipse cx="63" cy="83" rx="8.5" ry="5.5" fill="#E8C252" stroke="#6E4E16" stroke-width="2.6"/>
+
+    <path d="M22 61c-5-4-5-13 0-18 1-12 11-20 28-20s27 8 28 20c5 5 5 14 0 18 2 13-10 24-28 24s-30-11-28-24z" fill="#FFE680" stroke="#6E4E16" stroke-width="3"/>
+
+    <ellipse cx="50" cy="67" rx="18" ry="12" fill="#FFFBE2"/>
+
+    <!-- Acorn cap -->
+
+    <path d="M27 32c3-13 12-19 23-19s20 6 23 19c-14 4-32 4-46 0z" fill="#9C5E2D" stroke="#532E11" stroke-width="2.6"/>
+
+    <path d="M50 13c0-5 4-7 6-6" fill="none" stroke="#532E11" stroke-width="3.2" stroke-linecap="round"/>
+
+    <path d="M35 28h30" stroke="#C68752" stroke-width="2" stroke-dasharray="4 3"/>
+
+    <!-- Face -->
+
+    <circle cx="38" cy="52" r="5.5" fill="#1F2D22"/><circle cx="62" cy="52" r="5.5" fill="#1F2D22"/>
+
+    <circle cx="36" cy="50" r="2.1" fill="#FFF"/><circle cx="60" cy="50" r="2.1" fill="#FFF"/>
+
+    <ellipse cx="29" cy="59" rx="5.5" ry="3.4" fill="#FF987A" opacity=".8"/>
+
+    <ellipse cx="71" cy="59" rx="5.5" ry="3.4" fill="#FF987A" opacity=".8"/>
+
+    <path d="M45 58q5 5 10 0" fill="none" stroke="#6E4E16" stroke-width="2.6" stroke-linecap="round"/>
+
+    <ellipse cx="26" cy="64" rx="5.8" ry="4.8" fill="#FFE680" stroke="#6E4E16" stroke-width="2.4"/>
+
+    <ellipse cx="74" cy="64" rx="5.8" ry="4.8" fill="#FFE680" stroke="#6E4E16" stroke-width="2.4"/>
+
+  </symbol>
+
+
+
+  <!-- Friend 4: 솜이 (Peach-blush fluffy + yellow flower) -->
+
+  <symbol id="f4" viewBox="0 0 100 100">
+
+    <ellipse cx="50" cy="88" rx="27" ry="6" fill="rgba(26,54,32,.18)"/>
+
+    <ellipse cx="37" cy="83" rx="8.5" ry="5.5" fill="#EB9C82" stroke="#7A3C2E" stroke-width="2.6"/>
+
+    <ellipse cx="63" cy="83" rx="8.5" ry="5.5" fill="#EB9C82" stroke="#7A3C2E" stroke-width="2.6"/>
+
+    <path d="M22 61c-5-4-6-13 0-18 1-12 11-20 28-20s27 8 28 20c6 5 5 14 0 18 2 13-10 24-28 24s-30-11-28-24z" fill="#FFC5B2" stroke="#7A3C2E" stroke-width="3"/>
+
+    <ellipse cx="50" cy="67" rx="18" ry="12" fill="#FFF3EE"/>
+
+    <!-- Yellow flower -->
+
+    <g transform="translate(50 20)">
+
+      <circle cx="0" cy="-8" r="6" fill="#FFD43B" stroke="#8C5B0B" stroke-width="1.8"/>
+
+      <circle cx="8" cy="-2" r="6" fill="#FFD43B" stroke="#8C5B0B" stroke-width="1.8"/>
+
+      <circle cx="-8" cy="-2" r="6" fill="#FFD43B" stroke="#8C5B0B" stroke-width="1.8"/>
+
+      <circle cx="5" cy="6" r="6" fill="#FFD43B" stroke="#8C5B0B" stroke-width="1.8"/>
+
+      <circle cx="-5" cy="6" r="6" fill="#FFD43B" stroke="#8C5B0B" stroke-width="1.8"/>
+
+      <circle cx="0" cy="0" r="5" fill="#FF8C42" stroke="#8C5B0B" stroke-width="1.8"/>
+
+    </g>
+
+    <!-- Face -->
+
+    <circle cx="38" cy="52" r="5.5" fill="#1F2D22"/><circle cx="62" cy="52" r="5.5" fill="#1F2D22"/>
+
+    <circle cx="36" cy="50" r="2.1" fill="#FFF"/><circle cx="60" cy="50" r="2.1" fill="#FFF"/>
+
+    <ellipse cx="29" cy="59" rx="5.5" ry="3.4" fill="#FF7C6B" opacity=".75"/>
+
+    <ellipse cx="71" cy="59" rx="5.5" ry="3.4" fill="#FF7C6B" opacity=".75"/>
+
+    <path d="M45 58q5 5 10 0" fill="none" stroke="#7A3C2E" stroke-width="2.6" stroke-linecap="round"/>
+
+    <ellipse cx="26" cy="64" rx="5.8" ry="4.8" fill="#FFC5B2" stroke="#7A3C2E" stroke-width="2.4"/>
+
+    <ellipse cx="74" cy="64" rx="5.8" ry="4.8" fill="#FFC5B2" stroke="#7A3C2E" stroke-width="2.4"/>
+
+  </symbol>
+
+
+
+  <!-- Uncle Pine-Needle: Cheerful Wink (Walk) -->
+
+  <symbol id="uncle-cheer" viewBox="0 0 72 72">
+
+    <rect width="72" height="72" fill="#E3F5D5"/>
+
+    <path d="M12 72c3-14 13-21 24-21s21 7 24 21z" fill="#238840" stroke="#134E24" stroke-width="2.4"/>
+
+    <path d="M27 52l9 9 9-9" fill="#FFF2C6" stroke="#134E24" stroke-width="2"/>
+
+    <circle cx="36" cy="38" r="17" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2.4"/>
+
+    <path d="M21 42c3 10 9 14 15 14s12-4 15-14c-4 3-9 4-15 4s-11-1-15-4z" fill="#784925"/>
+
+    <ellipse cx="25" cy="40" rx="4" ry="2.6" fill="#FF9678" opacity=".75"/>
+
+    <ellipse cx="47" cy="40" rx="4" ry="2.6" fill="#FF9678" opacity=".75"/>
+
+    <circle cx="30" cy="34" r="2.7" fill="#1F2D22"/><circle cx="29" cy="33" r="1" fill="#FFF"/>
+
+    <path d="M39 34q4-4 8 0" fill="none" stroke="#1F2D22" stroke-width="2.6" stroke-linecap="round"/>
+
+    <path d="M29 43q7 6 14 0" fill="#FFFDF7" stroke="#5A3316" stroke-width="2" stroke-linecap="round"/>
+
+    <path d="M15 26h42c-3-12-10-17-21-17s-18 5-21 17z" fill="#704422" stroke="#3F240F" stroke-width="2.4"/>
+
+    <rect x="9" y="23" width="54" height="6" rx="3" fill="#8B582F" stroke="#3F240F" stroke-width="2"/>
+
+    <path d="M46 18l11-9-3 12z" fill="#39B54A" stroke="#145A29" stroke-width="1.8" stroke-linejoin="round"/>
+
+  </symbol>
+
+
+
+  <!-- Uncle Pine-Needle: Delighted Wow (Catch) -->
+
+  <symbol id="uncle-wow" viewBox="0 0 72 72">
+
+    <rect width="72" height="72" fill="#FFF0C8"/>
+
+    <path d="M12 72c3-14 13-21 24-21s21 7 24 21z" fill="#238840" stroke="#134E24" stroke-width="2.4"/>
+
+    <circle cx="36" cy="39" r="17" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2.4"/>
+
+    <path d="M21 43c3 10 9 14 15 14s12-4 15-14c-4 3-9 4-15 4s-11-1-15-4z" fill="#784925"/>
+
+    <circle cx="29.5" cy="34" r="3.4" fill="#1F2D22"/><circle cx="28.3" cy="32.6" r="1.3" fill="#FFF"/>
+
+    <circle cx="42.5" cy="34" r="3.4" fill="#1F2D22"/><circle cx="41.3" cy="32.6" r="1.3" fill="#FFF"/>
+
+    <ellipse cx="24" cy="40" rx="4" ry="2.6" fill="#FF8C6B" opacity=".8"/>
+
+    <ellipse cx="48" cy="40" rx="4" ry="2.6" fill="#FF8C6B" opacity=".8"/>
+
+    <ellipse cx="36" cy="44" rx="5.5" ry="4.5" fill="#B8421B" stroke="#5A3316" stroke-width="2"/>
+
+    <path d="M15 26h42c-3-12-10-17-21-17s-18 5-21 17z" fill="#704422" stroke="#3F240F" stroke-width="2.4"/>
+
+    <rect x="9" y="23" width="54" height="6" rx="3" fill="#8B582F" stroke="#3F240F" stroke-width="2"/>
+
+    <path d="M46 18l11-9-3 12z" fill="#39B54A" stroke="#145A29" stroke-width="1.8" stroke-linejoin="round"/>
+
+  </symbol>
+
+
+
+  <!-- Uncle Pine-Needle: Proud Banker with Stamp (Bank) -->
+
+  <symbol id="uncle-bank" viewBox="0 0 72 72">
+
+    <rect width="72" height="72" fill="#E3F5D5"/>
+
+    <path d="M10 72c3-14 13-21 24-21s21 7 24 21z" fill="#238840" stroke="#134E24" stroke-width="2.4"/>
+
+    <circle cx="33" cy="38" r="16.5" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2.4"/>
+
+    <path d="M19 42c3 9 8 13 14 13s11-4 14-13c-4 3-8 4-14 4s-10-1-14-4z" fill="#784925"/>
+
+    <path d="M24 35q3.5-4 7 0M35 35q3.5-4 7 0" fill="none" stroke="#1F2D22" stroke-width="2.6" stroke-linecap="round"/>
+
+    <ellipse cx="23" cy="40" rx="3.8" ry="2.4" fill="#FF9678" opacity=".75"/>
+
+    <ellipse cx="43" cy="40" rx="3.8" ry="2.4" fill="#FF9678" opacity=".75"/>
+
+    <path d="M27 43q6 4.5 12 0" fill="none" stroke="#FFFDF7" stroke-width="2.4" stroke-linecap="round"/>
+
+    <path d="M13 26h40c-3-12-9-16-20-16s-17 4-20 16z" fill="#704422" stroke="#3F240F" stroke-width="2.4"/>
+
+    <rect x="8" y="23" width="50" height="5.5" rx="2.8" fill="#8B582F" stroke="#3F240F" stroke-width="2"/>
+
+    <path d="M43 18l10-8-2 11z" fill="#39B54A" stroke="#145A29" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Stamp held up -->
+
+    <g transform="translate(51 43)">
+
+      <path d="M6 2a4 4 0 0 1 8 0c0 3-2 4-2 7H8c0-3-2-4-2-7z" fill="#8B582F" stroke="#3F240F" stroke-width="1.8"/>
+
+      <rect x="2" y="9" width="16" height="6" rx="2" fill="#D9571A" stroke="#7A2805" stroke-width="1.8"/>
+
+    </g>
+
+  </symbol>
+
+</defs>
+
+</svg>
+
+
+
+<!-- ==================== 1. 홈 ==================== -->
+
+<section class="screen" data-name="홈">
+
+<svg class="awning" aria-hidden="true"><use href="#awning"/></svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">용사의 솔잎 장터</span></div>
+
+    <div class="sign-r"><span class="pill">400m</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="bal-row">
+
+    <div class="card bal">
+
+      <span class="bal-k"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#FFD43B" stroke="#9B630A" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="none" stroke="#FFF9D6" stroke-width="1.6"/></svg>지갑</span>
+
+      <span class="bal-v">900원</span>
+
+    </div>
+
+    <div class="card bal">
+
+      <span class="bal-k"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3.5" fill="#238840" stroke="#125427" stroke-width="1.8"/><path d="M6 8h8M6 12h5" stroke="#FFFDF7" stroke-width="1.8" stroke-linecap="round"/></svg>은행</span>
+
+      <span class="bal-v in">3,060원</span>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card hero">
+
+    <svg viewBox="0 0 332 372" preserveAspectRatio="xMidYMid slice" role="img" aria-label="덧문이 닫힌 솔잎 상점과 반갑게 손 흔드는 솔잎 아저씨, 풀숲에서 빼꼼 내다보는 숲친구들">
+
+      <defs>
+
+        <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#85D7FF"/><stop offset="56%" stop-color="#D7F3FF"/><stop offset="100%" stop-color="#FFF5CF"/></linearGradient>
+
+      </defs>
+
+      <rect width="332" height="372" fill="url(#hsky)"/>
+
+      <!-- Sun & Fluffy clouds -->
+
+      <circle cx="48" cy="46" r="24" fill="#FFE052" stroke="#E5A21B" stroke-width="2.4"/>
+
+      <g fill="#FFFFFF" opacity=".92">
+
+        <path d="M98 44a14 14 0 0 1 26-4 11 11 0 0 1 16 10H94a10 10 0 0 1 4-6z"/>
+
+        <path d="M242 54a13 13 0 0 1 24-3 10 10 0 0 1 14 9h-42a9 9 0 0 1 4-6z"/>
+
+      </g>
+
+      <!-- Hills & Pines -->
+
+      <path d="M0 210Q86 154 176 194T332 184V372H0z" fill="#8ED36B"/>
+
+      <path d="M0 248Q114 210 218 238T332 228V372H0z" fill="#5DB954"/>
+
+      <g fill="#278742" stroke="#155728" stroke-width="2.2" stroke-linejoin="round">
+
+        <path d="M28 134l24 46H4z"/><path d="M28 160l28 50H0z"/>
+
+        <path d="M304 128l24 48h-48z"/><path d="M304 156l28 52h-56z"/>
+
+      </g>
+
+      <!-- Dirt trail leading up to shop -->
+
+      <path d="M114 372Q138 318 166 286L208 286Q188 324 198 372z" fill="#F2D49B" stroke="#C8A060" stroke-width="2.4"/>
+
+
+
+      <!-- Peeking Friend 3 behind right roof -->
+
+      <use href="#f3" x="234" y="102" width="52" height="52"/>
+
+
+
+      <!-- THE SHOP (CLOSED SHUTTERS!) -->
+
+      <g transform="translate(82 68)">
+
+        <!-- Roof wood sign -->
+
+        <rect x="44" y="0" width="102" height="28" rx="9" fill="#6E4322" stroke="#3E230F" stroke-width="2.4"/>
+
+        <circle cx="53" cy="14" r="2.4" fill="#E6D3B1"/><circle cx="137" cy="14" r="2.4" fill="#E6D3B1"/>
+
+        <text x="95" y="19" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFDF7">솔잎 상점</text>
+
+        <!-- Timber frame -->
+
+        <rect x="14" y="64" width="162" height="148" rx="12" fill="#8C5930" stroke="#3E230F" stroke-width="2.6"/>
+
+        <!-- CLOSED WOODEN SHUTTERS -->
+
+        <rect x="24" y="72" width="69" height="86" rx="5" fill="#B97B44" stroke="#4D2B12" stroke-width="2.4"/>
+
+        <rect x="97" y="72" width="69" height="86" rx="5" fill="#B97B44" stroke="#4D2B12" stroke-width="2.4"/>
+
+        <path d="M36 74v82M58 74v82M78 74v82M112 74v82M134 74v82M154 74v82" stroke="#8C5528" stroke-width="2"/>
+
+        <!-- Shutter crossbar & hinges -->
+
+        <rect x="24" y="108" width="142" height="10" rx="3" fill="#7D4C25" stroke="#4D2B12" stroke-width="2"/>
+
+        <!-- Lower counter -->
+
+        <rect x="12" y="158" width="166" height="54" rx="10" fill="#7B4D28" stroke="#3E230F" stroke-width="2.6"/>
+
+        <rect x="24" y="169" width="142" height="30" rx="7" fill="#633C1D"/>
+
+        <!-- Striped awning roof -->
+
+        <path d="M4 66h182l-12-34H16z" fill="#279246" stroke="#145A29" stroke-width="2.4" stroke-linejoin="round"/>
+
+        <path d="M44 32h30l3 34H39zm62 0h30l5 34h-33z" fill="#FFF2C6"/>
+
+        <path d="M4 66q15 13 30 0 15 13 30 0 15 13 31 0 15 13 31 0 15 13 30 0 15 13 30 0" fill="#279246" stroke="#145A29" stroke-width="2.2"/>
+
+        <!-- Hanging CLOSED plaque: "다 걸으면 열려요" -->
+
+        <path d="M62 82l33-14 33 14" fill="none" stroke="#3E230F" stroke-width="2.2"/>
+
+        <rect x="24" y="82" width="142" height="54" rx="14" fill="#FFF8E2" stroke="#5E391C" stroke-width="2.6"/>
+
+        <rect x="30" y="88" width="130" height="42" rx="10" fill="none" stroke="#E2B95F" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+        <!-- Padlock icon + text -->
+
+        <g transform="translate(85 90)">
+
+          <rect x="3" y="8" width="14" height="10" rx="3" fill="#E89E28" stroke="#6E3D07" stroke-width="1.8"/>
+
+          <path d="M6 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#6E3D07" stroke-width="2"/>
+
+        </g>
+
+        <text x="95" y="126" text-anchor="middle" font-size="16" font-weight="900" fill="#5E391C">다 걸으면 열려요</text>
+
+      </g>
+
+
+
+      <!-- Big Welcoming Uncle Pine-Needle (standing front-left, waving!) -->
+
+      <g transform="translate(14 198)">
+
+        <ellipse cx="48" cy="144" rx="36" ry="9" fill="rgba(22,58,28,.24)"/>
+
+        <!-- Waving arm -->
+
+        <path d="M18 90c-12-10-16-24-10-34 5-7 15-4 15 5l3 22" fill="#238840" stroke="#134E24" stroke-width="2.6" stroke-linecap="round"/>
+
+        <circle cx="11" cy="54" r="9" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2.4"/>
+
+        <!-- Body/Apron -->
+
+        <path d="M16 140c2-30 14-48 32-48s30 18 32 48z" fill="#238840" stroke="#134E24" stroke-width="2.8"/>
+
+        <path d="M31 94h34v46H31z" fill="#FFF2C6" stroke="#134E24" stroke-width="2.2"/>
+
+        <!-- Head -->
+
+        <circle cx="48" cy="64" r="24" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2.8"/>
+
+        <path d="M27 70c4 14 12 20 21 20s17-6 21-20c-6 4-13 6-21 6s-15-2-21-6z" fill="#784925"/>
+
+        <circle cx="40" cy="59" r="3.4" fill="#1F2D22"/><circle cx="39" cy="57.6" r="1.3" fill="#FFF"/>
+
+        <circle cx="56" cy="59" r="3.4" fill="#1F2D22"/><circle cx="55" cy="57.6" r="1.3" fill="#FFF"/>
+
+        <ellipse cx="32" cy="67" rx="5.5" ry="3.4" fill="#FF9475" opacity=".78"/>
+
+        <ellipse cx="64" cy="67" rx="5.5" ry="3.4" fill="#FF9475" opacity=".78"/>
+
+        <path d="M39 71q9 7 18 0" fill="#FFFDF7" stroke="#5A3316" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Ranger hat + pine sprig -->
+
+        <path d="M18 46h60c-4-16-14-23-30-23s-26 7-30 23z" fill="#704422" stroke="#3F240F" stroke-width="2.6"/>
+
+        <rect x="11" y="42" width="74" height="8" rx="4" fill="#8B582F" stroke="#3F240F" stroke-width="2.4"/>
+
+        <path d="M62 34l15-12-4 17z" fill="#39B54A" stroke="#145A29" stroke-width="2" stroke-linejoin="round"/>
+
+      </g>
+
+
+
+      <!-- Fluffy Forest Friends peeking playfully! -->
+
+      <use href="#f2" x="234" y="256" width="84" height="84"/>
+
+      <use href="#f1" x="148" y="276" width="76" height="76"/>
+
+
+
+      <!-- Foreground lush bushes with little flowers -->
+
+      <path d="M0 336q34-24 72 4t88 8 92-12 80 12v24H0z" fill="#399E44"/>
+
+      <circle cx="42" cy="354" r="5" fill="#FFE052"/><circle cx="294" cy="350" r="5.5" fill="#FFE052"/><circle cx="264" cy="358" r="4.5" fill="#FF9C84"/>
+
+    </svg>
+
+  </div>
+
+
+
+  <div class="card speech">
+
+    <div>
+
+      <span class="speech-tag">솔잎 아저씨</span>
+
+      <div class="speech-txt">오늘은 400m 한 바퀴. 100m마다 숲친구가 마중 나와요</div>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c4-5 8-9 13-13M13 6h6v6" fill="none" stroke="#FFE66D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+    다녀올게요!
+
+  </button>
+
+
+
+  <nav class="dock" aria-label="아래 메뉴">
+
+    <button type="button" class="menu-btn locked" aria-disabled="true">
+
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="#D4C7AD" stroke="#4C5B50" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#4C5B50" stroke-width="2.2" stroke-linecap="round"/></svg>
+
+      <span class="menu-lbl">상점</span>
+
+      <span class="menu-sub">잠김</span>
+
+    </button>
+
+    <button type="button" class="menu-btn">
+
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="#238840" stroke="#125427" stroke-width="2"/><path d="M8 9h8M8 13h5" stroke="#FFFDF7" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="15.5" r="3.5" fill="#DF5B1E" stroke="#FFFDF7" stroke-width="1.3"/></svg>
+
+      <span class="menu-lbl">은행</span>
+
+    </button>
+
+    <button type="button" class="menu-btn">
+
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#FFC994" stroke="#7A421E" stroke-width="2"/><path d="M12 5.5c2-3 5-2 5 0-2 2-4 1-5 0z" fill="#39B54A" stroke="#18602B" stroke-width="1.4"/><circle cx="9.5" cy="12" r="1.4" fill="#1F2D22"/><circle cx="14.5" cy="12" r="1.4" fill="#1F2D22"/><path d="M10.5 15q1.5 1.5 3 0" fill="none" stroke="#7A421E" stroke-width="1.8" stroke-linecap="round"/></svg>
+
+      <span class="menu-lbl">친구들</span>
+
+    </button>
+
+  </nav>
+
+</div>
+
+</section>
+
+
+
+<!-- ==================== 2. 걷기 ==================== -->
+
+<section class="screen" data-name="걷기">
+
+<svg class="awning" aria-hidden="true"><use href="#awning"/></svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">숲길 걷기</span></div>
+
+    <div class="sign-r"><span class="pill warm">2칸 만남</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="card trail-card">
+
+    <div class="next-head">
+
+      <div>
+
+
+        <div class="next-big">다음 친구까지 <em>92m</em></div>
+
+      </div>
+
+      <div class="next-meta">
+
+        <span class="meta-dist">400m 중 208m</span>
+
+        <span class="meta-spd">4.8km/h</span>
+
+      </div>
+
+    </div>
+
+
+
+    <svg class="trail-svg" viewBox="0 0 308 316" role="img" aria-label="가게까지 이어진 숲길 지도. 100m와 200m는 만난 숲친구 얼굴, 300m와 400m는 물음표 그림자 친구">
+
+      <defs>
+
+        <linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A8E4FF"/><stop offset="32%" stop-color="#E5F7CE"/><stop offset="100%" stop-color="#B9E69B"/></linearGradient>
+
+      </defs>
+
+      <rect width="308" height="316" fill="url(#msky)"/>
+
+      <!-- Soft forest hills & decorative trees -->
+
+      <path d="M0 98Q78 66 164 88T308 78V316H0z" fill="#99DA7B"/>
+
+      <g fill="#2C8E46" stroke="#185D2B" stroke-width="1.8" stroke-linejoin="round">
+
+        <path d="M24 72l16 30H8z"/><path d="M286 154l16 30h-32z"/><path d="M24 226l16 30H8z"/>
+
+      </g>
+
+      <circle cx="270" cy="284" r="5" fill="#FFE052"/><circle cx="48" cy="148" r="4.5" fill="#FF9C84"/>
+
+
+
+      <!-- Mini Shop at top-right finish (400m) -->
+
+      <g transform="translate(216 14)">
+
+        <rect x="8" y="24" width="62" height="44" rx="6" fill="#8B582F" stroke="#3E230F" stroke-width="2"/>
+
+        <rect x="15" y="30" width="48" height="22" rx="4" fill="#B97B44" stroke="#4D2B12" stroke-width="1.8"/>
+
+        <path d="M2 26h74l-6-16H8z" fill="#279246" stroke="#145A29" stroke-width="2" stroke-linejoin="round"/>
+
+        <path d="M22 10h14l2 16H20zm28 0h14l2 16H50z" fill="#FFF2C6"/>
+
+        <text x="39" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFDF7">상점</text>
+
+      </g>
+
+
+
+      <!-- Winding forest trail (unwalked dotted path) -->
+
+      <path d="M52 288 C 148 286, 232 272, 232 232 C 232 192, 74 196, 74 150 C 74 106, 174 108, 224 72" fill="none" stroke="#F4E3BC" stroke-width="24" stroke-linecap="round"/>
+
+      <path d="M52 288 C 148 286, 232 272, 232 232 C 232 192, 74 196, 74 150 C 74 106, 174 108, 224 72" fill="none" stroke="#C9A86A" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>
+
+
+
+      <!-- Walked vibrant green trail (0m to 208m!) -->
+
+      <path d="M52 288 C 148 286, 232 272, 232 232 C 232 204, 152 195, 114 181" fill="none" stroke="#2CA043" stroke-width="24" stroke-linecap="round"/>
+
+      <path d="M52 288 C 148 286, 232 272, 232 232 C 232 204, 152 195, 114 181" fill="none" stroke="#85E578" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+
+
+
+      <!-- Start tag -->
+
+      <rect x="14" y="274" width="54" height="26" rx="13" fill="#FFFDF7" stroke="#1B7A39" stroke-width="2"/>
+
+      <text x="41" y="292" text-anchor="middle" font-size="15" font-weight="800" fill="#1B7A39">출발</text>
+
+
+
+      <!-- SPOT 1 (100m): MET! Friend 1 face + check badge -->
+
+      <g transform="translate(184 212)">
+
+        <circle cx="30" cy="30" r="28" fill="#FFFDF7" stroke="#1B7A39" stroke-width="3.2"/>
+
+        <use href="#f1" x="3" y="3" width="54" height="54"/>
+
+        <circle cx="52" cy="10" r="11" fill="#1B7A39" stroke="#FFFDF7" stroke-width="2"/>
+
+        <path d="M47 10l3.5 3.5L57 7" fill="none" stroke="#FFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+      </g>
+
+
+
+      <!-- SPOT 2 (200m): NOW! Friend 2 face + warm spotlight -->
+
+      <g transform="translate(106 144)">
+
+        <circle cx="34" cy="34" r="36" fill="none" stroke="#FF9F38" stroke-width="3" stroke-dasharray="7 5"/>
+
+        <circle cx="34" cy="34" r="30" fill="#FFF6DC" stroke="#C24410" stroke-width="3.4"/>
+
+        <use href="#f2" x="4" y="4" width="60" height="60"/>
+
+        <rect x="6" y="-12" width="56" height="22" rx="11" fill="#C24410" stroke="#FFFDF7" stroke-width="2"/>
+
+        <text x="34" y="4" text-anchor="middle" font-size="15" font-weight="800" fill="#FFF">지금!</text>
+
+      </g>
+
+
+
+      <!-- Current walker marker at 208m (just past 200m) -->
+
+      <g transform="translate(64 166)">
+
+        <circle cx="14" cy="14" r="12" fill="#FFE052" stroke="#7A421E" stroke-width="2.4"/>
+
+        <circle cx="14" cy="14" r="5" fill="#C24410"/>
+
+      </g>
+
+
+
+      <!-- SPOT 3 (300m): UNMET! Fluffy Acorn Silhouette + ? -->
+
+      <g transform="translate(52 80)">
+
+        <circle cx="28" cy="28" r="26" fill="#E8F0D8" stroke="#5A7A58" stroke-width="2.6" stroke-dasharray="5 4"/>
+
+        <path d="M14 38c-3-4-2-12 3-15 1-6 6-10 11-10s10 4 11 10c5 3 6 11 3 15-2 7-7 10-14 10s-12-3-14-10z" fill="#46684A"/>
+
+        <path d="M17 21c3-7 8-10 11-10s8 3 11 10z" fill="#355238"/>
+
+        <text x="28" y="38" text-anchor="middle" font-size="22" font-weight="900" fill="#FFF8DC">?</text>
+
+      </g>
+
+
+
+      <!-- SPOT 4 (400m): UNMET! Fluffy Flower Silhouette + ? right by shop -->
+
+      <g transform="translate(152 36)">
+
+        <circle cx="28" cy="28" r="26" fill="#E8F0D8" stroke="#5A7A58" stroke-width="2.6" stroke-dasharray="5 4"/>
+
+        <path d="M14 39c-3-4-2-12 3-15 1-6 6-10 11-10s10 4 11 10c5 3 6 11 3 15-2 7-7 10-14 10s-12-3-14-10z" fill="#46684A"/>
+
+        <circle cx="28" cy="13" r="6" fill="#355238"/>
+
+        <text x="28" y="38" text-anchor="middle" font-size="22" font-weight="900" fill="#FFF8DC">?</text>
+
+      </g>
+
+    </svg>
+
+  </div>
+
+
+
+  <div class="card uncle-card">
+
+    <div class="avatar"><svg width="72" height="72" role="img" aria-label="씩씩하게 응원하는 솔잎 아저씨"><use href="#uncle-cheer"/></svg></div>
+
+    <div>
+
+      <div class="good-pill">
+
+        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#1B7A39"/><path d="M6 10.5l2.8 2.8 5.2-5.6" fill="none" stroke="#FFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+        아이고, 걸음이 아주 씩씩하네요
+
+      </div>
+
+      <div class="slot-txt">어, 저기 두 번째 친구! 잠깐 멈춰서 인사해요</div>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri warm">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 14.9,8.6 22,9.3 16.5,14 18.2,21 12,17.2 5.8,21 7.5,14 2,9.3 9.1,8.6" fill="#FFE66D" stroke="#7E2805" stroke-width="1.6" stroke-linejoin="round"/></svg>
+
+    지금 잡기
+
+  </button>
+
+
+
+  <div class="walk-foot">
+
+    <button type="button" class="btn-quiet">
+
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3" fill="none" stroke="#2E3E32" stroke-width="2.2"/><line x1="10" y1="17.5" x2="14" y2="17.5" stroke="#2E3E32" stroke-width="2.2" stroke-linecap="round"/></svg>
+
+      포켓 모드
+
+    </button>
+
+    <button type="button" class="btn-stop">그만하기</button>
+
+  </div>
+
+</div>
+
+</section>
+
+
+
+<!-- ==================== 3. 잡기 (버튼 없음!) ==================== -->
+
+<section class="screen" data-name="잡기">
+
+<svg class="awning" aria-hidden="true"><use href="#awning"/></svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">새싹 친구 포포</span></div>
+
+    <div class="sign-r"><span class="pill warm">1 / 3 톡!</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="card stage">
+
+    <svg viewBox="0 0 332 532" role="img" aria-label="1번 톡 눌려 몸이 폭신하게 눌리고 별 조각이 튀어 오르는 큰 숲친구 포포">
+
+      <defs>
+
+        <linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87D8FF"/><stop offset="48%" stop-color="#E4F7D2"/><stop offset="100%" stop-color="#9CD979"/></linearGradient>
+
+        <radialGradient id="pbody" cx="42%" cy="32%" r="65%"><stop offset="0%" stop-color="#FFE0B5"/><stop offset="65%" stop-color="#FFC285"/><stop offset="100%" stop-color="#F29F58"/></radialGradient>
+
+      </defs>
+
+      <rect width="332" height="532" fill="url(#csky)"/>
+
+      <!-- Sunbeams -->
+
+      <polygon points="10,0 130,0 246,380 86,380" fill="#FFF9D6" opacity=".46"/>
+
+      <polygon points="190,0 280,0 332,260 228,280" fill="#FFF9D6" opacity=".35"/>
+
+      <!-- Forest background hills & trees -->
+
+      <path d="M0 248Q92 190 182 228T332 214V532H0z" fill="#7FD164"/>
+
+      <g fill="#298C44" opacity=".88">
+
+        <path d="M26 98l34 84H-8z"/><path d="M308 88l34 86h-68z"/>
+
+      </g>
+
+      <path d="M0 336Q166 296 332 336V532H0z" fill="#55B552"/>
+
+
+
+      <!-- Peeking Friend 1 cheering from bottom-left bush -->
+
+      <use href="#f1" x="6" y="424" width="76" height="76"/>
+
+
+
+      <!-- Soft sunlit mossy clearing cushion -->
+
+      <ellipse cx="166" cy="414" rx="134" ry="44" fill="#3D9943"/>
+
+      <ellipse cx="166" cy="404" rx="116" ry="32" fill="#78D466" stroke="#29823A" stroke-width="2.6"/>
+
+      <!-- Squish shadow underneath creature -->
+
+      <ellipse cx="166" cy="406" rx="108" ry="24" fill="rgba(22,58,28,.26)"/>
+
+
+
+      <!-- Tappable pulsing ripple rings around creature -->
+
+      <ellipse cx="166" cy="296" rx="142" ry="126" fill="none" stroke="#FFFDF7" stroke-width="4" stroke-dasharray="12 10" opacity=".9"/>
+
+      <ellipse cx="166" cy="296" rx="156" ry="142" fill="none" stroke="#FFD43B" stroke-width="3" stroke-dasharray="8 12" opacity=".85"/>
+
+
+
+      <!-- HUGE SQUISHED POPO (1 of 3 taps hit — visibly squashed wider, happy bouncing reaction!) -->
+
+      <g transform="translate(18 112)">
+
+        <!-- Wiggling big green sprout tail -->
+
+        <path d="M242 226c26-6 40-26 36-50" fill="none" stroke="#289B42" stroke-width="11" stroke-linecap="round"/>
+
+        <path d="M276 174c-3-22 20-34 30-16-4 17-16 24-30 16z" fill="#63D858" stroke="#18662B" stroke-width="4" stroke-linejoin="round"/>
+
+        <!-- Bouncing head twin sprout (tilted by tap impact!) -->
+
+        <g transform="rotate(-12 148 116)">
+
+          <path d="M148 118c0-26 3-38 4-48" stroke="#289B42" stroke-width="8" stroke-linecap="round"/>
+
+          <path d="M149 82c-22-22-44-10-38 10 12 10 28 6 38-10z" fill="#6BE05E" stroke="#18662B" stroke-width="4" stroke-linejoin="round"/>
+
+          <path d="M152 80c24-22 46-8 38 12-12 9-28 5-38-12z" fill="#39B54A" stroke="#18662B" stroke-width="4" stroke-linejoin="round"/>
+
+        </g>
+
+
+
+        <!-- Stubby feet splayed out slightly from squish -->
+
+        <ellipse cx="96" cy="292" rx="30" ry="16" fill="#EB9C58" stroke="#7A421E" stroke-width="4.5"/>
+
+        <ellipse cx="200" cy="292" rx="30" ry="16" fill="#EB9C58" stroke="#7A421E" stroke-width="4.5"/>
+
+
+
+        <!-- Squished wide fluffy mochi body! (wider & slightly compressed top from 1st tap) -->
+
+        <path d="M28 214c-18-16-18-46 2-62 6-34 46-54 118-54s112 20 118 54c20 16 20 46 2 62 6 44-34 78-120 78S22 258 28 214z" fill="url(#pbody)" stroke="#7A421E" stroke-width="5"/>
+
+        <!-- Soft top highlight -->
+
+        <path d="M88 122c34-12 86-12 120 0" fill="none" stroke="rgba(255,253,245,.68)" stroke-width="8" stroke-linecap="round"/>
+
+        <!-- Creamy belly -->
+
+        <ellipse cx="148" cy="236" rx="74" ry="44" fill="#FFF6E2"/>
+
+
+
+        <!-- Joyful squished-happy face! (big happy curved ^ ^ eyes + rosy blush + thrilled smile) -->
+
+        <path d="M82 184q18-22 36 0" fill="none" stroke="#1F2D22" stroke-width="7.5" stroke-linecap="round"/>
+
+        <path d="M178 184q18-22 36 0" fill="none" stroke="#1F2D22" stroke-width="7.5" stroke-linecap="round"/>
+
+        <ellipse cx="66" cy="204" rx="19" ry="11" fill="#FF7F66" opacity=".82"/>
+
+        <ellipse cx="230" cy="204" rx="19" ry="11" fill="#FF7F66" opacity=".82"/>
+
+        <path d="M126 198q22 26 44 0z" fill="#C44118" stroke="#7A421E" stroke-width="4.5" stroke-linejoin="round"/>
+
+        <path d="M137 207q11 9 22 0" fill="#FF9C84"/>
+
+
+
+        <!-- Little paws lifted happily -->
+
+        <ellipse cx="44" cy="208" rx="22" ry="16" transform="rotate(-24 44 208)" fill="#FFC994" stroke="#7A421E" stroke-width="4.5"/>
+
+        <ellipse cx="252" cy="208" rx="22" ry="16" transform="rotate(24 252 208)" fill="#FFC994" stroke="#7A421E" stroke-width="4.5"/>
+
+
+
+        <!-- Soft tap impact dent/ripple on top-right cheek/head -->
+
+        <circle cx="204" cy="126" r="24" fill="none" stroke="#FFFFFF" stroke-width="4.5" opacity=".9"/>
+
+        <circle cx="204" cy="126" r="10" fill="#FFE66D" opacity=".85"/>
+
+      </g>
+
+
+
+      <!-- BURST OF STAR SHARDS (별 조각) & SPARKLES from 1st tap! -->
+
+      <g stroke="#B84A0E" stroke-width="2.4" stroke-linejoin="round">
+
+        <polygon points="248,90 256,110 278,112 261,126 266,148 248,136 230,148 235,126 218,112 240,110" fill="#FFE052"/>
+
+        <polygon points="74,108 80,122 95,124 83,134 86,149 74,141 62,149 65,134 53,124 68,122" fill="#FFE66D"/>
+
+        <polygon points="284,180 289,191 301,192 292,200 294,211 284,205 274,211 276,200 267,192 279,191" fill="#FFB347"/>
+
+        <polygon points="48,214 52,223 62,224 54,230 56,239 48,234 40,239 42,230 34,224 44,223" fill="#FFF08A"/>
+
+      </g>
+
+      <!-- Motion lines showing squish bounce -->
+
+      <g stroke="#FFFDF7" stroke-width="4" stroke-linecap="round">
+
+        <line x1="126" y1="158" x2="112" y2="136"/>
+
+        <line x1="166" y1="146" x2="166" y2="120"/>
+
+        <line x1="208" y1="158" x2="224" y2="136"/>
+
+      </g>
+
+
+
+      <!-- Comic "톡!" pop burst badge -->
+
+      <g transform="translate(18 24)">
+
+        <path d="M12 24L24 6l20 10L64 4l12 18 22 4-10 20 12 18-22 6-8 20-20-10-18 12-10-20-20-6 12-18z" fill="#FFE052" stroke="#B8420E" stroke-width="2.6" stroke-linejoin="round"/>
+
+        <text x="50" y="55" text-anchor="middle" font-size="24" font-weight="900" fill="#9E2F06">톡!</text>
+
+      </g>
+
+
+
+      <!-- Direct-tap cue chip on stage bottom (NOT a button!) -->
+
+      <g transform="translate(76 468)">
+
+        <rect width="180" height="44" rx="22" fill="#FFFDF7" stroke="#C24410" stroke-width="2.6"/>
+
+        <text x="90" y="28" text-anchor="middle" font-size="17" font-weight="900" fill="#C24410">포포를 톡톡 눌러요!</text>
+
+      </g>
+
+    </svg>
+
+  </div>
+
+
+
+  <div class="card catch-panel">
+
+    <div class="catch-top">
+
+      <div class="avatar sm"><svg width="60" height="60" role="img" aria-label="반가워하는 솔잎 아저씨"><use href="#uncle-wow"/></svg></div>
+
+      <div class="speech-txt">세 번 톡톡톡, 반갑게 인사해 주세요</div>
+
+    </div>
+
+    <div class="taps">
+
+      <div class="tap-dots" aria-label="3번 중 1번 누름">
+
+        <span class="tap hit" aria-label="1번 완료"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 14.8,9 21.2,9.7 16.4,14 17.8,20.4 12,17 6.2,20.4 7.6,14 2.8,9.7 9.2,9" fill="#FFE66D"/></svg></span>
+
+        <span class="tap next">2</span>
+
+        <span class="tap wait">3</span>
+
+      </div>
+
+      <span class="tap-stat">2번 남음</span>
+
+    </div>
+
+  </div>
+
+</div>
+
+</section>
+
+
+
+<!-- ==================== 4. 목표 달성 ==================== -->
+
+<section class="screen" data-name="목표 달성">
+
+<svg class="awning" aria-hidden="true"><use href="#awning"/></svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">400m 다 걸었어요!</span></div>
+
+    <div class="sign-r"><span class="pill warm">상점 열림</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="card done-stage">
+
+    <svg viewBox="0 0 332 476" role="img" aria-label="덧문이 활짝 열린 솔잎 상점과 환하게 웃는 솔잎 아저씨, 함께 축하하는 숲친구 4마리">
+
+      <defs>
+
+        <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#69CEFF"/><stop offset="48%" stop-color="#C9F2FF"/><stop offset="100%" stop-color="#FFF2B8"/></linearGradient>
+
+        <radialGradient id="glow" cx="50%" cy="46%" r="54%"><stop offset="0%" stop-color="#FFF7B2" stop-opacity=".95"/><stop offset="100%" stop-color="#FFE169" stop-opacity="0"/></radialGradient>
+
+      </defs>
+
+      <rect width="332" height="476" fill="url(#dsky)"/>
+
+      <!-- Celebratory golden glow behind open shop -->
+
+      <circle cx="166" cy="210" r="158" fill="url(#glow)"/>
+
+      <!-- Festival Bunting Flags -->
+
+      <path d="M0 24Q166 66 332 24" fill="none" stroke="#5E391C" stroke-width="2.4"/>
+
+      <polygon points="22,28 48,34 32,54" fill="#FF7B54" stroke="#8C2E11" stroke-width="1.6"/>
+
+      <polygon points="74,38 100,42 84,64" fill="#FFE052" stroke="#9C650A" stroke-width="1.6"/>
+
+      <polygon points="126,44 152,46 138,68" fill="#42C258" stroke="#176128" stroke-width="1.6"/>
+
+      <polygon points="180,46 206,44 194,68" fill="#63B8FF" stroke="#1E5F9E" stroke-width="1.6"/>
+
+      <polygon points="232,42 258,38 248,64" fill="#FF8C42" stroke="#8C360C" stroke-width="1.6"/>
+
+      <polygon points="284,34 310,28 300,54" fill="#FFE052" stroke="#9C650A" stroke-width="1.6"/>
+
+
+
+      <!-- Hills & Pines -->
+
+      <path d="M0 280Q84 228 176 264T332 254V476H0z" fill="#8ED36B"/>
+
+      <path d="M0 326Q166 290 332 326V476H0z" fill="#5DB954"/>
+
+
+
+      <!-- THE EXACT SAME SHOP — NOW WIDE OPEN! -->
+
+      <g transform="translate(71 78)">
+
+        <!-- Roof wood sign -->
+
+        <rect x="44" y="0" width="102" height="28" rx="9" fill="#6E4322" stroke="#3E230F" stroke-width="2.4"/>
+
+        <circle cx="53" cy="14" r="2.4" fill="#E6D3B1"/><circle cx="137" cy="14" r="2.4" fill="#E6D3B1"/>
+
+        <text x="95" y="19" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFDF7">솔잎 상점</text>
+
+
+
+        <!-- SWUNG-OPEN WOODEN SHUTTERS on left & right! -->
+
+        <rect x="-24" y="72" width="36" height="86" rx="5" fill="#B97B44" stroke="#4D2B12" stroke-width="2.4"/>
+
+        <path d="M-12 74v82M0 74v82" stroke="#8C5528" stroke-width="2"/>
+
+        <rect x="178" y="72" width="36" height="86" rx="5" fill="#B97B44" stroke="#4D2B12" stroke-width="2.4"/>
+
+        <path d="M190 74v82M202 74v82" stroke="#8C5528" stroke-width="2"/>
+
+
+
+        <!-- Timber frame & WARM GLOWING INTERIOR -->
+
+        <rect x="14" y="64" width="162" height="156" rx="12" fill="#8C5930" stroke="#3E230F" stroke-width="2.6"/>
+
+        <rect x="24" y="72" width="142" height="90" rx="6" fill="#FFF3B8" stroke="#5E391C" stroke-width="2.2"/>
+
+        <!-- Glowing shop goodies on side shelves -->
+
+        <rect x="30" y="130" width="28" height="26" rx="5" fill="#469AF2" stroke="#1E4E8C" stroke-width="2"/>
+
+        <polygon points="44,135 46,141 52,141 47,145 49,151 44,147 39,151 41,145 36,141 42,141" fill="#FFE052"/>
+
+        <rect x="132" y="132" width="28" height="24" rx="5" fill="#FF8C42" stroke="#8C3308" stroke-width="2"/>
+
+        <circle cx="146" cy="144" r="6" fill="#FFF4B8"/>
+
+
+
+        <!-- BIG LAUGHING UNCLE PINE-NEEDLE behind the open counter! -->
+
+        <g transform="translate(55 72)">
+
+          <!-- Raised celebrating arms -->
+
+          <path d="M8 70c-12-10-16-24-8-34" fill="none" stroke="#238840" stroke-width="11" stroke-linecap="round"/>
+
+          <circle cx="0" cy="34" r="7.5" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2"/>
+
+          <path d="M72 70c12-10 16-24 8-34" fill="none" stroke="#238840" stroke-width="11" stroke-linecap="round"/>
+
+          <circle cx="80" cy="34" r="7.5" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2"/>
+
+          <!-- Torso -->
+
+          <path d="M12 88c2-22 12-34 28-34s26 12 28 34z" fill="#238840" stroke="#134E24" stroke-width="2.4"/>
+
+          <!-- Head -->
+
+          <circle cx="40" cy="38" r="20" fill="#FAD2AA" stroke="#7A4A24" stroke-width="2.4"/>
+
+          <path d="M22 43c3 11 10 16 18 16s15-5 18-16c-5 3-11 4-18 4s-13-1-18-4z" fill="#784925"/>
+
+          <!-- Big happy closed laughing eyes ^ ^ -->
+
+          <path d="M28 34q4.5-6 9 0M43 34q4.5-6 9 0" fill="none" stroke="#1F2D22" stroke-width="2.8" stroke-linecap="round"/>
+
+          <ellipse cx="26" cy="40" rx="4.5" ry="2.8" fill="#FF866B" opacity=".82"/>
+
+          <ellipse cx="54" cy="40" rx="4.5" ry="2.8" fill="#FF866B" opacity=".82"/>
+
+          <path d="M31 44q9 9 18 0z" fill="#C24216" stroke="#5A3316" stroke-width="2" stroke-linejoin="round"/>
+
+          <!-- Hat -->
+
+          <path d="M16 24h48c-3-13-11-18-24-18s-21 5-24 18z" fill="#704422" stroke="#3F240F" stroke-width="2.4"/>
+
+          <rect x="10" y="21" width="60" height="6.5" rx="3.2" fill="#8B582F" stroke="#3F240F" stroke-width="2"/>
+
+          <path d="M51 15l12-10-3 13z" fill="#39B54A" stroke="#145A29" stroke-width="1.8" stroke-linejoin="round"/>
+
+        </g>
+
+
+
+        <!-- Lower counter with bright "열렸어요!" plaque -->
+
+        <rect x="12" y="160" width="166" height="58" rx="10" fill="#7B4D28" stroke="#3E230F" stroke-width="2.6"/>
+
+        <rect x="34" y="170" width="122" height="36" rx="12" fill="#FFE66D" stroke="#9C5B0A" stroke-width="2.4"/>
+
+        <text x="95" y="194" text-anchor="middle" font-size="18" font-weight="900" fill="#7A2805">열렸어요!</text>
+
+
+
+        <!-- Striped awning roof -->
+
+        <path d="M4 66h182l-12-34H16z" fill="#279246" stroke="#145A29" stroke-width="2.4" stroke-linejoin="round"/>
+
+        <path d="M44 32h30l3 34H39zm62 0h30l5 34h-33z" fill="#FFF2C6"/>
+
+        <path d="M4 66q15 13 30 0 15 13 30 0 15 13 31 0 15 13 31 0 15 13 30 0 15 13 30 0" fill="#279246" stroke="#145A29" stroke-width="2.2"/>
+
+      </g>
+
+
+
+      <!-- ALL 4 FOREST FRIENDS CELEBRATING TOGETHER! -->
+
+      <use href="#f1" x="6" y="346" width="90" height="90"/>
+
+      <use href="#f2" x="82" y="324" width="96" height="96"/>
+
+      <use href="#f3" x="164" y="328" width="92" height="92"/>
+
+      <use href="#f4" x="236" y="346" width="90" height="90"/>
+
+
+
+      <!-- Floating celebration stars & confetti -->
+
+      <g stroke="#9C560A" stroke-width="2" stroke-linejoin="round">
+
+        <polygon points="34,116 39,128 52,129 42,137 45,150 34,143 23,150 26,137 16,129 29,128" fill="#FFE052"/>
+
+        <polygon points="298,110 303,122 316,123 306,131 309,144 298,137 287,144 290,131 280,123 293,122" fill="#FFE052"/>
+
+        <polygon points="166,304 170,313 180,314 172,320 174,330 166,324 158,330 160,320 152,314 162,313" fill="#FF9843"/>
+
+      </g>
+
+      <circle cx="62" cy="96" r="5" fill="#FF7B54"/>
+
+      <circle cx="272" cy="88" r="5.5" fill="#63B8FF"/>
+
+      <circle cx="28" cy="296" r="5" fill="#FFE052"/>
+
+      <circle cx="304" cy="292" r="5" fill="#FF8C42"/>
+
+      <rect x="44" y="254" width="10" height="6" rx="2" transform="rotate(-24 44 254)" fill="#FF7B54"/>
+
+      <rect x="282" y="246" width="10" height="6" rx="2" transform="rotate(22 282 246)" fill="#42C258"/>
+
+      <!-- Lush meadow front -->
+
+      <path d="M0 444q44-18 88 6t86 4 84-8 74 10v20H0z" fill="#399E44"/>
+
+    </svg>
+
+  </div>
+
+
+
+  <div class="card done-msg">
+
+    <div class="done-txt">다 걸었네요! 어서 와요, 상점 열었어요</div>
+
+    <div class="done-crew">
+
+      <span class="mini-f"><svg width="38" height="38" aria-hidden="true"><use href="#f1"/></svg></span>
+
+      <span class="mini-f"><svg width="38" height="38" aria-hidden="true"><use href="#f2"/></svg></span>
+
+      <span class="mini-f"><svg width="38" height="38" aria-hidden="true"><use href="#f3"/></svg></span>
+
+      <span class="mini-f"><svg width="38" height="38" aria-hidden="true"><use href="#f4"/></svg></span>
+
+      <span class="done-sub">친구 4마리!</span>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri warm mt-auto">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.5-5h-13zM6 10v9h12v-9" fill="none" stroke="#FFE66D" stroke-width="2.4" stroke-linejoin="round"/><rect x="10" y="14" width="4" height="5" rx="1" fill="#FFE66D"/></svg>
+
+    상점 가기
+
+  </button>
+
+</div>
+
+</section>
+
+
+
+<!-- ==================== 5. 은행 ==================== -->
+
+<section class="screen" data-name="은행">
+
+<svg class="awning" aria-hidden="true"><use href="#awning"/></svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">솔잎 꼬마 은행</span></div>
+
+    <div class="sign-r"><span class="pill">용사 통장</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="passbook">
+
+    <div class="pb-inner">
+
+      <div class="pb-top">
+
+        <div>
+
+          <div class="pb-lbl">초록 실밥 통장에 모은 돈</div>
+
+          <div class="pb-bal">3,060원</div>
+
+        </div>
+
+        <!-- Pine wax stamp -->
+
+        <svg width="60" height="60" viewBox="0 0 64 64" role="img" aria-label="솔잎 은행 도장" style="flex-shrink:0">
+
+          <path d="M32 3c4 0 6 4 9 5s7-1 10 2 1 6 2 10 5 5 5 9-4 6-5 9 1 7-2 10-6 1-10 2-5 5-9 5-6-4-9-5-7 1-10-2-1-6-2-10-5-5-5-9 4-6 5-9-1-7 2-10 6-1 10-2 5-5 9-5z" fill="#D45017" stroke="#7E2805" stroke-width="2"/>
+
+          <circle cx="32" cy="32" r="20" fill="#E36224" stroke="#FFE2C8" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+          <path d="M32 18l8 14h-4.5l5.5 9H23l5.5-9H24z" fill="#FFF8DC"/>
+
+          <rect x="30.2" y="40" width="3.6" height="6" rx="1" fill="#FFF8DC"/>
+
+        </svg>
+
+      </div>
+
+
+
+      <!-- BIG VISUAL GOAL: Coins stacking up toward "카드 한 상자"! -->
+
+      <svg class="goal-art" viewBox="0 0 296 186" role="img" aria-label="목표 카드 한 상자 그림과 12,000원 중 3,060원 동전이 25퍼센트 쌓인 모습">
+
+        <defs>
+
+          <linearGradient id="cbox" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#48A6FF"/><stop offset="100%" stop-color="#2268C4"/></linearGradient>
+
+        </defs>
+
+        <rect width="296" height="186" fill="#FFF8E2"/>
+
+        <!-- Subtle sunlight burst behind card box -->
+
+        <circle cx="206" cy="90" r="68" fill="#FFEBA3" opacity=".7"/>
+
+
+
+        <!-- LEFT: Coin Jar visibly showing 25% coins stacked (3,060원 / 12,000원) -->
+
+        <g transform="translate(18 18)">
+
+          <!-- Jar cap -->
+
+          <rect x="20" y="0" width="52" height="12" rx="5" fill="#B5753C" stroke="#5E391C" stroke-width="2.2"/>
+
+          <!-- Glass jar body -->
+
+          <rect x="10" y="12" width="72" height="132" rx="20" fill="#EBF9FF" stroke="#5BA8C9" stroke-width="2.8"/>
+
+          <!-- Dashed target lines inside jar (50%, 75%, 100%) -->
+
+          <line x1="18" y1="45" x2="74" y2="45" stroke="#9DCFE3" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+          <line x1="18" y1="78" x2="74" y2="78" stroke="#9DCFE3" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+          <line x1="18" y1="108" x2="74" y2="108" stroke="#5BA8C9" stroke-width="2" stroke-dasharray="4 3"/>
+
+          <!-- Ghost outlines of future coins -->
+
+          <g fill="none" stroke="#BFDDE8" stroke-width="1.8" stroke-dasharray="3 3">
+
+            <ellipse cx="34" cy="94" rx="14" ry="5.5"/><ellipse cx="58" cy="88" rx="14" ry="5.5"/>
+
+            <ellipse cx="46" cy="64" rx="15" ry="5.5"/>
+
+          </g>
+
+          <!-- REAL STACKED GOLDEN COINS (25% filled at bottom!) -->
+
+          <g stroke="#9B600A" stroke-width="2">
+
+            <ellipse cx="32" cy="134" rx="15" ry="6" fill="#F5B82E"/>
+
+            <ellipse cx="58" cy="134" rx="15" ry="6" fill="#F5B82E"/>
+
+            <ellipse cx="34" cy="126" rx="15" ry="6" fill="#FFD43B"/>
+
+            <ellipse cx="56" cy="126" rx="15" ry="6" fill="#FFD43B"/>
+
+            <ellipse cx="45" cy="118" rx="16" ry="6.2" fill="#FFE66D"/>
+
+          </g>
+
+          <!-- Glass shine -->
+
+          <path d="M20 26v72" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+
+          <!-- 25% star badge right at coin level -->
+
+          <rect x="52" y="96" width="54" height="24" rx="12" fill="#C24410" stroke="#FFFDF7" stroke-width="2"/>
+
+          <text x="79" y="113" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFFFF">25%</text>
+
+        </g>
+
+
+
+        <!-- Rising arrow from coin jar to Card Box -->
+
+        <path d="M114 96q16-16 32-8" fill="none" stroke="#279246" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="5 4"/>
+
+        <path d="M140 82l8 7-9 5" fill="none" stroke="#279246" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+
+
+        <!-- RIGHT: BIG ILLUSTRATED "카드 한 상자" (Collector Card Booster Box!) -->
+
+        <g transform="translate(152 16)">
+
+          <!-- Peeking Forest Friend 4 behind the box! -->
+
+          <use href="#f4" x="66" y="-8" width="58" height="58"/>
+
+          <!-- Fanned shiny cards sticking out top -->
+
+          <g transform="rotate(-14 48 48)">
+
+            <rect x="20" y="14" width="38" height="52" rx="6" fill="#FFE052" stroke="#9C5E0A" stroke-width="2.4"/>
+
+            <polygon points="39,24 42,32 50,33 44,38 46,46 39,42 32,46 34,38 28,33 36,32" fill="#FF7B54"/>
+
+          </g>
+
+          <g transform="rotate(10 74 48)">
+
+            <rect x="52" y="10" width="38" height="52" rx="6" fill="#82E072" stroke="#18662B" stroke-width="2.4"/>
+
+            <circle cx="71" cy="34" r="10" fill="#FFE66D" stroke="#18662B" stroke-width="1.8"/>
+
+          </g>
+
+          <!-- Card Box body -->
+
+          <rect x="10" y="48" width="108" height="78" rx="12" fill="url(#cbox)" stroke="#164380" stroke-width="3"/>
+
+          <!-- Foil ribbon stripe -->
+
+          <rect x="10" y="74" width="108" height="18" fill="#FFE052" stroke="#164380" stroke-width="2"/>
+
+          <!-- Big gleaming star emblem -->
+
+          <polygon points="64,54 71,72 90,74 75,86 79,105 64,95 49,105 53,86 38,74 57,72" fill="#FFF394" stroke="#B85D0A" stroke-width="2.4" stroke-linejoin="round"/>
+
+          <!-- Label plaque -->
+
+          <rect x="4" y="130" width="120" height="28" rx="11" fill="#FFFDF7" stroke="#5E391C" stroke-width="2.2"/>
+
+          <text x="64" y="149" text-anchor="middle" font-size="16" font-weight="900" fill="#1F2D22">카드 한 상자</text>
+
+        </g>
+
+      </svg>
+
+
+
+      <div class="pb-bar-row">
+
+        <span>3,060원 / 12,000원</span>
+
+        <span class="pb-pct">25% 모았어요</span>
+
+      </div>
+
+      <div class="track" aria-label="목표 12,000원 중 3,060원, 25%">
+
+        <div class="fill" style="width:25%"></div>
+
+        <span class="notch" style="left:25%"></span>
+
+        <span class="notch" style="left:50%"></span>
+
+        <span class="notch" style="left:75%"></span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card uncle-card">
+
+    <div class="avatar sm"><svg width="60" height="60" role="img" aria-label="도장을 들고 웃는 솔잎 아저씨"><use href="#uncle-bank"/></svg></div>
+
+    <div class="speech-txt">그대로 두면 일요일에 60원 더 넣어 드려요</div>
+
+  </div>
+
+
+
+  <div class="card dep-card">
+
+    <div class="dep-main">
+
+      <div class="dep-left">
+
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+
+          <circle cx="22" cy="22" r="19" fill="#FFD43B" stroke="#9B600A" stroke-width="2.6"/>
+
+          <circle cx="22" cy="22" r="13.5" fill="none" stroke="#FFF8D2" stroke-width="2" stroke-dasharray="4 3"/>
+
+          <text x="22" y="27" text-anchor="middle" font-size="15" font-weight="900" fill="#7A4406">500</text>
+
+        </svg>
+
+        <div>
+
+          <div class="dep-k">맡길 돈</div>
+
+          <div class="dep-v">500원</div>
+
+        </div>
+
+      </div>
+
+      <span class="dep-wallet">지갑 900원</span>
+
+    </div>
+
+    <div class="dep-sub">
+
+      <span>맡기면 <b>3,560원</b> 돼요</span>
+
+      <span>꺼낼 땐 부모님 허락</span>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri mt-auto">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0c0 2-1.2 3.2-1.2 5.2h-3.6C10.2 8.2 9 7 9 5z" fill="#FFE66D"/><rect x="5" y="11" width="14" height="5" rx="2" fill="#FFFDF7"/><rect x="4" y="17.5" width="16" height="2.6" rx="1.3" fill="#FFE66D"/></svg>
+
+    통장에 도장 쾅!
+
+  </button>
+
+</div>
+
+</section>
+
+
+
+</body>
+
+</html>

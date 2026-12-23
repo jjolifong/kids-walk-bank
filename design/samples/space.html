@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>우주 탐사 관제실</title>
+
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{background:transparent;margin:0;padding:0;font-family:system-ui,"Malgun Gothic",sans-serif;color:#F5F3EE;word-break:keep-all;-webkit-font-smoothing:antialiased}
+
+.screen{
+
+  display:block;
+
+  position:relative;
+
+  width:360px;
+
+  height:780px;
+
+  overflow:hidden;
+
+  background-color:#121518;
+
+  background-image:
+
+    linear-gradient(rgba(94,181,224,.07) 1px,transparent 1px),
+
+    linear-gradient(90deg,rgba(94,181,224,.07) 1px,transparent 1px),
+
+    linear-gradient(rgba(245,243,238,.03) 1px,transparent 1px),
+
+    linear-gradient(90deg,rgba(245,243,238,.03) 1px,transparent 1px);
+
+  background-size:60px 60px,60px 60px,15px 15px,15px 15px;
+
+  box-shadow:inset 0 0 0 2px #262D35,inset 0 0 26px rgba(0,0,0,.55);
+
+  padding:16px;
+
+}
+
+.bolts{position:absolute;inset:0;width:360px;height:780px;pointer-events:none;z-index:5}
+
+.deck{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+
+.box{position:relative;filter:drop-shadow(0 4px 0 #0B0D10)}
+
+.frm{background:#3A434E;padding:2px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+
+.frm-a{background:#5EB5E0}
+
+.frm-p{background:#F2A900}
+
+.in{background:#1E2329;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);padding:11px 13px}
+
+.in-dark{background:#15191E}
+
+.in-flush{padding:0}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.row-l{display:flex;align-items:center;gap:8px}
+
+.led{width:10px;height:10px;border-radius:50%;flex:none}
+
+.led-g{background:#52C98A;box-shadow:0 0 8px #52C98A}
+
+.led-p{background:#F2A900;box-shadow:0 0 8px #F2A900}
+
+.led-a{background:#5EB5E0;box-shadow:0 0 8px #5EB5E0}
+
+.t-sub{font-size:15px;line-height:1.3;color:#B4BEC8;font-weight:600}
+
+.t-body{font-size:18px;line-height:1.35;color:#F5F3EE;font-weight:700}
+
+.t-title{font-size:20px;line-height:1.2;color:#F5F3EE;font-weight:800}
+
+.c-p{color:#F2A900}
+
+.c-a{color:#5EB5E0}
+
+.c-g{color:#52C98A}
+
+.c-r{color:#F47C73}
+
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:#121518;border:1px solid #3A434E;font-size:15px;font-weight:700;line-height:1.2;color:#5EB5E0}
+
+.tag-p{color:#F2A900;border-color:#7A5A12}
+
+.tag-g{color:#52C98A;border-color:#266B4A}
+
+.btn-w{display:block;filter:drop-shadow(0 4px 0 #0B0D10);transition:transform .08s ease,filter .08s ease}
+
+.btn-w:active{transform:translateY(3px);filter:drop-shadow(0 1px 0 #0B0D10)}
+
+.btn{
+
+  display:flex;align-items:center;justify-content:center;gap:9px;
+
+  width:100%;min-height:58px;border:0;padding:12px 14px;cursor:pointer;
+
+  font:800 19px/1.2 system-ui,"Malgun Gothic",sans-serif;
+
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+
+}
+
+.btn-p{
+
+  min-height:62px;font-size:20px;color:#121518;
+
+  background:linear-gradient(180deg,#FFBE26 0%,#F2A900 100%);
+
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 #A87200;
+
+}
+
+.btn-s{
+
+  min-height:56px;font-size:16px;color:#F5F3EE;background:#232A32;
+
+  box-shadow:inset 0 0 0 2px #3A434E,inset 0 2px 0 rgba(255,255,255,.08);
+
+}
+
+.btn-d{
+
+  min-height:56px;font-size:16px;color:#F5F3EE;background:#281F22;
+
+  box-shadow:inset 0 0 0 2px #693A39,inset 0 2px 0 rgba(244,124,115,.15);
+
+}
+
+.ico{width:22px;height:22px;flex:none}
+
+.ico-lg{width:26px;height:26px;flex:none}
+
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.split3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+.meter{background:#121518;border:1px solid #3A434E;padding:8px 10px}
+
+.meter-v{font-size:21px;font-weight:800;line-height:1.2;margin-top:2px}
+
+.radio-bar{border-left:4px solid #5EB5E0;padding-left:10px}
+
+.radio-alert{border-left:4px solid #F2A900;background:rgba(242,169,0,.11);padding:8px 10px;margin-top:8px}
+
+.nav-btn{
+
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+
+  width:100%;min-height:76px;border:0;padding:8px 4px;cursor:pointer;
+
+  font:800 17px/1.2 system-ui,"Malgun Gothic",sans-serif;color:#F5F3EE;background:#1E2329;
+
+  box-shadow:inset 0 0 0 2px #3A434E,inset 0 -3px 0 #121518;
+
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+
+}
+
+.nav-lock{background:#171B20;color:#B4BEC8;box-shadow:inset 0 0 0 2px #2E353E}
+
+.nav-sub{font-size:15px;font-weight:700;color:#B4BEC8}
+
+.bar-trk{position:relative;height:14px;background:#121518;border:1px solid #3A434E;overflow:hidden}
+
+.bar-fill{height:100%;background:linear-gradient(90deg,#5EB5E0,#52C98A)}
+
+.bar-fill-p{height:100%;background:linear-gradient(90deg,#D98E00,#F2A900)}
+
+.bar-ticks{position:absolute;inset:0;display:flex;justify-content:space-evenly;pointer-events:none}
+
+.bar-ticks i{display:block;width:2px;height:100%;background:#121518}
+
+.lamps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px;background:#14181D;border-top:2px solid #3A434E}
+
+.lamp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;background:#1E2329;border:1px solid #323A44}
+
+.lamp-on{background:#192A26;border-color:#52C98A}
+
+.lamp-now{background:#2B2414;border-color:#F2A900}
+
+.lamp-bulb{width:28px;height:8px;background:#2C333C;border-radius:2px}
+
+.lamp-on .lamp-bulb{background:#52C98A;box-shadow:0 0 8px #52C98A}
+
+.lamp-now .lamp-bulb{background:#F2A900;box-shadow:0 0 8px #F2A900}
+
+.lamp-txt{font-size:15px;font-weight:800;color:#B4BEC8;line-height:1.1}
+
+.lamp-on .lamp-txt{color:#52C98A}
+
+.lamp-now .lamp-txt{color:#F2A900}
+
+.taps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+
+.tap-c{display:flex;align-items:center;justify-content:center;gap:5px;height:40px;background:#14181D;border:2px solid #3A434E;font-size:16px;font-weight:800;color:#B4BEC8}
+
+.tap-on{background:#2F2510;border-color:#F2A900;color:#F2A900}
+
+.key-slot{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;background:#181D23;border:2px solid #3A434E;font-size:15px;font-weight:800;color:#5EB5E0}
+
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+
+.day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;background:#14181D;border:1px solid #2D343D;font-size:15px;font-weight:800;color:#B4BEC8}
+
+.day i{display:block;width:14px;height:4px;background:#2D343D}
+
+.day-done i{background:#5EB5E0}
+
+.day-done{color:#F5F3EE;border-color:#3A434E}
+
+.day-sun{background:#2C2412;border-color:#F2A900;color:#F2A900}
+
+.day-sun i{background:#F2A900}
+
+.slip{background:repeating-linear-gradient(180deg,#1E2329 0,#1E2329 22px,#1B2026 22px,#1B2026 23px);border-left:5px solid #52C98A}
+
+.slip-cut{border-top:2px dashed #3A434E;margin-top:8px;padding-top:7px}
+
+.view-svg{display:block;width:100%;height:auto}
+
+@keyframes scan{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.sweep{transform-origin:162px 104px;animation:scan 5s linear infinite}
+
+
+/* 비교 화면용 배치 */
+html,body{margin:0!important;padding:0!important;background:transparent!important}
+body{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:24px!important;width:1512px}
+.screen{flex:0 0 360px;margin:0!important}
+</style>
+
+</head>
+
+<body>
+
+
+
+<section class="screen" data-name="홈">
+
+  <svg class="bolts" viewBox="0 0 360 780" aria-hidden="true">
+
+    <g fill="#2A313A" stroke="#4D5866" stroke-width="1.5">
+
+      <circle cx="9" cy="9" r="4.5"/><circle cx="351" cy="9" r="4.5"/>
+
+      <circle cx="9" cy="771" r="4.5"/><circle cx="351" cy="771" r="4.5"/>
+
+    </g>
+
+    <g stroke="#121518" stroke-width="1.4" stroke-linecap="round">
+
+      <path d="M6.5 9h5M9 6.5v5M348.5 9h5M351 6.5v5M6.5 771h5M9 768.5v5M348.5 771h5M351 768.5v5"/>
+
+    </g>
+
+  </svg>
+
+  <div class="deck">
+
+    <header class="row">
+
+      <div class="row-l">
+
+        <span class="led led-g"></span>
+
+        <span class="t-title">대원 용사</span>
+
+      </div>
+
+      <span class="tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5a8 8 0 0 1 14 0M8.5 16a4 4 0 0 1 7 0"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>궤도 교신</span>
+
+    </header>
+
+
+
+    <div class="box">
+
+      <div class="frm">
+
+        <div class="in" style="padding:8px 10px">
+
+          <div class="split2">
+
+            <div class="meter">
+
+              <div class="row-l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="2.2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h5"/></svg><span class="t-sub">내 지갑</span></div>
+
+              <div class="meter-v">900원</div>
+
+            </div>
+
+            <div class="meter">
+
+              <div class="row-l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5EB5E0" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/></svg><span class="t-sub">우주 은행</span></div>
+
+              <div class="meter-v c-a">3,060원</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm frm-a">
+
+        <div class="in in-dark in-flush">
+
+          <svg class="view-svg" viewBox="0 0 324 252" aria-label="궤도 관제실과 지상 탐사 구역">
+
+            <defs>
+
+              <linearGradient id="h-sky" x1="0" y1="0" x2="0" y2="1">
+
+                <stop offset="0%" stop-color="#0B131D"/><stop offset="65%" stop-color="#152436"/><stop offset="100%" stop-color="#223447"/>
+
+              </linearGradient>
+
+              <linearGradient id="h-pl" x1="0" y1="0" x2="1" y2="1">
+
+                <stop offset="0%" stop-color="#3B82A6"/><stop offset="55%" stop-color="#1E4663"/><stop offset="100%" stop-color="#102130"/>
+
+              </linearGradient>
+
+              <linearGradient id="h-bm" x1="0" y1="0" x2="0" y2="1">
+
+                <stop offset="0%" stop-color="#F2A900" stop-opacity=".55"/><stop offset="100%" stop-color="#5EB5E0" stop-opacity=".06"/>
+
+              </linearGradient>
+
+            </defs>
+
+            <rect width="324" height="252" fill="url(#h-sky)"/>
+
+            <g fill="#F5F3EE" opacity=".75">
+
+              <circle cx="28" cy="30" r="1.5"/><circle cx="72" cy="22" r="1.2"/><circle cx="118" cy="44" r="1.6"/>
+
+              <circle cx="256" cy="26" r="1.4"/><circle cx="294" cy="48" r="1.8"/><circle cx="280" cy="92" r="1.2"/>
+
+              <circle cx="42" cy="86" r="1.3"/><circle cx="195" cy="24" r="1.5"/>
+
+            </g>
+
+            <circle cx="272" cy="146" r="76" fill="url(#h-pl)" stroke="#5EB5E0" stroke-opacity=".45" stroke-width="2"/>
+
+            <path d="M214 114c22-10 54-8 84 4M204 142c28-8 66-5 98 10" fill="none" stroke="#5EB5E0" stroke-opacity=".28" stroke-width="4" stroke-linecap="round"/>
+
+            <ellipse cx="162" cy="76" rx="126" ry="28" fill="none" stroke="#5EB5E0" stroke-opacity=".35" stroke-dasharray="5 5" stroke-width="1.5"/>
+
+            <polygon points="158,74 112,206 206,206" fill="url(#h-bm)"/>
+
+            <line x1="158" y1="74" x2="158" y2="206" stroke="#F2A900" stroke-dasharray="4 4" stroke-width="1.8"/>
+
+            <g transform="translate(158 64)">
+
+              <rect x="-54" y="-12" width="32" height="24" rx="2" fill="#1C3952" stroke="#5EB5E0" stroke-width="2"/>
+
+              <path d="M-43-12v24M-32-12v24M-54 0h32" stroke="#5EB5E0" stroke-width="1.2"/>
+
+              <rect x="22" y="-12" width="32" height="24" rx="2" fill="#1C3952" stroke="#5EB5E0" stroke-width="2"/>
+
+              <path d="M33-12v24M44-12v24M22 0h32" stroke="#5EB5E0" stroke-width="1.2"/>
+
+              <rect x="-22" y="-16" width="44" height="32" rx="4" fill="#2A323C" stroke="#B4BEC8" stroke-width="2"/>
+
+              <rect x="-13" y="-9" width="26" height="13" rx="2" fill="#5EB5E0"/>
+
+              <path d="M-8-3h16" stroke="#121518" stroke-width="2" stroke-linecap="round"/>
+
+              <circle cx="0" cy="11" r="3" fill="#F2A900"/>
+
+              <path d="M-10-16l10-12 10 12" fill="none" stroke="#F2A900" stroke-width="2"/>
+
+              <circle cx="0" cy="-29" r="3.5" fill="#F2A900"/>
+
+            </g>
+
+            <path d="M0 198l44-16 42 12 48-10 46 8 56-16 46 14 42-12v74H0z" fill="#19212A" stroke="#3A434E" stroke-width="2"/>
+
+            <path d="M0 220c54-14 114-16 164-8 54 8 106 2 160-12v52H0z" fill="#12171D"/>
+
+            <g transform="translate(158 206)">
+
+              <ellipse rx="36" ry="9" fill="none" stroke="#F2A900" stroke-width="2" opacity=".75"/>
+
+              <ellipse rx="18" ry="4.5" fill="#F2A900" opacity=".4"/>
+
+              <circle cy="-3" r="6" fill="#52C98A" stroke="#F5F3EE" stroke-width="2"/>
+
+            </g>
+
+            <g stroke="#5EB5E0" stroke-width="2" fill="none" opacity=".8">
+
+              <path d="M12 24V12h12M312 24V12h-12M12 228v12h12M312 228v12h-12"/>
+
+            </g>
+
+          </svg>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm">
+
+        <div class="in">
+
+          <div class="radio-bar">
+
+            <div class="row-l" style="margin-bottom:4px">
+
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5EB5E0" stroke-width="2.2"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 4V2m4 2V2M10 9h4M10 13h4"/></svg>
+
+              <span class="t-sub c-a">대장 · 오늘 탐사 임무</span>
+
+            </div>
+
+            <p class="t-body">목표 400m. 100m마다 생물이 나타난다, 오버</p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="btn-w">
+
+      <button type="button" class="btn btn-p">
+
+        <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#121518" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 4.5-2 4.5s3.2-.5 4.5-2a2.1 2.1 0 0 0-2.5-2.5Z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.8 12.8 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/><path d="M9 12H4s.5-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.5 4-2c1.1-1.6 0-5 0-5"/></svg>
+
+        <span>탐사선, 출발!</span>
+
+      </button>
+
+    </div>
+
+
+
+    <nav class="split3" aria-label="하단 메뉴">
+
+      <div class="btn-w">
+
+        <button type="button" class="nav-btn nav-lock">
+
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#B4BEC8" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+
+          <span>상점</span>
+
+          <span class="nav-sub c-p">잠김</span>
+
+        </button>
+
+      </div>
+
+      <div class="btn-w">
+
+        <button type="button" class="nav-btn">
+
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#5EB5E0" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v8M8 12h8"/></svg>
+
+          <span>은행</span>
+
+          <span class="nav-sub c-a">금고</span>
+
+        </button>
+
+      </div>
+
+      <div class="btn-w">
+
+        <button type="button" class="nav-btn">
+
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#52C98A" stroke-width="2.2"><circle cx="12" cy="13" r="6"/><path d="M8 8L6 4M16 8l2-4"/><circle cx="10" cy="12.5" r="1" fill="#52C98A"/><circle cx="14" cy="12.5" r="1" fill="#52C98A"/></svg>
+
+          <span>친구들</span>
+
+          <span class="nav-sub c-g">도감</span>
+
+        </button>
+
+      </div>
+
+    </nav>
+
+  </div>
+
+</section>
+
+
+
+<section class="screen" data-name="걷기">
+
+  <svg class="bolts" viewBox="0 0 360 780" aria-hidden="true">
+
+    <g fill="#2A313A" stroke="#4D5866" stroke-width="1.5">
+
+      <circle cx="9" cy="9" r="4.5"/><circle cx="351" cy="9" r="4.5"/>
+
+      <circle cx="9" cy="771" r="4.5"/><circle cx="351" cy="771" r="4.5"/>
+
+    </g>
+
+    <g stroke="#121518" stroke-width="1.4" stroke-linecap="round">
+
+      <path d="M6.5 9h5M9 6.5v5M348.5 9h5M351 6.5v5M6.5 771h5M9 768.5v5M348.5 771h5M351 768.5v5"/>
+
+    </g>
+
+  </svg>
+
+  <div class="deck">
+
+    <div>
+
+      <header class="row" style="margin-bottom:8px">
+
+        <div class="row-l">
+
+          <span class="t-title c-p">52%</span>
+
+          <span class="t-body">208m/400m</span>
+
+        </div>
+
+        <span class="tag tag-g"><span class="led led-g" style="width:8px;height:8px"></span>4.8km/h</span>
+
+      </header>
+
+      <div class="bar-trk">
+
+        <div class="bar-fill" style="width:52%"></div>
+
+        <div class="bar-ticks"><i></i><i></i><i></i></div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm frm-a">
+
+        <div class="in in-dark in-flush">
+
+          <svg class="view-svg" viewBox="0 0 324 208" aria-label="동심원 레이더와 회전 스캔 바늘">
+
+            <defs>
+
+              <radialGradient id="r-bg" cx="50%" cy="50%" r="50%">
+
+                <stop offset="0%" stop-color="#19303E"/><stop offset="100%" stop-color="#0E141A"/>
+
+              </radialGradient>
+
+              <linearGradient id="r-sw" x1="0" y1="0" x2="1" y2="1">
+
+                <stop offset="0%" stop-color="#5EB5E0" stop-opacity=".48"/><stop offset="100%" stop-color="#5EB5E0" stop-opacity="0"/>
+
+              </linearGradient>
+
+            </defs>
+
+            <rect width="324" height="208" fill="#12161B"/>
+
+            <circle cx="162" cy="104" r="90" fill="url(#r-bg)" stroke="#3A434E" stroke-width="2.5"/>
+
+            <circle cx="162" cy="104" r="64" fill="none" stroke="#5EB5E0" stroke-opacity=".35" stroke-width="1.3"/>
+
+            <circle cx="162" cy="104" r="38" fill="none" stroke="#5EB5E0" stroke-opacity=".35" stroke-width="1.3"/>
+
+            <circle cx="162" cy="104" r="14" fill="none" stroke="#5EB5E0" stroke-opacity=".45" stroke-width="1.3"/>
+
+            <g stroke="#5EB5E0" stroke-opacity=".35" stroke-width="1.2">
+
+              <line x1="72" y1="104" x2="252" y2="104"/><line x1="162" y1="14" x2="162" y2="194"/>
+
+            </g>
+
+            <g stroke="#B4BEC8" stroke-width="2" stroke-linecap="round" opacity=".7">
+
+              <line x1="162" y1="14" x2="162" y2="22"/><line x1="162" y1="186" x2="162" y2="194"/>
+
+              <line x1="72" y1="104" x2="80" y2="104"/><line x1="244" y1="104" x2="252" y2="104"/>
+
+              <line x1="207" y1="26" x2="203" y2="33"/><line x1="240" y1="59" x2="233" y2="63"/>
+
+              <line x1="240" y1="149" x2="233" y2="145"/><line x1="207" y1="182" x2="203" y2="175"/>
+
+              <line x1="117" y1="26" x2="121" y2="33"/><line x1="84" y1="59" x2="91" y2="63"/>
+
+              <line x1="84" y1="149" x2="91" y2="145"/><line x1="117" y1="182" x2="121" y2="175"/>
+
+            </g>
+
+            <g class="sweep">
+
+              <path d="M162 104L162 16A88 88 0 0 1 224 42Z" fill="url(#r-sw)"/>
+
+              <line x1="162" y1="104" x2="162" y2="16" stroke="#5EB5E0" stroke-width="2.5" stroke-linecap="round"/>
+
+            </g>
+
+            <circle cx="122" cy="78" r="5" fill="#52C98A" stroke="#F5F3EE" stroke-width="1.5"/>
+
+            <g transform="translate(206 72)">
+
+              <circle r="13" fill="#F2A900" fill-opacity=".22" stroke="#F2A900" stroke-width="2"/>
+
+              <circle r="5.5" fill="#F2A900"/>
+
+            </g>
+
+            <circle cx="162" cy="104" r="5" fill="#F5F3EE" stroke="#121518" stroke-width="2"/>
+
+            <g stroke="#3A434E" stroke-width="2" fill="none">
+
+              <path d="M14 26V14h12M310 26V14h-12M14 182v12h12M310 182v12h-12"/>
+
+            </g>
+
+          </svg>
+
+          <div class="lamps">
+
+            <div class="lamp lamp-on"><span class="lamp-bulb"></span><span class="lamp-txt">100m</span></div>
+
+            <div class="lamp lamp-now"><span class="lamp-bulb"></span><span class="lamp-txt">200m</span></div>
+
+            <div class="lamp"><span class="lamp-bulb"></span><span class="lamp-txt">300m</span></div>
+
+            <div class="lamp"><span class="lamp-bulb"></span><span class="lamp-txt">400m</span></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm">
+
+        <div class="in">
+
+          <div class="row" style="margin-bottom:6px">
+
+            <div class="row-l">
+
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5EB5E0" stroke-width="2.2"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 4V2m4 2V2M10 9h4M10 13h4"/></svg>
+
+              <span class="t-sub c-a">대장 무전</span>
+
+            </div>
+
+            <span class="t-sub c-g">2 / 4칸 완료</span>
+
+          </div>
+
+          <div class="row-l">
+
+            <span class="led led-g"></span>
+
+            <p class="t-body">속도 좋다, 대원! 그대로 전진</p>
+
+          </div>
+
+          <div class="radio-alert">
+
+            <p class="t-body c-p">두 번째 생명체 발견! 멈춰서 확인 바란다</p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+
+      <div class="btn-w">
+
+        <button type="button" class="btn btn-p">
+
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#121518" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+
+          <span>지금 잡기</span>
+
+        </button>
+
+      </div>
+
+      <div class="split2">
+
+        <div class="btn-w">
+
+          <button type="button" class="btn btn-s">
+
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#5EB5E0" stroke-width="2.2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 17h4"/></svg>
+
+            <span>포켓 모드</span>
+
+          </button>
+
+        </div>
+
+        <div class="btn-w">
+
+          <button type="button" class="btn btn-d">
+
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#F47C73" stroke-width="2.4"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+
+            <span>그만하기</span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+<section class="screen" data-name="잡기">
+
+  <svg class="bolts" viewBox="0 0 360 780" aria-hidden="true">
+
+    <g fill="#2A313A" stroke="#4D5866" stroke-width="1.5">
+
+      <circle cx="9" cy="9" r="4.5"/><circle cx="351" cy="9" r="4.5"/>
+
+      <circle cx="9" cy="771" r="4.5"/><circle cx="351" cy="771" r="4.5"/>
+
+    </g>
+
+    <g stroke="#121518" stroke-width="1.4" stroke-linecap="round">
+
+      <path d="M6.5 9h5M9 6.5v5M348.5 9h5M351 6.5v5M6.5 771h5M9 768.5v5M348.5 771h5M351 768.5v5"/>
+
+    </g>
+
+  </svg>
+
+  <div class="deck">
+
+    <header class="row">
+
+      <div class="row-l">
+
+        <span class="led led-p"></span>
+
+        <span class="t-title">신호 포착</span>
+
+      </div>
+
+      <span class="tag tag-p">3번 중 1번</span>
+
+    </header>
+
+
+
+    <div class="box">
+
+      <div class="frm frm-p">
+
+        <div class="in in-dark in-flush">
+
+          <svg class="view-svg" viewBox="0 0 324 374" aria-label="별빛 전파 우주 생물 포획 장면">
+
+            <defs>
+
+              <linearGradient id="c-sky" x1="0" y1="0" x2="0" y2="1">
+
+                <stop offset="0%" stop-color="#0B131E"/><stop offset="68%" stop-color="#15283C"/><stop offset="100%" stop-color="#1F3346"/>
+
+              </linearGradient>
+
+              <linearGradient id="c-bm" x1="0" y1="0" x2="0" y2="1">
+
+                <stop offset="0%" stop-color="#5EB5E0" stop-opacity=".42"/><stop offset="100%" stop-color="#5EB5E0" stop-opacity=".02"/>
+
+              </linearGradient>
+
+              <linearGradient id="c-bd" x1="0" y1="0" x2="0" y2="1">
+
+                <stop offset="0%" stop-color="#76D6F5"/><stop offset="55%" stop-color="#3594BA"/><stop offset="100%" stop-color="#1E587A"/>
+
+              </linearGradient>
+
+              <radialGradient id="c-gl" cx="50%" cy="50%" r="50%">
+
+                <stop offset="0%" stop-color="#F2A900" stop-opacity=".42"/><stop offset="100%" stop-color="#F2A900" stop-opacity="0"/>
+
+              </radialGradient>
+
+            </defs>
+
+            <rect width="324" height="374" fill="url(#c-sky)"/>
+
+            <g fill="#F5F3EE" opacity=".8">
+
+              <circle cx="34" cy="36" r="1.6"/><circle cx="82" cy="56" r="1.2"/><circle cx="244" cy="32" r="1.8"/>
+
+              <circle cx="290" cy="76" r="1.3"/><circle cx="48" cy="118" r="1.4"/><circle cx="272" cy="146" r="1.5"/>
+
+            </g>
+
+            <g transform="translate(264 62) rotate(-18)">
+
+              <circle r="24" fill="#2A4C6B" stroke="#5EB5E0" stroke-width="1.5"/>
+
+              <ellipse rx="42" ry="9" fill="none" stroke="#F2A900" stroke-width="2.5" opacity=".75"/>
+
+            </g>
+
+            <polygon points="108,0 216,0 278,324 46,324" fill="url(#c-bm)"/>
+
+            <path d="M0 296l52-18 58 14 54-12 64 14 54-18 42 12v86H0z" fill="#1A242E" stroke="#3A434E" stroke-width="2"/>
+
+            <ellipse cx="162" cy="322" rx="86" ry="18" fill="#101820" stroke="#5EB5E0" stroke-opacity=".45" stroke-width="2"/>
+
+            <g fill="#52C98A" opacity=".85">
+
+              <polygon points="32,306 42,272 52,306"/><polygon points="48,312 56,286 64,312"/>
+
+              <polygon points="274,308 286,274 296,308"/>
+
+            </g>
+
+            <circle cx="162" cy="196" r="102" fill="url(#c-gl)"/>
+
+            <circle cx="162" cy="196" r="88" fill="none" stroke="#F2A900" stroke-width="2" stroke-dasharray="10 7" opacity=".75"/>
+
+            <circle cx="162" cy="196" r="72" fill="none" stroke="#F2A900" stroke-width="2.5" opacity=".45"/>
+
+
+
+            <g transform="translate(162 200)">
+
+              <ellipse cx="0" cy="46" rx="76" ry="18" fill="none" stroke="#5EB5E0" stroke-width="5" opacity=".45" transform="rotate(-10)"/>
+
+              <path d="M-24 54c-16 14-36 16-48 8 10 22 36 28 56 14" fill="#2A7498" stroke="#121518" stroke-width="3" stroke-linejoin="round"/>
+
+              <path d="M-40-54c-18-32-44-42-56-30-6 6-2 18 10 20" fill="none" stroke="#5EB5E0" stroke-width="7" stroke-linecap="round"/>
+
+              <path d="M40-54c18-32 44-42 56-30 6 6 2 18-10 20" fill="none" stroke="#5EB5E0" stroke-width="7" stroke-linecap="round"/>
+
+              <circle cx="-90" cy="-76" r="11" fill="#F2A900" stroke="#121518" stroke-width="2.5"/>
+
+              <circle cx="-93" cy="-79" r="3.5" fill="#FFF7D6"/>
+
+              <circle cx="90" cy="-76" r="11" fill="#F2A900" stroke="#121518" stroke-width="2.5"/>
+
+              <circle cx="87" cy="-79" r="3.5" fill="#FFF7D6"/>
+
+
+
+              <path d="M0-68c36 0 60 28 62 66 2 38-18 68-62 68s-64-30-62-68c2-38 26-66 62-66Z" fill="url(#c-bd)" stroke="#121518" stroke-width="3.5"/>
+
+              <path d="M-34 8c8-18 22-24 34-24s26 6 34 24c8 18 0 46-34 46s-42-28-34-46Z" fill="#F5F3EE"/>
+
+              <path d="M0-68l-8 16 8 8 8-8Z" fill="#F2A900" stroke="#121518" stroke-width="2"/>
+
+
+
+              <ellipse cx="-24" cy="-22" rx="12" ry="15" fill="#121822"/>
+
+              <ellipse cx="24" cy="-22" rx="12" ry="15" fill="#121822"/>
+
+              <circle cx="-28" cy="-27" r="4.5" fill="#FFFFFF"/>
+
+              <circle cx="20" cy="-27" r="4.5" fill="#FFFFFF"/>
+
+              <circle cx="-20" cy="-16" r="2.2" fill="#5EB5E0"/>
+
+              <circle cx="28" cy="-16" r="2.2" fill="#5EB5E0"/>
+
+              <path d="M-35-42c6-5 14-5 20-1M15-43c6-4 14-4 20 1" fill="none" stroke="#121822" stroke-width="3" stroke-linecap="round"/>
+
+
+
+              <ellipse cx="-42" cy="-5" rx="9" ry="5.5" fill="#52C98A" opacity=".8"/>
+
+              <ellipse cx="42" cy="-5" rx="9" ry="5.5" fill="#52C98A" opacity=".8"/>
+
+              <path d="M-11-4c3 11 19 11 22 0Z" fill="#121822"/>
+
+              <ellipse cx="0" cy="2" rx="6" ry="3" fill="#F47C73"/>
+
+
+
+              <ellipse cx="-52" cy="18" rx="16" ry="11" transform="rotate(-24 -52 18)" fill="#5EB5E0" stroke="#121518" stroke-width="3"/>
+
+              <ellipse cx="52" cy="18" rx="16" ry="11" transform="rotate(24 52 18)" fill="#5EB5E0" stroke="#121518" stroke-width="3"/>
+
+              <ellipse cx="-24" cy="64" rx="14" ry="9" fill="#2A7498" stroke="#121518" stroke-width="3"/>
+
+              <ellipse cx="24" cy="64" rx="14" ry="9" fill="#2A7498" stroke="#121518" stroke-width="3"/>
+
+
+
+              <polygon points="0,12 10,24 0,36 -10,24" fill="#52C98A" stroke="#121518" stroke-width="2.5"/>
+
+              <path d="M-74 44c20 16 128 16 148-4" fill="none" stroke="#76D6F5" stroke-width="5" stroke-linecap="round" transform="rotate(-10)"/>
+
+              <circle cx="64" cy="30" r="6" fill="#F2A900" stroke="#121518" stroke-width="2"/>
+
+            </g>
+
+
+
+            <g transform="translate(228 134)" stroke="#F2A900" stroke-width="3" stroke-linecap="round">
+
+              <path d="M0-14v8M0 6v8M-14 0h8M6 0h8"/>
+
+            </g>
+
+            <g stroke="#F2A900" stroke-width="3" fill="none">
+
+              <path d="M18 36V18h18M306 36V18h-18M18 338v18h18M306 338v18h-18"/>
+
+            </g>
+
+          </svg>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm">
+
+        <div class="in">
+
+          <div class="radio-bar">
+
+            <div class="t-sub c-a" style="margin-bottom:3px">대장 · 포획 안내</div>
+
+            <p class="t-body">조심스럽게, 세 번 톡톡톡!</p>
+
+          </div>
+
+          <div class="taps">
+
+            <div class="tap-c tap-on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>1번</div>
+
+            <div class="tap-c">2번</div>
+
+            <div class="tap-c">3번</div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="btn-w">
+
+      <button type="button" class="btn btn-p">
+
+        <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#121518" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>
+
+        <span>톡! 포획 신호 누르기</span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+<section class="screen" data-name="은행">
+
+  <svg class="bolts" viewBox="0 0 360 780" aria-hidden="true">
+
+    <g fill="#2A313A" stroke="#4D5866" stroke-width="1.5">
+
+      <circle cx="9" cy="9" r="4.5"/><circle cx="351" cy="9" r="4.5"/>
+
+      <circle cx="9" cy="771" r="4.5"/><circle cx="351" cy="771" r="4.5"/>
+
+    </g>
+
+    <g stroke="#121518" stroke-width="1.4" stroke-linecap="round">
+
+      <path d="M6.5 9h5M9 6.5v5M348.5 9h5M351 6.5v5M6.5 771h5M9 768.5v5M348.5 771h5M351 768.5v5"/>
+
+    </g>
+
+  </svg>
+
+  <div class="deck">
+
+    <header class="row">
+
+      <span class="t-title">우주 금고</span>
+
+      <span class="key-slot">
+
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="2.2"><circle cx="12" cy="10" r="4"/><path d="M10.5 13.5L9.5 20h5l-1-6.5"/></svg>
+
+        <span>사령관 키 슬롯</span>
+
+      </span>
+
+    </header>
+
+
+
+    <div class="box">
+
+      <div class="frm frm-a">
+
+        <div class="in" style="padding:10px 12px">
+
+          <div class="row-l" style="gap:14px">
+
+            <svg width="106" height="106" viewBox="0 0 112 112" style="flex:none" aria-label="다이얼 우주 금고문">
+
+              <defs>
+
+                <linearGradient id="v-mt" x1="0" y1="0" x2="1" y2="1">
+
+                  <stop offset="0%" stop-color="#4A5564"/><stop offset="100%" stop-color="#1E242C"/>
+
+                </linearGradient>
+
+                <radialGradient id="v-dl" cx="45%" cy="40%" r="55%">
+
+                  <stop offset="0%" stop-color="#3C4652"/><stop offset="100%" stop-color="#14181E"/>
+
+                </radialGradient>
+
+              </defs>
+
+              <rect x="4" y="4" width="104" height="104" rx="14" fill="url(#v-mt)" stroke="#687687" stroke-width="2.5"/>
+
+              <rect x="10" y="24" width="7" height="16" rx="2" fill="#F2A900"/>
+
+              <rect x="10" y="72" width="7" height="16" rx="2" fill="#F2A900"/>
+
+              <circle cx="58" cy="56" r="36" fill="url(#v-dl)" stroke="#5EB5E0" stroke-width="2.5"/>
+
+              <circle cx="58" cy="56" r="27" fill="none" stroke="#B4BEC8" stroke-dasharray="3 5" stroke-width="3"/>
+
+              <g stroke="#F2A900" stroke-width="3.5" stroke-linecap="round">
+
+                <line x1="58" y1="34" x2="58" y2="78"/><line x1="36" y1="56" x2="80" y2="56"/>
+
+              </g>
+
+              <circle cx="58" cy="56" r="10" fill="#1E2329" stroke="#F2A900" stroke-width="3"/>
+
+              <circle cx="58" cy="56" r="4" fill="#52C98A"/>
+
+            </svg>
+
+            <div style="flex:1;min-width:0">
+
+              <div class="t-sub">현재 금고 저축액</div>
+
+              <div style="font-size:30px;font-weight:900;line-height:1.15;color:#52C98A;margin:4px 0 6px">3,060원</div>
+
+              <div class="tag tag-g"><span class="led led-g" style="width:8px;height:8px"></span>안전 보관 중</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm">
+
+        <div class="in">
+
+          <div class="row">
+
+            <span class="t-sub">일요일 이자 카운트다운</span>
+
+            <span class="t-sub c-p">일 +60원</span>
+
+          </div>
+
+          <div class="days">
+
+            <div class="day day-done"><i></i>월</div>
+
+            <div class="day day-done"><i></i>화</div>
+
+            <div class="day day-done"><i></i>수</div>
+
+            <div class="day day-done"><i></i>목</div>
+
+            <div class="day"><i></i>금</div>
+
+            <div class="day"><i></i>토</div>
+
+            <div class="day day-sun"><i></i>일</div>
+
+          </div>
+
+          <p class="t-body" style="margin-top:9px">그대로 두면 일요일에 이자 <span class="c-g">60원</span>이 도착한다</p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm">
+
+        <div class="in">
+
+          <div class="row" style="margin-bottom:7px">
+
+            <span class="t-body">목표 · 카드 한 상자</span>
+
+            <span class="t-body c-p">25%</span>
+
+          </div>
+
+          <div class="bar-trk" style="height:16px">
+
+            <div class="bar-fill-p" style="width:25%"></div>
+
+            <div class="bar-ticks"><i></i><i></i><i></i></div>
+
+          </div>
+
+          <div class="row" style="margin-top:6px">
+
+            <span class="t-sub c-g">3,060원</span>
+
+            <span class="t-sub">목표 12,000원</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <div class="frm">
+
+        <div class="in slip">
+
+          <div class="row">
+
+            <div>
+
+              <span class="tag tag-g" style="margin-bottom:4px">입금 전표</span>
+
+              <div class="t-body">입금할 돈</div>
+
+            </div>
+
+            <div style="text-align:right">
+
+              <div style="font-size:26px;font-weight:900;line-height:1.1;color:#52C98A">500원</div>
+
+            </div>
+
+          </div>
+
+          <div class="row slip-cut">
+
+            <span class="t-sub">지갑 900원 → 400원</span>
+
+            <span class="t-sub c-a">금고 → 3,560원</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="btn-w">
+
+      <button type="button" class="btn btn-p">
+
+        <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#121518" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 8v8M8.5 12.5L12 16l3.5-3.5"/></svg>
+
+        <span>금고에 넣기</span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+</body>
+
+</html>

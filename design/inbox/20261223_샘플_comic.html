@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산책 만화 단행본</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:transparent;font-family:system-ui,"Malgun Gothic",sans-serif;color:#18181B;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.screen{display:block;width:360px;height:780px;overflow:hidden;position:relative;background:#FBF7EC;margin:0 0 20px 0}
+.screen:last-child{margin-bottom:0}
+.screen::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(24,24,27,.07) 1.6px,transparent 1.6px);background-size:8px 8px;pointer-events:none;z-index:0}
+.screen::after{content:"";position:absolute;top:62px;left:12px;right:12px;bottom:12px;background:#FBF7EC;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;height:100%;padding:12px 14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.panel{background:#FFFFFF;border:3px solid #18181B;border-radius:6px;box-shadow:4px 4px 0 #18181B}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.hdr-left{display:flex;align-items:center;gap:8px;min-width:0}
+.issue-tag{display:inline-flex;align-items:center;justify-content:center;background:#F5B700;color:#18181B;border:3px solid #18181B;border-radius:6px;box-shadow:2px 2px 0 #18181B;padding:3px 9px;font-size:15px;font-weight:900;line-height:1.1;white-space:nowrap}
+.hdr-title{font-size:20px;font-weight:900;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:4px;border:2.5px solid #18181B;border-radius:6px;padding:3px 8px;font-size:15px;font-weight:800;line-height:1.1;white-space:nowrap}
+.pill-blue{background:#0052CC;color:#FFFFFF}
+.pill-gold{background:#F5B700;color:#18181B}
+.pill-green{background:#E6F6EE;color:#0E7A4D;border-color:#0E7A4D}
+.pill-red{background:#FDECEC;color:#C42B1C;border-color:#C42B1C}
+.pill-white{background:#FFFFFF;color:#18181B}
+.money-box{padding:8px 10px;display:flex;align-items:center;gap:8px}
+.money-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sub{font-size:15px;font-weight:700;color:#4B5563;line-height:1.2}
+.val{font-size:20px;font-weight:900;color:#18181B;line-height:1.15;letter-spacing:-.02em}
+.val-in{color:#0E7A4D}
+.val-out{color:#C42B1C}
+.art-panel{overflow:hidden;position:relative;padding:0;flex:1;min-height:0;display:flex;flex-direction:column}
+.art-svg{display:block;width:100%;height:100%}
+.bubble{position:relative;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.b-tail{position:absolute;top:-14px;left:24px;width:24px;height:15px;display:block;pointer-events:none}
+.b-head{display:flex;align-items:center;gap:7px}
+.speaker{font-size:15px;font-weight:900;color:#0052CC;line-height:1.1}
+.copy{margin:0;font-size:18px;font-weight:800;line-height:1.35;color:#18181B}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;width:100%;padding:8px 12px;border:3px solid #18181B;border-radius:8px;box-shadow:4px 4px 0 #18181B;font-family:inherit;font-size:19px;font-weight:900;line-height:1.2;cursor:pointer;text-align:center;color:#18181B;background:#FFFFFF}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #18181B}
+.btn-primary{background:#0052CC;color:#FFFFFF}
+.btn-money{background:#0E7A4D;color:#FFFFFF}
+.btn-danger{background:#FFFFFF;color:#C42B1C}
+.btn-locked{background:#ECE8DC;color:#4B5563}
+.btn-lg{min-height:62px;font-size:20px}
+.btn-sm{font-size:18px;padding:6px 8px}
+.nav-btn{flex-direction:column;gap:4px;min-height:74px;padding:7px 4px;font-size:18px}
+.nav-sub{font-size:15px;font-weight:800;color:#4B5563;line-height:1}
+.tele-panel{padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.tele-grid{display:grid;grid-template-columns:1.45fr .95fr;gap:10px}
+.bar-track{height:14px;background:#F3EFE3;border:2.5px solid #18181B;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;background:#0052CC;border-right:2.5px solid #18181B}
+.bar-fill-gold{height:100%;background:#F5B700;border-right:2.5px solid #18181B}
+.speed-panel{padding:8px 10px;background:#FFF9E0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.speed-num{font-size:21px;font-weight:900;line-height:1.1;color:#18181B}
+.speed-unit{font-size:15px;font-weight:800;color:#4B5563}
+.radar-wrap{display:flex;flex-direction:column;overflow:hidden}
+.radar-svg{display:block;width:100%;height:178px;background:#FFFFFF}
+.radar-cap{border-top:3px solid #18181B;background:#FFF8DC;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.cut{border:3px solid #18181B;border-radius:6px;box-shadow:3px 3px 0 #18181B;background:#F3EFE4;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:92px;text-align:center}
+.cut-done{background:#E8F1FF}
+.cut-now{background:#F5B700}
+.cut-no{width:26px;height:26px;border-radius:50%;border:2.5px solid #18181B;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;background:#FFFFFF;color:#18181B}
+.cut-done .cut-no{background:#0052CC;color:#FFFFFF}
+.cut-now .cut-no{background:#18181B;color:#F5B700}
+.cut-m{font-size:15px;font-weight:800;line-height:1.1;color:#18181B}
+.cut-wait .cut-m{color:#4B5563}
+.tap-slot{border:3px solid #18181B;border-radius:6px;box-shadow:3px 3px 0 #18181B;background:#FFFFFF;padding:7px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;text-align:center}
+.tap-hit{background:#F5B700}
+.tap-next{background:#EFF5FF;border-color:#0052CC}
+.tap-lbl{font-size:16px;font-weight:900;line-height:1.1;color:#18181B}
+.tap-next .tap-lbl{color:#0052CC}
+.tap-muted .tap-lbl{color:#4B5563}
+.passbook{position:relative;overflow:hidden;background-color:#FFFFFF;background-image:linear-gradient(90deg,transparent 0 14px,rgba(196,43,28,.22) 14px 16px,transparent 16px),repeating-linear-gradient(to bottom,transparent 0 31px,rgba(0,82,204,.13) 31px 33px);padding:12px 12px 10px 22px;display:flex;flex-direction:column;gap:9px}
+.pb-holes{position:absolute;top:0;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,transparent 0 18px,#18181B 18px 24px,transparent 24px 42px);opacity:.16}
+.pb-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pb-bal{font-size:31px;font-weight:900;line-height:1.05;letter-spacing:-.03em;color:#18181B}
+.pb-goal{background:rgba(255,255,255,.92);border:2.5px solid #18181B;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.pb-goal-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pb-goal-name{font-size:18px;font-weight:900;color:#18181B;display:flex;align-items:center;gap:6px}
+.pb-bar{height:18px;background:#FBF7EC;border:2.5px solid #18181B;border-radius:5px;overflow:hidden}
+.ledger{display:flex;flex-direction:column;gap:6px;border-top:2px dashed #18181B;padding-top:8px}
+.led-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.led-txt{font-size:15px;font-weight:800;color:#18181B}
+.led-amt-in{font-size:16px;font-weight:900;color:#0E7A4D}
+.led-amt-out{font-size:15px;font-weight:800;color:#C42B1C}
+.slip{overflow:hidden;display:flex;flex-direction:column}
+.slip-head{background:#E6F6EE;border-bottom:3px solid #18181B;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.slip-title{font-size:18px;font-weight:900;color:#18181B;display:flex;align-items:center;gap:6px}
+.slip-body{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFFFFF}
+.slip-amt{font-size:28px;font-weight:900;color:#0E7A4D;line-height:1.1;letter-spacing:-.02em}
+.stamp-box{width:70px;height:70px;flex-shrink:0;border:2.5px dashed #0E7A4D;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F4FCF8;color:#0E7A4D;font-size:15px;font-weight:900;line-height:1.1;text-align:center}
+</style>
+</head>
+<body>
+
+<section class="screen" data-name="홈">
+<div class="page">
+  <header class="hdr">
+    <div class="hdr-left">
+      <span class="issue-tag">제12화</span>
+      <span class="hdr-title">용사의 산책 만화</span>
+    </div>
+    <span class="pill pill-white">오늘 4컷</span>
+  </header>
+
+  <div class="grid2">
+    <div class="panel money-box">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="2" y="6" width="24" height="17" rx="4" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M18 12h8v6h-8a3 3 0 0 1 0-6Z" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5"/>
+        <circle cx="19" cy="15" r="1.5" fill="#18181B"/>
+      </svg>
+      <div class="money-meta">
+        <span class="sub">지갑</span>
+        <span class="val">900원</span>
+      </div>
+    </div>
+    <div class="panel money-box">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3 11 14 4l11 7Z" fill="#0E7A4D" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="5" y="11" width="18" height="11" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M9 11v11M14 11v11M19 11v11M3 22h22" stroke="#18181B" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="money-meta">
+        <span class="sub">은행</span>
+        <span class="val val-in">3,060원</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel art-panel">
+    <svg class="art-svg" viewBox="0 0 328 318" preserveAspectRatio="xMidYMid slice" role="img" aria-label="산책 만화 단행본 표지: 마을 산책로를 걸으며 만화 컷 속 친구를 만나는 장면">
+      <defs>
+        <pattern id="h1" width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="4" r="1.3" fill="#0052CC" opacity=".12"/>
+        </pattern>
+      </defs>
+      <rect width="328" height="318" fill="#E8F3FF"/>
+      <rect width="328" height="145" fill="url(#h1)"/>
+      <circle cx="52" cy="48" r="26" fill="#F5B700" stroke="#18181B" stroke-width="3"/>
+      <path d="M52 12v8M88 48h-8M16 48h8M77 23l-5 5M27 23l5 5" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M126 52c0-11 9-18 19-18 8 0 15 5 17 12 7 0 13 5 13 12 0 7-6 12-13 12h-34c-8 0-14-6-14-13 0-6 5-12 12-12Z" fill="#FFFFFF" stroke="#18181B" stroke-width="3"/>
+      <path d="M0 164c56-28 118-24 172 0 56 24 106 12 156-16v170H0Z" fill="#C9E9C4" stroke="#18181B" stroke-width="3"/>
+      <path d="M214 148h88v74h-88Z" fill="#FFFDF7" stroke="#18181B" stroke-width="3"/>
+      <path d="M206 148 258 114l52 34Z" fill="#0052CC" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="242" y="176" width="32" height="46" fill="#F5B700" stroke="#18181B" stroke-width="3"/>
+      <circle cx="258" cy="134" r="9" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+      <path d="M10 318C44 252 104 242 152 246c44 4 86-16 112-46l34 12c-34 44-82 68-140 70-42 2-74 12-88 36Z" fill="#FBF7EC" stroke="#18181B" stroke-width="3"/>
+      <path d="M68 294h18M112 274h18M164 264h18" stroke="#18181B" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <g transform="translate(154 78) rotate(3)">
+        <rect x="4" y="4" width="136" height="122" rx="6" fill="#18181B"/>
+        <rect x="0" y="0" width="136" height="122" rx="6" fill="#FFFFFF" stroke="#18181B" stroke-width="3"/>
+        <rect x="6" y="6" width="124" height="110" rx="3" fill="#FFF6CC"/>
+        <path d="M68 62 12 14M68 62 124 14M68 62 12 108M68 62 124 108M68 62 68 8M68 62 128 62" stroke="#F5B700" stroke-width="3.5" opacity=".7"/>
+        <path d="M38 66c0-20 14-34 30-34s30 14 30 34c0 17-12 28-30 28S38 83 38 66Z" fill="#1B9AAA" stroke="#18181B" stroke-width="3"/>
+        <path d="M34 52c8-20 20-26 34-26s26 6 34 26c-14-8-54-8-68 0Z" fill="#0E7A4D" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M56 30c-4-12-14-14-14-6M80 30c4-12 14-14 14-6" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="42" cy="24" r="4.5" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <circle cx="94" cy="24" r="4.5" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <circle cx="56" cy="64" r="5" fill="#18181B"/>
+        <circle cx="80" cy="64" r="5" fill="#18181B"/>
+        <circle cx="54.5" cy="62.5" r="1.8" fill="#FFFFFF"/>
+        <circle cx="78.5" cy="62.5" r="1.8" fill="#FFFFFF"/>
+        <path d="M62 73q6 6 12 0" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
+        <rect x="8" y="8" width="46" height="22" rx="4" fill="#0052CC" stroke="#18181B" stroke-width="2.5"/>
+        <text x="31" y="24" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="900">1컷</text>
+      </g>
+      <g transform="translate(26 146)">
+        <ellipse cx="48" cy="142" rx="32" ry="9" fill="#18181B" opacity=".18"/>
+        <path d="M36 96 22 134h16l10-26M56 96l18 34H58l-10-22" fill="#0052CC" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="18" y="130" width="22" height="11" rx="5" fill="#F5B700" stroke="#18181B" stroke-width="3"/>
+        <rect x="54" y="128" width="24" height="11" rx="5" fill="#F5B700" stroke="#18181B" stroke-width="3"/>
+        <rect x="16" y="54" width="24" height="40" rx="8" fill="#C42B1C" stroke="#18181B" stroke-width="3"/>
+        <path d="M30 56h36l6 44H26Z" fill="#FFFFFF" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M36 56h24v16H36Z" fill="#0052CC" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M64 64 96 52l4 13-32 12Z" fill="#FFE0BD" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="48" cy="34" r="20" fill="#FFE0BD" stroke="#18181B" stroke-width="3"/>
+        <path d="M27 32c2-16 14-24 26-22 10 2 18 9 19 20H27Z" fill="#0052CC" stroke="#18181B" stroke-width="3"/>
+        <path d="M46 24h32l-4 7H46Z" fill="#F5B700" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="56" cy="37" r="3" fill="#18181B"/>
+        <path d="M51 45q5 4 9 0" fill="none" stroke="#18181B" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(12 12)">
+        <rect x="0" y="0" width="124" height="30" rx="5" fill="#FFFFFF" stroke="#18181B" stroke-width="3"/>
+        <text x="62" y="21" text-anchor="middle" fill="#18181B" font-size="16" font-weight="900">오늘의 모험</text>
+      </g>
+      <path d="M10 278l14-14M10 296l20-16" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="panel bubble">
+    <svg class="b-tail" viewBox="0 0 24 15" aria-hidden="true">
+      <path d="M3 14 10 2 21 14Z" fill="#FFFFFF"/>
+      <path d="M3 14 10 2 21 14" fill="none" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <div class="b-head">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="13" cy="13" r="11" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M8 10h10v3H8Z" fill="#0052CC"/>
+        <circle cx="10" cy="15" r="1.6" fill="#18181B"/>
+        <circle cx="16" cy="15" r="1.6" fill="#18181B"/>
+        <path d="M10 19q3 2.5 6 0" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="speaker">컷 편집장</span>
+      <span class="pill pill-gold">오늘 목표</span>
+    </div>
+    <p class="copy">400m 걷기 · 100m마다 새 컷의 친구를 잡아요</p>
+  </div>
+
+  <button type="button" class="btn btn-primary btn-lg">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 4l15 8-15 8Z" fill="#F5B700" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+    <span>오늘 화 시작하기</span>
+  </button>
+
+  <nav class="grid3" aria-label="주요 메뉴">
+    <button type="button" class="btn btn-locked nav-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="10" width="14" height="11" rx="2" fill="#FFFFFF" stroke="#4B5563" stroke-width="2.5"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#4B5563" stroke-width="2.5"/>
+        <circle cx="12" cy="15.5" r="1.6" fill="#4B5563"/>
+      </svg>
+      <span>상점</span>
+      <span class="nav-sub">잠김</span>
+    </button>
+    <button type="button" class="btn nav-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 10 12 4l9 6Z" fill="#0E7A4D" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="5" y="10" width="14" height="10" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M9 10v10M15 10v10" stroke="#18181B" stroke-width="2.5"/>
+      </svg>
+      <span>은행</span>
+    </button>
+    <button type="button" class="btn nav-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="3" width="16" height="18" rx="2" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M8 3v18M11 9h6M11 14h5" stroke="#18181B" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>친구들</span>
+    </button>
+  </nav>
+</div>
+</section>
+
+<section class="screen" data-name="걷기">
+<div class="page">
+  <div class="tele-grid">
+    <div class="panel tele-panel">
+      <div class="row">
+        <span class="sub" style="color:#18181B">208m / 400m</span>
+        <span class="pill pill-gold">52%</span>
+      </div>
+      <div class="bar-track" role="progressbar" aria-valuenow="52" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar-fill" style="width:52%"></div>
+      </div>
+    </div>
+    <div class="panel speed-panel">
+      <span class="sub">현재 속도</span>
+      <div><span class="speed-num">4.8</span> <span class="speed-unit">km/h</span></div>
+    </div>
+  </div>
+
+  <div class="panel radar-wrap">
+    <svg class="radar-svg" viewBox="0 0 328 178" role="img" aria-label="동심원 산책 레이더와 속도 집중선, 2번째 컷 신호 포착 표시">
+      <rect width="328" height="178" fill="#FFFFFF"/>
+      <g stroke="#18181B" stroke-width="2.5" stroke-linecap="round">
+        <path d="M0 10 56 44M0 44 42 64M0 132 46 114M0 168 62 134"/>
+        <path d="M328 10 270 46M328 52 284 72M328 134 280 114M328 168 264 134"/>
+        <path d="M108 0 124 26M220 0 204 26M108 178 126 150M220 178 202 150"/>
+      </g>
+      <g stroke="#0052CC" stroke-width="2" opacity=".35">
+        <path d="M18 0 74 42M310 0 254 42M18 178 76 134M310 178 252 134"/>
+      </g>
+      <circle cx="164" cy="92" r="72" fill="#F4F8FF" stroke="#18181B" stroke-width="2.5"/>
+      <circle cx="164" cy="92" r="48" fill="none" stroke="#18181B" stroke-width="2" stroke-dasharray="6 5"/>
+      <circle cx="164" cy="92" r="24" fill="none" stroke="#0052CC" stroke-width="2"/>
+      <path d="M164 92 164 20A72 72 0 0 1 226 56Z" fill="#0052CC" opacity=".18"/>
+      <path d="M164 20v144M92 92h144" stroke="#18181B" stroke-width="1.5" opacity=".2"/>
+      <path d="M164 74 176 102 164 95 152 102Z" fill="#F5B700" stroke="#18181B" stroke-width="2.8" stroke-linejoin="round"/>
+      <g transform="translate(216 54)">
+        <path d="M0-24 6-10 21-13 12-1 22 11 7 10 2 24-6 11-21 12-11 0-20-12-6-10Z" fill="#F5B700" stroke="#18181B" stroke-width="2.8" stroke-linejoin="round"/>
+        <text x="0" y="6" text-anchor="middle" fill="#18181B" font-size="16" font-weight="900">!</text>
+      </g>
+      <g transform="translate(10 10)">
+        <rect x="0" y="0" width="88" height="26" rx="5" fill="#0052CC" stroke="#18181B" stroke-width="2.5"/>
+        <text x="44" y="19" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="900">레이더 ON</text>
+      </g>
+    </svg>
+    <div class="radar-cap">
+      <svg width="26" height="26" viewBox="0 0 26 26" style="flex-shrink:0" aria-hidden="true">
+        <circle cx="13" cy="13" r="11" fill="#0E7A4D" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M8 13.5 11.5 17 18 9.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="copy">지금 속도 딱 좋아요. 다음 컷으로 가요</p>
+    </div>
+  </div>
+
+  <div class="grid4" aria-label="4컷 산책 진행표">
+    <div class="cut cut-done">
+      <span class="cut-no">1</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="#0E7A4D" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M7.5 12.5 10.5 15.5 16.5 9" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="cut-m">100m</span>
+    </div>
+    <div class="cut cut-now">
+      <span class="cut-no">2</span>
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M13 2 16 9 24 9 18 14 20 22 13 17 6 22 8 14 2 9 10 9Z" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+      <span class="cut-m">200m</span>
+    </div>
+    <div class="cut cut-wait">
+      <span class="cut-no">3</span>
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" fill="none" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="4 3"/>
+      </svg>
+      <span class="cut-m">300m</span>
+    </div>
+    <div class="cut cut-wait">
+      <span class="cut-no">4</span>
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M6 19V4h10l-3 4 3 4H6" fill="none" stroke="#4B5563" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <span class="cut-m">400m</span>
+    </div>
+  </div>
+
+  <div class="panel bubble">
+    <svg class="b-tail" viewBox="0 0 24 15" style="left:112px" aria-hidden="true">
+      <path d="M3 14 10 2 21 14Z" fill="#FFFFFF"/>
+      <path d="M3 14 10 2 21 14" fill="none" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <div class="b-head">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="13" cy="13" r="11" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M8 10h10v3H8Z" fill="#0052CC"/>
+        <circle cx="10" cy="15" r="1.6" fill="#18181B"/>
+        <circle cx="16" cy="15" r="1.6" fill="#18181B"/>
+        <path d="M10 19q3 2.5 6 0" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="speaker">컷 편집장</span>
+      <span class="pill pill-gold">2번 신호</span>
+    </div>
+    <p class="copy">2번째 컷 신호 포착! 멈춰서 화면을 켜면 바로 잡을 수 있어요</p>
+  </div>
+
+  <button type="button" class="btn btn-primary btn-lg">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <path d="M13 2 16 9 24 9 18 14 20 22 13 17 6 22 8 14 2 9 10 9Z" fill="#F5B700" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+    <span>지금 잡기</span>
+  </button>
+
+  <div class="grid2">
+    <button type="button" class="btn btn-sm">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="4" y="2" width="12" height="16" rx="2.5" fill="#F5B700" stroke="#18181B" stroke-width="2.2"/>
+        <path d="M8 14h4" stroke="#18181B" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span>포켓 모드</span>
+    </button>
+    <button type="button" class="btn btn-danger btn-sm">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="4" y="4" width="12" height="12" rx="2" fill="#C42B1C" stroke="#18181B" stroke-width="2.2"/>
+      </svg>
+      <span>그만하기</span>
+    </button>
+  </div>
+</div>
+</section>
+
+<section class="screen" data-name="잡기">
+<div class="page">
+  <header class="hdr">
+    <div class="hdr-left">
+      <span class="issue-tag">2번 컷</span>
+      <span class="hdr-title">친구 포착!</span>
+    </div>
+    <span class="pill pill-blue">터치 1 / 3</span>
+  </header>
+
+  <div class="panel art-panel">
+    <svg class="art-svg" viewBox="0 0 328 386" preserveAspectRatio="xMidYMid slice" role="img" aria-label="햇살 가득한 공원 풀숲 말풍선 속에서 놀라며 반기는 오리지널 솔잎 북이 생물과 첫 번째 터치 톡 효과음">
+      <defs>
+        <pattern id="h3" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle cx="4.5" cy="4.5" r="1.4" fill="#18181B" opacity=".08"/>
+        </pattern>
+      </defs>
+      <rect width="328" height="386" fill="#DCEEFF"/>
+      <rect width="328" height="150" fill="url(#h3)"/>
+      <circle cx="286" cy="44" r="24" fill="#F5B700" stroke="#18181B" stroke-width="3"/>
+      <path d="M22 66c0-10 8-17 18-17 7 0 13 4 16 10 6 0 11 5 11 11s-5 11-11 11H34c-7 0-12-5-12-11Z" fill="#FFFFFF" stroke="#18181B" stroke-width="3"/>
+      <path d="M0 242c66-28 134-18 192-4 52 12 96 4 136-18v166H0Z" fill="#BFE5B9" stroke="#18181B" stroke-width="3"/>
+      <path d="M-8 318c44-24 98-18 134 10 42-22 104-28 210 10v56H-8Z" fill="#82C77E" stroke="#18181B" stroke-width="3"/>
+      <ellipse cx="164" cy="340" rx="108" ry="26" fill="#FBF7EC" stroke="#18181B" stroke-width="3"/>
+      <g stroke="#18181B" stroke-width="2.5" opacity=".25">
+        <path d="M0 16 64 96M328 16 264 96M0 206 52 192M328 206 276 192M64 0 108 66M264 0 220 66"/>
+      </g>
+      <path d="M40 198c0-74 52-132 124-132s124 58 124 132c0 68-46 122-112 130l-28 24 4-25C84 319 40 267 40 198Z" fill="#FFFFFF" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="164" cy="198" r="106" fill="#FFFDF4" stroke="#F5B700" stroke-width="3" stroke-dasharray="10 7"/>
+
+      <g transform="translate(164 210) rotate(-3)">
+        <ellipse cx="0" cy="96" rx="56" ry="12" fill="#18181B" opacity=".16"/>
+        <path d="M-42 64c-10 12-12 24-2 29 11 5 26-2 28-14" fill="#F5B700" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M42 64c10 12 12 24 2 29-11 5-26-2-28-14" fill="#F5B700" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M-24 85h14M10 85h14" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-64 8c-22-14-34-4-26 12 6 12 20 14 32 8" fill="#1B9AAA" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M64 4c22-16 36-6 28 10-6 12-20 16-32 10" fill="#1B9AAA" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M-68 12c0-44 26-74 68-74s68 30 68 74c0 42-26 68-68 68S-68 54-68 12Z" fill="#1B9AAA" stroke="#18181B" stroke-width="4"/>
+        <path d="M-42 36c0-18 18-30 42-30s42 12 42 30c0 22-18 36-42 36S-42 58-42 36Z" fill="#FFFDF5" stroke="#18181B" stroke-width="3"/>
+        <path d="M-30 34h60M-34 48h68M-24 62h48" stroke="#0052CC" stroke-width="2.5" stroke-linecap="round" opacity=".35"/>
+        <path d="M-76-26c12-40 42-56 76-56s64 16 76 56c-22-12-44-4-76-14-32 10-54 2-76 14Z" fill="#0E7A4D" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-50-44c16-14 32-20 50-20s34 6 50 20" fill="none" stroke="#F5B700" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-24-76c-8-26-28-30-32-12M24-76c8-26 28-30 32-12" fill="none" stroke="#18181B" stroke-width="3.8" stroke-linecap="round"/>
+        <circle cx="-56" cy="-86" r="10" fill="#F5B700" stroke="#18181B" stroke-width="3.2"/>
+        <circle cx="56" cy="-86" r="10" fill="#F5B700" stroke="#18181B" stroke-width="3.2"/>
+        <circle cx="-59" cy="-89" r="3" fill="#FFFFFF"/>
+        <circle cx="53" cy="-89" r="3" fill="#FFFFFF"/>
+        <ellipse cx="-26" cy="-6" rx="12" ry="14" fill="#FFFFFF" stroke="#18181B" stroke-width="3.2"/>
+        <ellipse cx="26" cy="-6" rx="12" ry="14" fill="#FFFFFF" stroke="#18181B" stroke-width="3.2"/>
+        <circle cx="-23" cy="-5" r="7" fill="#18181B"/>
+        <circle cx="23" cy="-5" r="7" fill="#18181B"/>
+        <circle cx="-26" cy="-9" r="3" fill="#FFFFFF"/>
+        <circle cx="20" cy="-9" r="3" fill="#FFFFFF"/>
+        <ellipse cx="-44" cy="10" rx="9" ry="5.5" fill="#F5B700" opacity=".85"/>
+        <ellipse cx="44" cy="10" rx="9" ry="5.5" fill="#F5B700" opacity=".85"/>
+        <path d="M-12 10c4 14 20 14 24 0Z" fill="#C42B1C" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M-5 10h8v5h-8Z" fill="#FFFFFF"/>
+      </g>
+
+      <g transform="translate(244 86) rotate(9)">
+        <path d="M0-46 13-22 40-32 28-6 50 12 22 18 26 44 2 28-18 46-18 20-46 16-24-4-38-28-10-20Z" fill="#F5B700" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
+        <text x="2" y="10" text-anchor="middle" fill="#18181B" font-size="26" font-weight="900">톡!</text>
+      </g>
+
+      <g transform="translate(46 92)">
+        <path d="M0-14 4-4 14 0 4 4 0 14-4 4-14 0-4-4Z" fill="#0052CC" stroke="#18181B" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+      <g transform="translate(106 348)">
+        <rect x="0" y="0" width="116" height="28" rx="14" fill="#18181B"/>
+        <text x="58" y="20" text-anchor="middle" fill="#F5B700" font-size="15" font-weight="900">솔잎 북이</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="grid3" aria-label="포획 터치 진행 3회 중 1회">
+    <div class="tap-slot tap-hit">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M13 2 16 9 24 9 18 14 20 22 13 17 6 22 8 14 2 9 10 9Z" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+      <span class="tap-lbl">1번 톡!</span>
+    </div>
+    <div class="tap-slot tap-next">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="#FFFFFF" stroke="#0052CC" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <circle cx="12" cy="12" r="3" fill="#0052CC"/>
+      </svg>
+      <span class="tap-lbl">2번 차례</span>
+    </div>
+    <div class="tap-slot tap-muted">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="#F3EFE4" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="4 3"/>
+      </svg>
+      <span class="tap-lbl">3번 포획</span>
+    </div>
+  </div>
+
+  <div class="panel bubble">
+    <svg class="b-tail" viewBox="0 0 24 15" aria-hidden="true">
+      <path d="M3 14 10 2 21 14Z" fill="#FFFFFF"/>
+      <path d="M3 14 10 2 21 14" fill="none" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <div class="b-head">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="13" cy="13" r="11" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M8 10h10v3H8Z" fill="#0052CC"/>
+        <circle cx="10" cy="15" r="1.6" fill="#18181B"/>
+        <circle cx="16" cy="15" r="1.6" fill="#18181B"/>
+        <path d="M10 19q3 2.5 6 0" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="speaker">컷 편집장</span>
+      <span class="pill pill-gold">2번 남음</span>
+    </div>
+    <p class="copy">신호 포착! 말풍선 속 친구를 세 번 톡톡톡 눌러 잡아요</p>
+  </div>
+
+  <button type="button" class="btn btn-primary btn-lg">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+      <circle cx="12" cy="12" r="3.5" fill="#18181B"/>
+    </svg>
+    <span>톡! 한 번 더 누르기 (1/3)</span>
+  </button>
+</div>
+</section>
+
+<section class="screen" data-name="은행">
+<div class="page">
+  <header class="hdr">
+    <div class="hdr-left">
+      <span class="issue-tag">특집 통장</span>
+      <span class="hdr-title">마을 만화 은행</span>
+    </div>
+    <span class="pill pill-white">용사</span>
+  </header>
+
+  <div class="panel passbook">
+    <div class="pb-holes" aria-hidden="true"></div>
+    <div class="pb-top">
+      <div>
+        <span class="sub">지금 은행에 모인 돈</span>
+        <div class="pb-bal">3,060원</div>
+      </div>
+      <svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="만화 은행 저축 도장">
+        <g transform="rotate(-10 34 34)">
+          <circle cx="34" cy="34" r="30" fill="#F4FCF8" stroke="#0E7A4D" stroke-width="3.5"/>
+          <circle cx="34" cy="34" r="24" fill="none" stroke="#0E7A4D" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M34 15 36.5 21 43 21 38 25 40 31 34 27 28 31 30 25 25 21 31.5 21Z" fill="#0E7A4D"/>
+          <text x="34" y="48" text-anchor="middle" fill="#0E7A4D" font-size="16" font-weight="900">저축</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="pb-goal">
+      <div class="pb-goal-h">
+        <span class="pb-goal-name">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <rect x="2" y="5" width="18" height="14" rx="2.5" fill="#F5B700" stroke="#18181B" stroke-width="2.2"/>
+            <path d="M2 10h18M11 5v14" stroke="#18181B" stroke-width="2.2"/>
+          </svg>
+          카드 한 상자
+        </span>
+        <span class="pill pill-blue">25%</span>
+      </div>
+      <div class="pb-bar" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+        <div class="bar-fill-gold" style="width:25%"></div>
+      </div>
+      <div class="row">
+        <span class="sub" style="color:#18181B">3,060원 저축</span>
+        <span class="sub">목표 12,000원</span>
+      </div>
+    </div>
+
+    <div class="ledger" aria-label="통장 내역 표시 기준">
+      <div class="led-row">
+        <span class="pill pill-green">★ + 이자</span>
+        <span class="led-txt">일요일 이자 예정</span>
+        <span class="led-amt-in">+60원</span>
+      </div>
+      <div class="led-row">
+        <span class="pill pill-red">▼ - 출금</span>
+        <span class="led-txt">부모님 승인 후 출금</span>
+        <span class="led-amt-out">0원</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel bubble">
+    <svg class="b-tail" viewBox="0 0 24 15" aria-hidden="true">
+      <path d="M3 14 10 2 21 14Z" fill="#FFFFFF"/>
+      <path d="M3 14 10 2 21 14" fill="none" stroke="#18181B" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <div class="b-head">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="13" cy="13" r="11" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+        <path d="M8 10h10v3H8Z" fill="#0052CC"/>
+        <circle cx="10" cy="15" r="1.6" fill="#18181B"/>
+        <circle cx="16" cy="15" r="1.6" fill="#18181B"/>
+        <path d="M10 19q3 2.5 6 0" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="speaker">컷 편집장</span>
+      <span class="pill pill-green">★ + 이자</span>
+    </div>
+    <p class="copy">은행에 그대로 두면 일요일에 이자 60원이 붙어요</p>
+  </div>
+
+  <div class="panel slip">
+    <div class="slip-head">
+      <span class="slip-title">
+        <span class="pill pill-green">▲ + 입금</span>
+        입금 전표
+      </span>
+      <span class="sub" style="color:#18181B">지갑 900원 중</span>
+    </div>
+    <div class="slip-body">
+      <div>
+        <span class="sub">입금할 돈</span>
+        <div class="slip-amt">+500원</div>
+        <span class="sub" style="color:#18181B">맡기면 총 3,560원</span>
+      </div>
+      <div class="stamp-box">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M7 15h8v3H7ZM9 15c0-4-2-5-2-8a4 4 0 0 1 8 0c0 3-2 4-2 8" fill="none" stroke="#0E7A4D" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <span>도장</span>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-money btn-lg">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" fill="#F5B700" stroke="#18181B" stroke-width="2.5"/>
+      <path d="M8 12.5 11 15.5 16.5 9" fill="none" stroke="#18181B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>도장 쾅! 은행에 맡기기</span>
+  </button>
+</div>
+</section>
+
+</body>
+</html>

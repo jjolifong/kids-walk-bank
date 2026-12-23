@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>솔잎 장터와 도장 통장</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:transparent;font-family:system-ui,"Malgun Gothic",sans-serif;color:#1B2A21;-webkit-font-smoothing:antialiased}
+
+.screen{display:block;width:360px;height:780px;overflow:hidden;position:relative;word-break:keep-all;background-color:#F7F3E6;background-image:radial-gradient(rgba(166,149,116,.24) 1.1px,transparent 1.2px),radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.1px);background-size:16px 16px,24px 24px;background-position:0 0,8px 10px}
+
+.awning{display:block;width:360px;height:18px;flex-shrink:0}
+
+.wrap{height:762px;padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px}
+
+.sign{height:48px;flex-shrink:0;padding:0 14px;border-radius:14px;background:linear-gradient(180deg,#6E4627,#59361C);border:2px solid #3F2411;box-shadow:inset 0 2px 0 rgba(255,232,196,.28),0 3px 0 #3F2411;display:flex;align-items:center;justify-content:space-between;position:relative;color:#FFFDF7}
+
+.sign-l,.sign-r{display:flex;align-items:center;gap:8px}
+
+.nail{width:7px;height:7px;border-radius:50%;background:#D9C9AE;border:1.5px solid #3B2311;box-shadow:inset -1px -1px 0 rgba(0,0,0,.35);flex-shrink:0}
+
+.sign-title{font-size:18px;font-weight:800;letter-spacing:-.2px;color:#FFFDF7}
+
+.sign-pill{padding:3px 10px;border-radius:12px;background:#1F6E43;border:1.5px solid #D9E8DC;font-size:15px;font-weight:700;color:#FFFDF7;display:inline-flex;align-items:center;gap:5px;line-height:1.2}
+
+.sign-pill.warm{background:#B84A14;border-color:#F6D7C4}
+
+.card{background:#FFFDF7;border-radius:22px;border:2px solid #D9D0B8;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 4px 0 #D6CCB2}
+
+.btn-pri{width:100%;min-height:58px;padding:10px 18px;border-radius:28px;background:#1F6E43;color:#FFFFFF;border:2px solid #134A2C;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),0 5px 0 #134A2C;font:inherit;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;flex-shrink:0;transition:transform .08s,box-shadow .08s}
+
+.btn-pri:active{transform:translateY(3px);box-shadow:0 2px 0 #134A2C}
+
+.bal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-shrink:0}
+
+.bal{padding:10px 13px;display:flex;flex-direction:column;gap:3px}
+
+.bal-k{font-size:15px;font-weight:700;color:#475A4E;display:flex;align-items:center;gap:5px}
+
+.bal-v{font-size:21px;font-weight:800;color:#1B2A21;letter-spacing:-.3px}
+
+.bal-v.in{color:#166534}
+
+.hero{height:278px;padding:0;overflow:hidden;position:relative;flex-shrink:0}
+
+.hero svg,.stage svg{display:block;width:100%;height:100%}
+
+.goal{padding:12px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+
+.goal-ico{width:42px;height:42px;border-radius:14px;background:#F3EBD6;border:2px solid #D9D0B8;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.goal-tag{font-size:15px;font-weight:800;color:#B84A14;margin-bottom:2px}
+
+.goal-txt{font-size:18px;font-weight:800;color:#1B2A21;line-height:1.3}
+
+.dock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;flex-shrink:0}
+
+.menu-btn{min-height:80px;padding:8px 6px;border-radius:20px;background:#FFFDF7;border:2px solid #D9D0B8;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 4px 0 #D6CCB2;font:inherit;color:#1B2A21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+
+.menu-btn.locked{background:#EFEAE0;border-color:#CEC4AD;box-shadow:0 4px 0 #CEC4AD;color:#475A4E}
+
+.menu-lbl{font-size:16px;font-weight:800;line-height:1.15}
+
+.menu-sub{font-size:15px;font-weight:700;color:#B84A14;line-height:1.1}
+
+.radar-card{padding:10px 12px 12px;flex-shrink:0}
+
+.radar-svg{display:block;width:100%;height:164px}
+
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+
+.meter-dist{font-size:19px;font-weight:800;color:#1B2A21}
+
+.meter-pct{font-size:18px;font-weight:800;color:#1F6E43}
+
+.track{height:14px;margin-top:6px;border-radius:9px;background:#EAE2CE;border:2px solid #D2C7AE;overflow:hidden;position:relative}
+
+.fill{height:100%;background:linear-gradient(90deg,#26804F,#1F6E43);border-radius:7px}
+
+.notch{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,253,247,.75)}
+
+.good-row{margin-top:8px;padding:7px 10px;border-radius:14px;background:#EDF5EF;border:1.5px solid #C2DEC9;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:#1B2A21;line-height:1.25}
+
+.slots-card{padding:10px 12px;flex-shrink:0}
+
+.slots-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+
+.slots-t{font-size:15px;font-weight:800;color:#475A4E}
+
+.slots-c{font-size:15px;font-weight:800;color:#B84A14}
+
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+.slot{height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+
+.slot.done{background:#1F6E43;border:2px solid #134A2C;box-shadow:0 3px 0 #134A2C;color:#FFFFFF}
+
+.slot.now{background:#B84A14;border:2px solid #823109;box-shadow:0 3px 0 #823109;color:#FFFFFF}
+
+.slot.empty{background:#F3EDE0;border:2px dashed #C7BCA2;color:#475A4E}
+
+.speaker{padding:10px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+.avatar{width:56px;height:56px;border-radius:50%;border:2px solid #D9D0B8;background:#F3EBD6;flex-shrink:0;overflow:hidden}
+
+.spk-name{font-size:15px;font-weight:800;color:#B84A14;margin-bottom:2px}
+
+.spk-txt{font-size:18px;font-weight:700;color:#1B2A21;line-height:1.3}
+
+.sub-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;flex-shrink:0}
+
+.btn-sec{min-height:56px;padding:8px 10px;border-radius:22px;background:#FFFDF7;border:2px solid #D9D0B8;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 4px 0 #D6CCB2;font:inherit;font-size:16px;font-weight:800;color:#1B2A21;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+
+.btn-sec.stop{color:#A93226;border-color:#DFBFB9;box-shadow:0 4px 0 #DFBFB9}
+
+.stage{height:422px;padding:0;overflow:hidden;position:relative;flex-shrink:0}
+
+.chip-tl,.chip-tr{position:absolute;top:12px;padding:5px 12px;border-radius:16px;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+
+.chip-tl{left:12px;background:#FFFDF7;color:#1B2A21;border:2px solid #D9D0B8;box-shadow:0 3px 0 rgba(27,42,33,.16)}
+
+.chip-tr{right:12px;background:#B84A14;color:#FFFFFF;border:2px solid #823109;box-shadow:0 3px 0 #823109}
+
+.catch-box{padding:14px 16px;flex-shrink:0}
+
+.catch-txt{font-size:18px;font-weight:800;color:#1B2A21;line-height:1.35}
+
+.taps{margin-top:12px;display:flex;align-items:center;justify-content:space-between}
+
+.tap-dots{display:flex;align-items:center;gap:10px}
+
+.tap{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+
+.tap.hit{background:#1F6E43;border:2px solid #134A2C;box-shadow:0 3px 0 #134A2C;color:#FFFFFF}
+
+.tap.next{background:#FFF4EC;border:2.5px dashed #B84A14;color:#B84A14}
+
+.tap.wait{background:#F3EDE0;border:2px dashed #C7BCA2;color:#475A4E}
+
+.tap-stat{font-size:19px;font-weight:800;color:#1F6E43}
+
+.passbook{background:#1F6E43;border-radius:22px;padding:8px;border:2px solid #134A2C;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 4px 0 #134A2C;flex-shrink:0}
+
+.ledger{background-color:#FFFDF7;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,rgba(31,110,67,.13) 27px,rgba(31,110,67,.13) 28px);border:2px dashed #2E7D52;border-radius:15px;padding:12px 14px}
+
+.pb-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+.pb-lbl{font-size:15px;font-weight:700;color:#475A4E}
+
+.pb-bal{font-size:28px;font-weight:800;color:#166534;letter-spacing:-.4px;margin-top:2px}
+
+.pb-goal{margin-top:10px;padding-top:10px;border-top:2px dashed #D7CEB7}
+
+.pb-grow{display:flex;justify-content:space-between;align-items:baseline}
+
+.pb-gname{font-size:18px;font-weight:800;color:#1B2A21}
+
+.pb-gpct{font-size:18px;font-weight:800;color:#B84A14}
+
+.pb-gsub{margin-top:5px;font-size:15px;font-weight:700;color:#475A4E;display:flex;justify-content:space-between}
+
+.interest{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(247,243,230,.94);border:1.5px solid #D9D0B8;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:#1B2A21;line-height:1.3}
+
+.interest b{color:#166534}
+
+.slip{padding:12px 14px;border-left:6px solid #B84A14;flex-shrink:0}
+
+.slip-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:2px dashed #D9D0B8}
+
+.slip-title{font-size:16px;font-weight:800;color:#B84A14}
+
+.slip-wallet{font-size:15px;font-weight:700;color:#475A4E}
+
+.slip-amt{margin-top:10px;padding:10px 14px;border-radius:14px;background:#F7F3E6;border:2px solid #D9D0B8;display:flex;justify-content:space-between;align-items:center}
+
+.slip-k{font-size:18px;font-weight:700;color:#475A4E}
+
+.slip-v{font-size:24px;font-weight:800;color:#166534}
+
+.slip-after{margin-top:9px;display:flex;justify-content:space-between;align-items:center;font-size:16px;color:#475A4E;font-weight:700}
+
+.slip-after b{font-size:18px;color:#1B2A21}
+
+.lock-note{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:#475A4E}
+
+.mt-auto{margin-top:auto}
+
+
+/* 비교 화면용 배치 */
+html,body{margin:0!important;padding:0!important;background:transparent!important}
+body{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:24px!important;width:1512px}
+.screen{flex:0 0 360px;margin:0!important}
+</style>
+
+</head>
+
+<body>
+
+
+
+<section class="screen" data-name="홈">
+
+<svg class="awning" viewBox="0 0 360 18" aria-hidden="true">
+
+<path d="M0 0h360v9c-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0z" fill="#1F6E43"/>
+
+<path d="M30 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0z" fill="#ECE2C6"/>
+
+<path d="M0 9c9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0" fill="none" stroke="#134A2C" stroke-width="1.8"/>
+
+</svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">용사 · 솔잎 장터</span></div>
+
+    <div class="sign-r"><span class="sign-pill">탐험가</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="bal-row">
+
+    <div class="card bal">
+
+      <span class="bal-k"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#D99B38" stroke="#8A5714" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="none" stroke="#FFF6DF" stroke-width="1.5"/></svg>지갑</span>
+
+      <span class="bal-v">900원</span>
+
+    </div>
+
+    <div class="card bal">
+
+      <span class="bal-k"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="#1F6E43" stroke="#134A2C" stroke-width="1.8"/><path d="M6 7h8M6 11h5" stroke="#FFFDF7" stroke-width="1.8" stroke-linecap="round"/></svg>은행</span>
+
+      <span class="bal-v in">3,060원</span>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card hero">
+
+    <svg viewBox="0 0 328 278" role="img" aria-label="햇살 드는 솔잎 장터 숲길과 점토 숲친구">
+
+      <defs>
+
+        <linearGradient id="h-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FDECC8"/><stop offset="65%" stop-color="#F8F1DA"/><stop offset="100%" stop-color="#E7DFC5"/></linearGradient>
+
+        <linearGradient id="h-sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF7D6" stop-opacity=".75"/><stop offset="100%" stop-color="#FFF7D6" stop-opacity="0"/></linearGradient>
+
+        <linearGradient id="h-path" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E4D2AD"/><stop offset="100%" stop-color="#D1B788"/></linearGradient>
+
+      </defs>
+
+      <rect width="328" height="278" fill="url(#h-sky)"/>
+
+      <circle cx="52" cy="44" r="24" fill="#F6C86E" stroke="#DC9E3B" stroke-width="2"/>
+
+      <polygon points="48,46 168,0 228,0 82,190" fill="url(#h-sun)"/>
+
+      <path d="M0 164Q76 114 166 148T328 138V278H0z" fill="#9BB686"/>
+
+      <path d="M0 186Q108 150 206 174T328 168V278H0z" fill="#6F9A66"/>
+
+      <g fill="#2C6944" stroke="#19442B" stroke-width="2" stroke-linejoin="round">
+
+        <path d="M36 96l22 44H14z"/><path d="M36 118l26 48H10z"/>
+
+        <path d="M294 84l24 48h-48z"/><path d="M294 108l28 52h-56z"/>
+
+      </g>
+
+      <rect x="32" y="164" width="8" height="22" rx="3" fill="#6E4627"/>
+
+      <rect x="290" y="158" width="8" height="22" rx="3" fill="#6E4627"/>
+
+      <path d="M126 278Q142 222 172 194Q194 174 188 154L216 156Q224 188 198 220Q178 246 184 278z" fill="url(#h-path)" stroke="#B5986A" stroke-width="2"/>
+
+      <g fill="#B84A14" opacity=".88">
+
+        <ellipse cx="164" cy="252" rx="7" ry="4.5" transform="rotate(-18 164 252)"/>
+
+        <ellipse cx="178" cy="228" rx="6.5" ry="4" transform="rotate(14 178 228)"/>
+
+        <ellipse cx="187" cy="204" rx="5.5" ry="3.5" transform="rotate(-12 187 204)"/>
+
+        <ellipse cx="198" cy="182" rx="4.5" ry="3" transform="rotate(12 198 182)"/>
+
+      </g>
+
+      <g transform="translate(122 52)">
+
+        <rect x="14" y="62" width="12" height="72" rx="3" fill="#6B4223" stroke="#3F2411" stroke-width="2"/>
+
+        <rect x="124" y="62" width="12" height="72" rx="3" fill="#6B4223" stroke="#3F2411" stroke-width="2"/>
+
+        <rect x="10" y="94" width="130" height="44" rx="10" fill="#8A5A32" stroke="#3F2411" stroke-width="2.2"/>
+
+        <rect x="20" y="104" width="110" height="24" rx="6" fill="#704624"/>
+
+        <path d="M8 62h134l-8-26H16z" fill="#1F6E43" stroke="#134A2C" stroke-width="2.2" stroke-linejoin="round"/>
+
+        <path d="M35 36h24l2 26H31zm52 0h24l4 26H85z" fill="#ECE2C6"/>
+
+        <path d="M8 62q11 11 22 0 11 11 22 0 11 11 23 0 11 11 22 0 11 11 23 0 11 11 22 0" fill="#1F6E43" stroke="#134A2C" stroke-width="2"/>
+
+        <rect x="34" y="10" width="82" height="24" rx="8" fill="#6B4223" stroke="#3F2411" stroke-width="2"/>
+
+        <circle cx="42" cy="22" r="2.2" fill="#E6D5B8"/><circle cx="108" cy="22" r="2.2" fill="#E6D5B8"/>
+
+        <circle cx="44" cy="84" r="10" fill="#C96432" stroke="#7A3615" stroke-width="2"/>
+
+        <rect x="66" y="74" width="22" height="20" rx="5" fill="#1F6E43" stroke="#134A2C" stroke-width="2"/>
+
+        <line x1="71" y1="81" x2="83" y2="81" stroke="#FFFDF7" stroke-width="2" stroke-linecap="round"/>
+
+        <line x1="71" y1="87" x2="79" y2="87" stroke="#FFFDF7" stroke-width="2" stroke-linecap="round"/>
+
+        <circle cx="106" cy="85" r="9" fill="#E8B95B" stroke="#9B6816" stroke-width="2"/>
+
+      </g>
+
+      <g transform="translate(46 184)">
+
+        <rect x="14" y="20" width="14" height="44" rx="4" fill="#784C28" stroke="#3F2411" stroke-width="2"/>
+
+        <path d="M6 12h30l6 10-6 10H6z" fill="#FFFDF7" stroke="#6B4223" stroke-width="2" stroke-linejoin="round"/>
+
+        <circle cx="17" cy="22" r="4" fill="#1F6E43"/>
+
+      </g>
+
+      <g transform="translate(88 188)">
+
+        <ellipse cx="28" cy="60" rx="22" ry="7" fill="rgba(27,42,33,.22)"/>
+
+        <path d="M12 40c0-18 10-28 20-28s20 10 20 28c0 12-8 18-20 18s-20-6-20-18z" fill="#C96A3B" stroke="#6A3015" stroke-width="2.2"/>
+
+        <ellipse cx="32" cy="44" rx="12" ry="10" fill="#F8EBD0"/>
+
+        <path d="M22 14c-4-9-11-9-10-3m24 3c4-9 11-9 10-3" fill="none" stroke="#1F6E43" stroke-width="3" stroke-linecap="round"/>
+
+        <circle cx="25" cy="34" r="3" fill="#1B2A21"/><circle cx="38" cy="34" r="3" fill="#1B2A21"/>
+
+        <circle cx="24" cy="33" r="1" fill="#FFF"/><circle cx="37" cy="33" r="1" fill="#FFF"/>
+
+        <path d="M29 40q3 3 6 0" fill="none" stroke="#6A3015" stroke-width="2" stroke-linecap="round"/>
+
+      </g>
+
+      <path d="M0 248q36-16 74 4t88 6 92-8 74 10v18H0z" fill="#467C4D"/>
+
+    </svg>
+
+  </div>
+
+
+
+  <div class="card goal">
+
+    <div class="goal-ico">
+
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4" stroke="#59361C" stroke-width="2.6" stroke-linecap="round"/><path d="M6 5h12l-3 4.5L18 14H6z" fill="#1F6E43" stroke="#134A2C" stroke-width="2" stroke-linejoin="round"/></svg>
+
+    </div>
+
+    <div>
+
+      <div class="goal-tag">오늘 목표</div>
+
+      <div class="goal-txt">오늘은 400m 한 바퀴. 100m마다 숲친구가 마중 나와요</div>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#FFFDF7" stroke-width="2.2"/><polygon points="15.5,8.5 13.2,13.2 8.5,15.5 10.8,10.8" fill="#FDECC8"/></svg>
+
+    다녀올게요!
+
+  </button>
+
+
+
+  <nav class="dock" aria-label="주요 메뉴">
+
+    <button type="button" class="menu-btn locked" aria-disabled="true">
+
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="#C9BEA6" stroke="#475A4E" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#475A4E" stroke-width="2.2" stroke-linecap="round"/></svg>
+
+      <span class="menu-lbl">상점</span>
+
+      <span class="menu-sub">잠김</span>
+
+    </button>
+
+    <button type="button" class="menu-btn">
+
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="#1F6E43" stroke="#134A2C" stroke-width="2"/><path d="M8 9h8M8 13h5" stroke="#FFFDF7" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="15.5" r="3.5" fill="#B84A14" stroke="#FFFDF7" stroke-width="1.3"/></svg>
+
+      <span class="menu-lbl">은행</span>
+
+    </button>
+
+    <button type="button" class="menu-btn">
+
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19c-4.5 0-7-2.5-7-6.2C5 8.5 8.2 5 12 5s7 3.5 7 7.8c0 3.7-2.5 6.2-7 6.2z" fill="#D57B46" stroke="#7A3615" stroke-width="2"/><circle cx="9.5" cy="11.5" r="1.4" fill="#1B2A21"/><circle cx="14.5" cy="11.5" r="1.4" fill="#1B2A21"/><path d="M10.5 14.8q1.5 1.5 3 0" fill="none" stroke="#7A3615" stroke-width="1.8" stroke-linecap="round"/></svg>
+
+      <span class="menu-lbl">친구들</span>
+
+    </button>
+
+  </nav>
+
+</div>
+
+</section>
+
+
+
+<section class="screen" data-name="걷기">
+
+<svg class="awning" viewBox="0 0 360 18" aria-hidden="true">
+
+<path d="M0 0h360v9c-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0z" fill="#1F6E43"/>
+
+<path d="M30 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0z" fill="#ECE2C6"/>
+
+<path d="M0 9c9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0" fill="none" stroke="#134A2C" stroke-width="1.8"/>
+
+</svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">숲길 걷기</span></div>
+
+    <div class="sign-r"><span class="sign-pill">52% 달성</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="card radar-card">
+
+    <svg class="radar-svg" viewBox="0 0 304 164" role="img" aria-label="100m마다 점토 말뚝이 표시된 나침반 레이더와 나뭇잎 속도계 4.8km/h">
+
+      <circle cx="84" cy="82" r="74" fill="#ECE4CE" stroke="#8C6B43" stroke-width="4"/>
+
+      <circle cx="84" cy="82" r="64" fill="#FBF7EB" stroke="#D5CAAE" stroke-width="2"/>
+
+      <circle cx="84" cy="82" r="46" fill="none" stroke="#D8CFBA" stroke-width="8"/>
+
+      <circle cx="84" cy="82" r="46" fill="none" stroke="#1F6E43" stroke-width="8" stroke-linecap="round" stroke-dasharray="150 290" transform="rotate(-90 84 82)"/>
+
+      <circle cx="84" cy="82" r="24" fill="#EDF4EE" stroke="#C6DCCB" stroke-width="1.8" stroke-dasharray="4 4"/>
+
+      <polygon points="84,65 92,89 84,84 76,89" fill="#1F6E43" stroke="#134A2C" stroke-width="1.8" stroke-linejoin="round"/>
+
+      <g>
+
+        <rect x="125" y="75" width="12" height="14" rx="4" fill="#1F6E43" stroke="#134A2C" stroke-width="1.8"/>
+
+        <circle cx="131" cy="74" r="4" fill="#E8B95B" stroke="#8A5714" stroke-width="1.5"/>
+
+      </g>
+
+      <g>
+
+        <rect x="78" y="124" width="12" height="14" rx="4" fill="#B84A14" stroke="#7A2D08" stroke-width="1.8"/>
+
+        <circle cx="84" cy="123" r="4.5" fill="#FDECC8" stroke="#B84A14" stroke-width="1.8"/>
+
+      </g>
+
+      <rect x="31" y="75" width="12" height="14" rx="4" fill="#E5DCC5" stroke="#9C9076" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+      <rect x="78" y="26" width="12" height="14" rx="4" fill="#E5DCC5" stroke="#9C9076" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+
+
+      <g transform="translate(174 8)">
+
+        <rect x="0" y="0" width="126" height="148" rx="18" fill="#F6F1E2" stroke="#D9D0B8" stroke-width="2"/>
+
+        <path d="M18 76a45 45 0 0 1 25-40" fill="none" stroke="#D8A74B" stroke-width="10" stroke-linecap="round"/>
+
+        <path d="M48 34a45 45 0 0 1 32 0" fill="none" stroke="#1F6E43" stroke-width="10" stroke-linecap="round"/>
+
+        <path d="M84 36a45 45 0 0 1 24 40" fill="none" stroke="#C96432" stroke-width="10" stroke-linecap="round"/>
+
+        <g transform="rotate(14 63 76)">
+
+          <path d="M63 76C58 58 58 43 63 32c5 11 5 26 0 44z" fill="#1F6E43" stroke="#134A2C" stroke-width="2" stroke-linejoin="round"/>
+
+          <line x1="63" y1="70" x2="63" y2="41" stroke="#E5F4E8" stroke-width="1.5" stroke-linecap="round"/>
+
+        </g>
+
+        <circle cx="63" cy="76" r="7" fill="#6B4223" stroke="#3F2411" stroke-width="2"/>
+
+        <text x="63" y="106" text-anchor="middle" font-size="22" font-weight="800" fill="#1B2A21">4.8km/h</text>
+
+        <rect x="13" y="114" width="100" height="24" rx="12" fill="#1F6E43"/>
+
+        <text x="63" y="131" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">좋은 걸음</text>
+
+      </g>
+
+    </svg>
+
+
+
+    <div class="meter-head">
+
+      <span class="meter-dist">208m / 400m</span>
+
+      <span class="meter-pct">52%</span>
+
+    </div>
+
+    <div class="track" aria-label="목표 거리 52%">
+
+      <div class="fill" style="width:52%"></div>
+
+      <span class="notch" style="left:25%"></span>
+
+      <span class="notch" style="left:50%"></span>
+
+      <span class="notch" style="left:75%"></span>
+
+    </div>
+
+    <div class="good-row">
+
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="10" fill="#1F6E43"/><path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+      <span>아이고, 걸음이 아주 씩씩하네요</span>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card slots-card">
+
+    <div class="slots-head">
+
+      <span class="slots-t">발자국 칸</span>
+
+      <span class="slots-c">4칸 중 2칸 채움</span>
+
+    </div>
+
+    <div class="slots">
+
+      <div class="slot done" aria-label="100m 완료">
+
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14.5" r="4.5" fill="#FFFDF7"/><circle cx="7.5" cy="9.5" r="2" fill="#FFFDF7"/><circle cx="12" cy="7.5" r="2" fill="#FFFDF7"/><circle cx="16.5" cy="9.5" r="2" fill="#FFFDF7"/></svg>
+
+      </div>
+
+      <div class="slot now" aria-label="200m 발견">
+
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14.5" r="4.5" fill="#FFFDF7"/><circle cx="7.5" cy="9.5" r="2" fill="#FFFDF7"/><circle cx="12" cy="7.5" r="2" fill="#FFFDF7"/><circle cx="16.5" cy="9.5" r="2" fill="#FFFDF7"/></svg>
+
+      </div>
+
+      <div class="slot empty">300m</div>
+
+      <div class="slot empty">400m</div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card speaker">
+
+    <div class="avatar">
+
+      <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="솔잎 아저씨">
+
+        <rect width="56" height="56" fill="#E8EEDB"/>
+
+        <path d="M10 56c2-11 10-16 18-16s16 5 18 16z" fill="#1F6E43" stroke="#134A2C" stroke-width="2"/>
+
+        <circle cx="28" cy="30" r="13" fill="#F3CCA8" stroke="#7A4C2A" stroke-width="2"/>
+
+        <path d="M17 34c2 7 7 10 11 10s9-3 11-10c-3 2-7 3-11 3s-8-1-11-3z" fill="#6B4223"/>
+
+        <path d="M23 34q5 3 10 0" fill="none" stroke="#FFFDF7" stroke-width="2" stroke-linecap="round"/>
+
+        <circle cx="23.5" cy="28" r="2" fill="#1B2A21"/><circle cx="32.5" cy="28" r="2" fill="#1B2A21"/>
+
+        <path d="M12 22h32c-2-10-8-14-16-14s-14 4-16 14z" fill="#59361C" stroke="#3B2210" stroke-width="2"/>
+
+        <rect x="8" y="20" width="40" height="4.5" rx="2.2" fill="#6E4627" stroke="#3B2210" stroke-width="1.6"/>
+
+        <path d="M35 16l7-6-2 8z" fill="#2A8452" stroke="#134A2C" stroke-width="1.4"/>
+
+      </svg>
+
+    </div>
+
+    <div>
+
+      <div class="spk-name">솔잎 아저씨</div>
+
+      <div class="spk-txt">어, 저기 두 번째 친구! 잠깐 멈춰서 인사해요</div>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="4.8" fill="#FDECC8"/><circle cx="7" cy="9" r="2.2" fill="#FDECC8"/><circle cx="12" cy="6.8" r="2.2" fill="#FDECC8"/><circle cx="17" cy="9" r="2.2" fill="#FDECC8"/></svg>
+
+    지금 잡기
+
+  </button>
+
+
+
+  <div class="sub-row">
+
+    <button type="button" class="btn-sec">
+
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="3" fill="none" stroke="#1B2A21" stroke-width="2.2"/><line x1="10" y1="17" x2="14" y2="17" stroke="#1B2A21" stroke-width="2.2" stroke-linecap="round"/></svg>
+
+      포켓 모드
+
+    </button>
+
+    <button type="button" class="btn-sec stop">
+
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3" fill="#A93226"/></svg>
+
+      그만하기
+
+    </button>
+
+  </div>
+
+</div>
+
+</section>
+
+
+
+<section class="screen" data-name="잡기">
+
+<svg class="awning" viewBox="0 0 360 18" aria-hidden="true">
+
+<path d="M0 0h360v9c-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0z" fill="#1F6E43"/>
+
+<path d="M30 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0z" fill="#ECE2C6"/>
+
+<path d="M0 9c9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0" fill="none" stroke="#134A2C" stroke-width="1.8"/>
+
+</svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">2번째 발자국 만남</span></div>
+
+    <div class="sign-r"><span class="sign-pill warm">200m 지점</span><span class="nail"></span></div>
+
+  </header>
+
+
+
+  <div class="card stage">
+
+    <svg viewBox="0 0 328 422" role="img" aria-label="햇살 드는 숲속 그루터기 위의 점토 숲친구 솔껍질 도치">
+
+      <defs>
+
+        <linearGradient id="c-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FCEBC6"/><stop offset="52%" stop-color="#E7EED8"/><stop offset="100%" stop-color="#BBD0A8"/></linearGradient>
+
+        <radialGradient id="c-clay" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#E08B55"/><stop offset="68%" stop-color="#C25E2D"/><stop offset="100%" stop-color="#8F3F1A"/></radialGradient>
+
+        <radialGradient id="c-amber" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFF2B8"/><stop offset="55%" stop-color="#E8A236"/><stop offset="100%" stop-color="#A85A14"/></radialGradient>
+
+      </defs>
+
+      <rect width="328" height="422" fill="url(#c-sky)"/>
+
+      <polygon points="30,0 130,0 240,340 110,340" fill="#FFF9E0" opacity=".42"/>
+
+      <polygon points="180,0 250,0 328,240 248,260" fill="#FFF9E0" opacity=".3"/>
+
+      <path d="M0 194Q82 142 174 176T328 166V422H0z" fill="#8FB07C"/>
+
+      <g fill="#2C6843" opacity=".88">
+
+        <path d="M26 74l36 86H-10z"/><path d="M302 68l38 92h-76z"/>
+
+      </g>
+
+      <path d="M0 264Q164 232 328 264V422H0z" fill="#5D8C5A"/>
+
+      <g transform="translate(262 198)">
+
+        <rect x="8" y="20" width="12" height="52" rx="4" fill="#6E4627" stroke="#3F2411" stroke-width="2"/>
+
+        <rect x="0" y="6" width="32" height="20" rx="6" fill="#FFFDF7" stroke="#59361C" stroke-width="2"/>
+
+        <circle cx="16" cy="16" r="4.5" fill="#B84A14"/>
+
+      </g>
+
+
+
+      <ellipse cx="164" cy="356" rx="116" ry="34" fill="#467346"/>
+
+      <path d="M74 344c6-26 38-40 90-40s84 14 90 40c2 14-14 34-90 34s-92-20-90-34z" fill="#875933" stroke="#4D2E16" stroke-width="3"/>
+
+      <ellipse cx="164" cy="330" rx="84" ry="22" fill="#D4B584" stroke="#6E4627" stroke-width="2.5"/>
+
+      <ellipse cx="164" cy="330" rx="58" ry="13" fill="none" stroke="#B7925E" stroke-width="2"/>
+
+      <ellipse cx="164" cy="328" rx="66" ry="15" fill="rgba(27,42,33,.24)"/>
+
+
+
+      <circle cx="164" cy="218" r="102" fill="none" stroke="#FFFDF7" stroke-width="3" stroke-dasharray="10 9" opacity=".82"/>
+
+      <circle cx="164" cy="218" r="118" fill="none" stroke="#B84A14" stroke-width="2.5" stroke-dasharray="6 11" opacity=".48"/>
+
+
+
+      <g transform="translate(64 96)">
+
+        <path d="M76 48C66 20 44 10 34 24c-7 10 3 22 14 14 5-4 4-10-1-11" fill="none" stroke="#1F6E43" stroke-width="8" stroke-linecap="round"/>
+
+        <path d="M76 48C66 20 44 10 34 24c-7 10 3 22 14 14" fill="none" stroke="#5EB57A" stroke-width="2.5" stroke-linecap="round"/>
+
+        <path d="M124 48c10-28 32-38 42-24 7 10-3 22-14 14-5-4-4-10 1-11" fill="none" stroke="#1F6E43" stroke-width="8" stroke-linecap="round"/>
+
+        <path d="M124 48c10-28 32-38 42-24 7 10-3 22-14 14" fill="none" stroke="#5EB57A" stroke-width="2.5" stroke-linecap="round"/>
+
+
+
+        <path d="M24 142c-8-40 16-94 76-94s84 54 76 94c-10 44-32 76-76 76s-66-32-76-76z" fill="#7D4927" stroke="#462511" stroke-width="3.2"/>
+
+        <g fill="#9A5B32" stroke="#4F2B13" stroke-width="2.4" stroke-linejoin="round">
+
+          <path d="M34 114q24-18 46 2-20 22-46-2z"/>
+
+          <path d="M166 114q-24-18-46 2 20 22 46-2z"/>
+
+          <path d="M26 146q26-14 48 6-22 22-48-6z"/>
+
+          <path d="M174 146q-26-14-48 6 22 22 48-6z"/>
+
+          <path d="M58 64q42-22 84 0-42 26-84 0z"/>
+
+        </g>
+
+
+
+        <path d="M40 144c0-54 24-92 60-92s60 38 60 92c0 46-22 76-60 76s-60-30-60-76z" fill="url(#c-clay)" stroke="#5E2810" stroke-width="3.2"/>
+
+        <path d="M64 78c18-16 54-16 72 0" fill="none" stroke="rgba(255,235,210,.55)" stroke-width="5" stroke-linecap="round"/>
+
+
+
+        <ellipse cx="100" cy="176" rx="40" ry="34" fill="#FAF0DA" stroke="#B88356" stroke-width="2.4"/>
+
+        <path d="M84 156q16-7 32 0" fill="none" stroke="#D7BD95" stroke-width="3" stroke-linecap="round"/>
+
+
+
+        <ellipse cx="62" cy="214" rx="22" ry="12" fill="#A64B21" stroke="#5E2810" stroke-width="3"/>
+
+        <ellipse cx="138" cy="214" rx="22" ry="12" fill="#A64B21" stroke="#5E2810" stroke-width="3"/>
+
+
+
+        <path d="M68 102q10-8 20-2" fill="none" stroke="#5E2810" stroke-width="3.5" stroke-linecap="round"/>
+
+        <path d="M132 102q-10-8-20-2" fill="none" stroke="#5E2810" stroke-width="3.5" stroke-linecap="round"/>
+
+        <ellipse cx="75" cy="118" rx="10" ry="12" fill="#1B2A21"/>
+
+        <ellipse cx="125" cy="118" rx="10" ry="12" fill="#1B2A21"/>
+
+        <circle cx="71" cy="113" r="4" fill="#FFFFFF"/><circle cx="78" cy="122" r="2" fill="#FFFFFF"/>
+
+        <circle cx="121" cy="113" r="4" fill="#FFFFFF"/><circle cx="128" cy="122" r="2" fill="#FFFFFF"/>
+
+        <ellipse cx="56" cy="134" rx="9" ry="5.5" fill="#E3815B" opacity=".78"/>
+
+        <ellipse cx="144" cy="134" rx="9" ry="5.5" fill="#E3815B" opacity=".78"/>
+
+        <path d="M88 134q12 13 24 0" fill="#7D2912" stroke="#5E2810" stroke-width="2.8" stroke-linecap="round"/>
+
+        <path d="M94 139q6 5 12 0" fill="#E88B6F"/>
+
+
+
+        <path d="M46 154c-14 6-16 24 0 28 12 3 26-2 32-12" fill="#CC6A39" stroke="#5E2810" stroke-width="3" stroke-linecap="round"/>
+
+        <path d="M154 154c14 6 16 24 0 28-12 3-26-2-32-12" fill="#CC6A39" stroke="#5E2810" stroke-width="3" stroke-linecap="round"/>
+
+        <circle cx="100" cy="168" r="16" fill="url(#c-amber)" stroke="#8A4B0E" stroke-width="2.6"/>
+
+        <ellipse cx="95" cy="162" rx="4.5" ry="3" fill="#FFFDF7" opacity=".82"/>
+
+      </g>
+
+
+
+      <g transform="translate(242 98)">
+
+        <polygon points="18,0 23,13 36,18 23,23 18,36 13,23 0,18 13,13" fill="#FDE396" stroke="#B84A14" stroke-width="2.2" stroke-linejoin="round"/>
+
+      </g>
+
+    </svg>
+
+    <span class="chip-tl">솔껍질 도치</span>
+
+    <span class="chip-tr">톡! 1번 성공</span>
+
+  </div>
+
+
+
+  <div class="card catch-box">
+
+    <div class="catch-txt">세 번 톡톡톡, 반갑게 인사해 주세요</div>
+
+    <div class="taps">
+
+      <div class="tap-dots" aria-label="터치 3번 중 1번 완료">
+
+        <span class="tap hit" aria-label="1번 완료"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4.2 4.2L18 8.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+
+        <span class="tap next">2</span>
+
+        <span class="tap wait">3</span>
+
+      </div>
+
+      <span class="tap-stat">1 / 3번 터치</span>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri mt-auto">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#FDECC8" stroke-width="2.2" stroke-dasharray="5 3"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg>
+
+    톡톡 누르기 (2번 남음)
+
+  </button>
+
+</div>
+
+</section>
+
+
+
+<section class="screen" data-name="은행">
+
+<svg class="awning" viewBox="0 0 360 18" aria-hidden="true">
+
+<path d="M0 0h360v9c-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0-9 9-21 9-30 0z" fill="#1F6E43"/>
+
+<path d="M30 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0zm60 0h30v9c-9 9-21 9-30 0z" fill="#ECE2C6"/>
+
+<path d="M0 9c9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0 9 9 21 9 30 0" fill="none" stroke="#134A2C" stroke-width="1.8"/>
+
+</svg>
+
+<div class="wrap">
+
+  <header class="sign">
+
+    <div class="sign-l"><span class="nail"></span><span class="sign-title">솔잎 꼬마 은행</span></div>
+
+    <div class="sign-r">
+
+      <span class="sign-pill">
+
+        <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2.5" fill="#FDECC8"/><path d="M6.8 9V6.8a3.2 3.2 0 0 1 6.4 0V9" fill="none" stroke="#FDECC8" stroke-width="2" stroke-linecap="round"/></svg>
+
+        부모 승인
+
+      </span>
+
+      <span class="nail"></span>
+
+    </div>
+
+  </header>
+
+
+
+  <div class="passbook">
+
+    <div class="ledger">
+
+      <div class="pb-top">
+
+        <div>
+
+          <div class="pb-lbl">용사의 실 꿰맨 초록 통장</div>
+
+          <div class="pb-bal">3,060원</div>
+
+        </div>
+
+        <svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="솔잎 은행 원형 밀랍 도장" style="flex-shrink:0">
+
+          <path d="M34 3c4 0 6 4 10 5s8-1 11 2 1 7 2 11 5 6 5 10-4 6-5 10 1 8-2 11-7 1-11 2-6 5-10 5-6-4-10-5-8 1-11-2-1-7-2-11-5-6-5-10 4-6 5-10-1-8 2-11 7-1 11-2 6-5 10-5z" fill="#B84A14" stroke="#7A2D08" stroke-width="2"/>
+
+          <circle cx="34" cy="34" r="21" fill="#C95922" stroke="#F7D7BE" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+          <path d="M34 19l9 15h-5l6 10H24l6-10h-5z" fill="#FFF6DF"/>
+
+          <rect x="32.2" y="43" width="3.6" height="6" rx="1.2" fill="#FFF6DF"/>
+
+        </svg>
+
+      </div>
+
+
+
+      <div class="pb-goal">
+
+        <div class="pb-grow">
+
+          <span class="pb-gname">목표 · 카드 한 상자</span>
+
+          <span class="pb-gpct">25%</span>
+
+        </div>
+
+        <div class="track" aria-label="저축 목표 25%">
+
+          <div class="fill" style="width:25%"></div>
+
+        </div>
+
+        <div class="pb-gsub">
+
+          <span>지금 3,060원</span>
+
+          <span>목표 12,000원</span>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="interest">
+
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="13" r="8" fill="#E8B95B" stroke="#8A5714" stroke-width="2"/><path d="M12 9v8M9 13h6" stroke="#FFFDF7" stroke-width="2" stroke-linecap="round"/></svg>
+
+        <span>그대로 두면 일요일에 <b>60원</b> 더 넣어 드려요</span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card slip">
+
+    <div class="slip-top">
+
+      <span class="slip-title">입금 전표</span>
+
+      <span class="slip-wallet">지갑 900원 중</span>
+
+    </div>
+
+    <div class="slip-amt">
+
+      <span class="slip-k">입금할 돈</span>
+
+      <span class="slip-v">+500원</span>
+
+    </div>
+
+    <div class="slip-after">
+
+      <span>맡긴 뒤 통장 잔액</span>
+
+      <b>3,560원</b>
+
+    </div>
+
+    <div class="lock-note">
+
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0"><rect x="4" y="9" width="12" height="9" rx="2.5" fill="#D9D0B8" stroke="#475A4E" stroke-width="1.8"/><path d="M6.8 9V6.8a3.2 3.2 0 0 1 6.4 0V9" fill="none" stroke="#475A4E" stroke-width="1.8" stroke-linecap="round"/></svg>
+
+      <span>출금은 부모님 승인 자물쇠로 안전하게 지켜요</span>
+
+    </div>
+
+  </div>
+
+
+
+  <button type="button" class="btn-pri mt-auto">
+
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0c0 2-1.2 3.2-1.2 5.2H10.2C10.2 8.2 9 7 9 5z" fill="#FDECC8"/><rect x="5" y="11" width="14" height="5" rx="2" fill="#FFFDF7"/><rect x="4" y="17.5" width="16" height="2.6" rx="1.3" fill="#FDECC8"/></svg>
+
+    통장에 도장 쾅!
+
+  </button>
+
+</div>
+
+</section>
+
+
+
+</body>
+
+</html>

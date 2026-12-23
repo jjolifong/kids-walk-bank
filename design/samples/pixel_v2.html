@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>비피와 걷기 모험</title>
+
+<style>
+
+*{box-sizing:border-box;border-radius:0}
+
+body{margin:0;background:transparent;font-family:system-ui,"Malgun Gothic",sans-serif;color:#1D2B3A;word-break:keep-all}
+
+.defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+
+.screen{display:block;width:360px;height:780px;overflow:hidden;position:relative;background:#FFF9E8;border:2px solid #1D2B3A;color:#1D2B3A}
+
+.shell{display:flex;flex-direction:column;height:100%;padding:12px 14px 14px;gap:10px}
+
+.px{shape-rendering:crispEdges}
+
+.ico{display:block;flex-shrink:0}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:4px 10px;background:#FFFFFF;border:2px solid #1D2B3A;box-shadow:3px 3px 0 #1D2B3A}
+
+.top-l,.top-r{display:flex;align-items:center;gap:6px}
+
+.top-title{font-size:19px;font-weight:900;line-height:1.1;letter-spacing:-.3px}
+
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:2px solid #1D2B3A;font-size:15px;font-weight:900;line-height:1.15;background:#FFF9E8;color:#1D2B3A;white-space:nowrap}
+
+.pill.sky{background:#1668A8;color:#FFFFFF}
+
+.pill.green{background:#1A7434;color:#FFFFFF}
+
+.pill.gold{background:#FFD43B;color:#1D2B3A}
+
+.pill.soft-green{background:#E7F9E9;color:#1A7434;border-color:#1A7434}
+
+.pill.soft-sky{background:#E6F6FF;color:#1668A8;border-color:#1668A8}
+
+.card{background:#FFFFFF;border:2px solid #1D2B3A;box-shadow:3px 3px 0 #1D2B3A}
+
+.row2{display:flex;gap:10px}
+
+.row2>*{flex:1;min-width:0}
+
+.money-card{padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+.money-meta{display:flex;flex-direction:column;gap:1px}
+
+.money-lbl{font-size:15px;font-weight:800;color:#4A5C6E;line-height:1.1}
+
+.money-val{font-size:20px;font-weight:900;line-height:1.15;letter-spacing:-.4px;color:#1D2B3A}
+
+.money-val.green{color:#1A7434}
+
+.scene-box{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+
+.scene-svg{display:block;width:100%;height:100%;flex:1}
+
+.goal-card{padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:#FFFFFF}
+
+.goal-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.goal-txt{margin:0;font-size:19px;font-weight:900;line-height:1.28;color:#1D2B3A}
+
+.btn{appearance:none;font:inherit;min-height:56px;padding:8px 12px;border:2px solid #1D2B3A;box-shadow:0 4px 0 #1D2B3A;display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:900;line-height:1.1;cursor:pointer;background:#FFFFFF;color:#1D2B3A}
+
+.btn-hero{min-height:64px;background:#C84308;color:#FFFFFF;font-size:22px;box-shadow:inset 0 6px 0 #FF7A29,0 4px 0 #1D2B3A}
+
+.btn-quiet{min-height:58px;background:#FFF9E8;color:#1D2B3A;border:2px solid #4A5C6E;box-shadow:0 2px 0 #4A5C6E;font-size:17px;font-weight:800}
+
+.btn-locked{min-height:58px;background:#F2ECDC;color:#4A5C6E;border:2px dashed #4A5C6E;box-shadow:none;font-size:17px;font-weight:800}
+
+.nav3{display:flex;gap:8px}
+
+.nav3 .btn{flex:1;min-width:0;flex-direction:column;gap:3px;padding:6px 4px;min-height:62px}
+
+.nav-row{display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;font-weight:900;line-height:1.1}
+
+.nav-sub{font-size:15px;font-weight:800;color:#4A5C6E;line-height:1.1}
+
+/* Screen 2: Walking */
+
+.walk-board{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#FFFFFF}
+
+.next-banner{padding:10px 12px 8px;background:#FFF9E8;border-bottom:2px solid #1D2B3A;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.next-left{display:flex;flex-direction:column;gap:2px}
+
+.next-lbl{font-size:16px;font-weight:800;color:#4A5C6E;line-height:1.1}
+
+.next-num{font-size:38px;font-weight:900;line-height:1;letter-spacing:-1px;color:#1D2B3A}
+
+.next-num span{color:#C84308}
+
+.pace-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:#E7F9E9;border:2px solid #1A7434;color:#1A7434;font-size:16px;font-weight:900;line-height:1.2;text-align:right}
+
+.path-wrap{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+
+.path-svg{display:block;width:100%;height:100%;flex:1}
+
+.walk-bar-wrap{padding:6px 10px 8px;background:#FFFFFF;border-top:2px solid #1D2B3A;display:flex;align-items:center;gap:8px}
+
+.bar-track{flex:1;height:16px;background:#FFF9E8;border:2px solid #1D2B3A;position:relative;overflow:hidden}
+
+.bar-fill{height:100%;background:#54C45E;border-right:2px solid #1D2B3A}
+
+.bar-ticks{position:absolute;inset:0;display:flex}
+
+.bar-ticks i{flex:1;border-right:2px dashed rgba(29,43,58,.28)}
+
+.bar-ticks i:last-child{border-right:none}
+
+.bar-txt{font-size:15px;font-weight:900;color:#1D2B3A;white-space:nowrap}
+
+.slots-card{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+
+.slots-hd{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:900;color:#4A5C6E}
+
+.slots-grid{display:flex;gap:8px}
+
+.fslot{flex:1;height:66px;border:2px solid #1D2B3A;background:#FFF9E8;position:relative;display:flex;align-items:center;justify-content:center}
+
+.fslot.met{background:#E7F9E9;border-color:#1A7434;box-shadow:2px 2px 0 #1A7434}
+
+.fslot.now{background:#FFF3C4;border-color:#C84308;box-shadow:2px 2px 0 #C84308}
+
+.fslot.next{background:#E6F6FF;border:2px dashed #4A5C6E}
+
+.fslot-tag{position:absolute;top:2px;left:3px;font-size:15px;font-weight:900;line-height:1;color:#1D2B3A}
+
+.fslot-mark{position:absolute;bottom:2px;right:3px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;line-height:1}
+
+.fslot.met .fslot-mark{background:#1A7434;color:#FFFFFF}
+
+.fslot.now .fslot-mark{background:#C84308;color:#FFFFFF}
+
+.speech{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#FFFFFF;border:2px solid #1D2B3A;box-shadow:3px 3px 0 #1D2B3A}
+
+.speech-txt{margin:0;font-size:18px;font-weight:900;line-height:1.3;color:#1D2B3A}
+
+.walk-util{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.walk-util .btn-quiet{flex:1;min-height:56px}
+
+.btn-quit{appearance:none;font:inherit;min-height:56px;padding:0 2px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+
+.quit-chip{display:inline-flex;align-items:center;gap:4px;padding:7px 10px;border:2px dashed #4A5C6E;background:#FFF9E8;color:#4A5C6E;font-size:15px;font-weight:800;line-height:1.1}
+
+/* Screen 3: Catch */
+
+.catch-stage{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:3px solid #1D2B3A;box-shadow:4px 4px 0 #1D2B3A;background:#E6F6FF}
+
+.catch-bar{padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#FFFFFF}
+
+.catch-hd{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900}
+
+.catch-hd .cnt{font-size:18px;color:#C84308}
+
+.stars3{display:flex;gap:8px}
+
+.star-slot{flex:1;height:46px;border:2px solid #1D2B3A;display:flex;align-items:center;justify-content:center;gap:5px;font-size:17px;font-weight:900;background:#FFF9E8;color:#4A5C6E}
+
+.star-slot.done{background:#FFD43B;color:#1D2B3A;box-shadow:2px 2px 0 #1D2B3A}
+
+.star-slot.next{background:#FFFFFF;color:#C84308;border:2px dashed #C84308}
+
+.star-slot.wait{border:2px dashed #4A5C6E}
+
+/* Screen 4: Clear */
+
+.win-banner{padding:10px 12px;background:#FFD43B;border:2px solid #1D2B3A;box-shadow:3px 3px 0 #1D2B3A;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+
+.win-sub{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;background:#1A7434;color:#FFFFFF;font-size:15px;font-weight:900;border:2px solid #1D2B3A}
+
+.win-title{margin:0;font-size:22px;font-weight:900;line-height:1.2;color:#1D2B3A;letter-spacing:-.4px}
+
+.party-card{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+
+.crew-strip{padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFFFFF}
+
+.crew-l{display:flex;flex-direction:column;gap:2px}
+
+.crew-title{font-size:18px;font-weight:900;line-height:1.2;color:#1D2B3A}
+
+.crew-sub{font-size:15px;font-weight:800;color:#4A5C6E;line-height:1.15}
+
+/* Screen 5: Bank */
+
+.bank-goal{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#FFFFFF}
+
+.bank-goal-hd{padding:9px 12px;background:#FFF9E8;border-bottom:2px solid #1D2B3A;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.bank-goal-name{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:900;color:#1D2B3A}
+
+.bank-art-wrap{flex:1;min-height:0;display:flex}
+
+.bank-prog{padding:10px 12px;border-top:2px solid #1D2B3A;background:#FFFFFF;display:flex;flex-direction:column;gap:7px}
+
+.bank-nums{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+
+.bank-now{font-size:28px;font-weight:900;line-height:1;color:#1A7434;letter-spacing:-.6px}
+
+.bank-max{font-size:17px;font-weight:800;color:#4A5C6E}
+
+.bank-bar{height:20px;background:#FFF9E8;border:2px solid #1D2B3A;position:relative;display:flex}
+
+.bank-bar-fill{width:25%;height:100%;background:#FFD43B;border-right:2px solid #1D2B3A;box-shadow:inset 0 -5px 0 #FF7A29}
+
+.interest-card{padding:10px 12px;background:#E6F6FF;border:2px solid #1668A8;box-shadow:3px 3px 0 #1668A8;display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;color:#1D2B3A;line-height:1.25}
+
+.deposit-card{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFFFFF}
+
+.dep-l{display:flex;flex-direction:column;gap:2px}
+
+.dep-lbl{font-size:16px;font-weight:800;color:#4A5C6E;line-height:1.1}
+
+.dep-amt{font-size:30px;font-weight:900;line-height:1.05;color:#1A7434;letter-spacing:-.5px}
+
+.dep-sub{font-size:15px;font-weight:800;color:#4A5C6E;line-height:1.1}
+
+.stamp-wrap{transform:rotate(-6deg);flex-shrink:0}
+
+
+/* 비교 화면용 배치 · 그림 위아래 여백을 하늘색과 땅색으로 채움 */
+[data-name="홈"] .scene-svg,[data-name="걷기"] .path-svg{background:linear-gradient(#5BC4F5 50%,#FFF2C6 50%)}
+[data-name="잡기"] .scene-svg{background:linear-gradient(#5BC4F5 50%,#7CE083 50%)}
+[data-name="은행"] .scene-svg{background:linear-gradient(#FFF9E8 50%,#FFE7A8 50%)}
+html,body{margin:0!important;padding:0!important;background:transparent!important}
+body{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:24px!important;width:1896px}
+.screen{flex:0 0 360px;margin:0!important}
+</style>
+
+</head>
+
+<body>
+
+
+
+<svg class="defs px" aria-hidden="true">
+
+  <defs>
+
+    <!-- Creature 1: Sun-Drop "포롱" (round yellow body, top star sprout, 2 big eyes) -->
+
+    <symbol id="c1" viewBox="0 0 24 24">
+
+      <path fill="#1D2B3A" d="M11 1h2v1h1v2h-1v2h2v1h2v1h1v1h1v8h-1v1h-1v1h-2v1h1v2h-3v-2h-4v2H7v-2h1v-1H6v-1H5v-1H4V9h1V8h1V7h2V6h2V4H9V2h1V1z"/>
+
+      <rect x="11" y="2" width="2" height="2" fill="#FFD43B"/>
+
+      <rect x="10" y="3" width="4" height="1" fill="#FF7A29"/>
+
+      <rect x="11" y="4" width="2" height="2" fill="#FF7A29"/>
+
+      <path fill="#FFD43B" d="M8 7h8v1h2v1h1v8h-1v1h-2v1H8v-1H6v-1H5V9h1V8h2z"/>
+
+      <rect x="7" y="8" width="4" height="2" fill="#FFF9E8"/>
+
+      <rect x="8" y="15" width="8" height="3" fill="#FFF9E8"/>
+
+      <rect x="7" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="15" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="7" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="15" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="5" y="14" width="2" height="1" fill="#FF7A29"/>
+
+      <rect x="17" y="14" width="2" height="1" fill="#FF7A29"/>
+
+      <path fill="#1D2B3A" d="M10 14h1v1h2v-1h1v1h-1v1h-2v-1h-1z"/>
+
+      <rect x="8" y="20" width="2" height="1" fill="#FF7A29"/>
+
+      <rect x="14" y="20" width="2" height="1" fill="#FF7A29"/>
+
+    </symbol>
+
+
+
+    <!-- Creature 2: Leaf-Mochi "몽글" (round green mochi body, twin leaves + yellow bud, 2 big eyes) -->
+
+    <symbol id="c2" viewBox="0 0 24 24">
+
+      <path fill="#1D2B3A" d="M10 1h4v2h3v1h1v2h-2v1h2v1h1v1h1v8h-1v1h-1v1h-2v1h1v2h-3v-2h-4v2H6v-2h1v-1H5v-1H4v-1H3V9h1V8h1V7h2V6H5V4h1V3h3V1z"/>
+
+      <rect x="11" y="2" width="2" height="2" fill="#FFD43B"/>
+
+      <rect x="6" y="4" width="4" height="2" fill="#54C45E"/>
+
+      <rect x="14" y="4" width="4" height="2" fill="#54C45E"/>
+
+      <rect x="11" y="5" width="2" height="2" fill="#1A7434"/>
+
+      <path fill="#54C45E" d="M7 8h10v1h2v1h1v7h-1v1h-2v1H7v-1H5v-1H4v-7h1V9h2z"/>
+
+      <rect x="7" y="9" width="4" height="2" fill="#FFF9E8" opacity=".6"/>
+
+      <rect x="6" y="17" width="12" height="2" fill="#1A7434"/>
+
+      <rect x="8" y="16" width="8" height="2" fill="#FFF9E8"/>
+
+      <rect x="7" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="15" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="7" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="15" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="5" y="14" width="2" height="1" fill="#FF7A29"/>
+
+      <rect x="17" y="14" width="2" height="1" fill="#FF7A29"/>
+
+      <path fill="#1D2B3A" d="M10 14h1v1h2v-1h1v1h-1v1h-2v-1h-1z"/>
+
+      <rect x="7" y="20" width="2" height="1" fill="#FFD43B"/>
+
+      <rect x="15" y="20" width="2" height="1" fill="#FFD43B"/>
+
+    </symbol>
+
+
+
+    <!-- Creature 3: Sky-Puff "퐁이" (round sky-blue body, floating bubble crown, 2 big eyes) -->
+
+    <symbol id="c3" viewBox="0 0 24 24">
+
+      <path fill="#1D2B3A" d="M10 1h4v1h1v3h-1v1h-4V5H9V2h1V1zm6 2h2v2h-2V3zM8 7h8v1h2v1h1v1h1v7h-1v1h-1v1h-2v1h1v2h-3v-2h-4v2H7v-2h1v-1H6v-1H5v-1H4v-7h1V9h1V8h2V7z"/>
+
+      <rect x="10" y="2" width="4" height="3" fill="#5BC4F5"/>
+
+      <rect x="11" y="2" width="1" height="1" fill="#FFFFFF"/>
+
+      <path fill="#5BC4F5" d="M8 8h8v1h2v1h1v7h-1v1h-2v1H8v-1H6v-1H5v-7h1V9h2z"/>
+
+      <rect x="7" y="9" width="3" height="2" fill="#FFFFFF"/>
+
+      <rect x="7" y="17" width="10" height="2" fill="#1668A8"/>
+
+      <rect x="8" y="15" width="8" height="3" fill="#FFF9E8"/>
+
+      <rect x="7" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="15" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="7" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="15" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="5" y="14" width="2" height="1" fill="#FF7A29"/>
+
+      <rect x="17" y="14" width="2" height="1" fill="#FF7A29"/>
+
+      <path fill="#1D2B3A" d="M10 14h1v1h2v-1h1v1h-1v1h-2v-1h-1z"/>
+
+      <rect x="8" y="20" width="2" height="1" fill="#1668A8"/>
+
+      <rect x="14" y="20" width="2" height="1" fill="#1668A8"/>
+
+    </symbol>
+
+
+
+    <!-- Creature 4: Star-Bell "또링" (round orange body, yellow bell-cap, 2 big eyes) -->
+
+    <symbol id="c4" viewBox="0 0 24 24">
+
+      <path fill="#1D2B3A" d="M11 1h2v2h3v1h2v2h1v3h1v8h-1v1h-1v1h-2v1h1v2h-3v-2h-4v2H7v-2h1v-1H6v-1H5v-1H4V9h1V6h1V4h2V3h3V1z"/>
+
+      <rect x="11" y="2" width="2" height="1" fill="#FFD43B"/>
+
+      <path fill="#FFD43B" d="M8 4h8v1h2v3H6V5h2z"/>
+
+      <rect x="9" y="5" width="3" height="1" fill="#FFF9E8"/>
+
+      <path fill="#FF7A29" d="M6 9h12v1h1v7h-1v1h-2v1H8v-1H6v-1H5v-7h1z"/>
+
+      <rect x="8" y="15" width="8" height="3" fill="#FFF9E8"/>
+
+      <rect x="7" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="15" y="11" width="2" height="3" fill="#1D2B3A"/>
+
+      <rect x="7" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="15" y="11" width="1" height="1" fill="#FFFFFF"/>
+
+      <rect x="5" y="14" width="2" height="1" fill="#FFD43B"/>
+
+      <rect x="17" y="14" width="2" height="1" fill="#FFD43B"/>
+
+      <path fill="#1D2B3A" d="M10 14h1v1h2v-1h1v1h-1v1h-2v-1h-1z"/>
+
+      <rect x="8" y="20" width="2" height="1" fill="#FFD43B"/>
+
+      <rect x="14" y="20" width="2" height="1" fill="#FFD43B"/>
+
+    </symbol>
+
+
+
+    <!-- Shadow silhouettes with '?' for unmet slots 3 & 4 -->
+
+    <symbol id="c3-q" viewBox="0 0 24 24">
+
+      <path fill="#3A5168" d="M10 1h4v1h1v3h-1v1h-4V5H9V2h1V1zm6 2h2v2h-2V3zM8 7h8v1h2v1h1v1h1v7h-1v1h-1v1h-2v1h1v2h-3v-2h-4v2H7v-2h1v-1H6v-1H5v-1H4v-7h1V9h1V8h2V7z"/>
+
+      <path fill="#FFD43B" d="M9 10h6v3h-2v1h-2v-2h2v-1h-2v1H9zm2 5h2v2h-2z"/>
+
+    </symbol>
+
+    <symbol id="c4-q" viewBox="0 0 24 24">
+
+      <path fill="#3A5168" d="M11 1h2v2h3v1h2v2h1v3h1v8h-1v1h-1v1h-2v1h1v2h-3v-2h-4v2H7v-2h1v-1H6v-1H5v-1H4V9h1V6h1V4h2V3h3V1z"/>
+
+      <path fill="#FFD43B" d="M9 10h6v3h-2v1h-2v-2h2v-1h-2v1H9zm2 5h2v2h-2z"/>
+
+    </symbol>
+
+
+
+    <!-- Hero kid front (용사) -->
+
+    <symbol id="hero-front" viewBox="0 0 24 28">
+
+      <path fill="#1D2B3A" d="M7 1h10v2h2v4h1v2h-2v4h-1v1h2v4h-2v4h-1v5h-4v-4h-2v4H6v-5H5v-4H3v-4h2v-1H4V9H3V7h2V3h2V1z"/>
+
+      <!-- Orange sun cap -->
+
+      <path fill="#FF7A29" d="M7 2h10v2h2v3H5V4h2z"/>
+
+      <rect x="11" y="3" width="2" height="2" fill="#FFD43B"/>
+
+      <rect x="5" y="7" width="14" height="1" fill="#C84308"/>
+
+      <!-- Face -->
+
+      <rect x="6" y="8" width="12" height="5" fill="#FFF2D6"/>
+
+      <rect x="8" y="9" width="2" height="2" fill="#1D2B3A"/>
+
+      <rect x="14" y="9" width="2" height="2" fill="#1D2B3A"/>
+
+      <rect x="7" y="11" width="1" height="1" fill="#FF7A29"/>
+
+      <rect x="16" y="11" width="1" height="1" fill="#FF7A29"/>
+
+      <rect x="11" y="11" width="2" height="1" fill="#1D2B3A"/>
+
+      <!-- Sky blue hoodie & arms -->
+
+      <rect x="6" y="14" width="12" height="6" fill="#5BC4F5"/>
+
+      <rect x="10" y="15" width="4" height="3" fill="#FFD43B"/>
+
+      <rect x="4" y="15" width="2" height="3" fill="#5BC4F5"/>
+
+      <rect x="18" y="15" width="2" height="3" fill="#5BC4F5"/>
+
+      <!-- Pants & sneakers -->
+
+      <rect x="7" y="20" width="10" height="3" fill="#1668A8"/>
+
+      <rect x="7" y="24" width="3" height="2" fill="#FF7A29"/>
+
+      <rect x="14" y="24" width="3" height="2" fill="#FF7A29"/>
+
+    </symbol>
+
+
+
+    <!-- Hero kid walking right (side-view) -->
+
+    <symbol id="hero-walk" viewBox="0 0 24 28">
+
+      <path fill="#1D2B3A" d="M7 1h9v2h2v3h3v3h-3v4h-1v1h2v4h-2v3h2v4h-4v-3h-3v1h-2v3H6v-4h2v-2H6v-4H4v-4h2V8H5V4h2V1z"/>
+
+      <!-- Backpack -->
+
+      <rect x="5" y="14" width="3" height="6" fill="#FFD43B"/>
+
+      <!-- Cap facing right -->
+
+      <path fill="#FF7A29" d="M7 2h9v2h2v3H6V4h1z"/>
+
+      <rect x="14" y="6" width="6" height="2" fill="#C84308"/>
+
+      <rect x="13" y="3" width="2" height="2" fill="#FFD43B"/>
+
+      <!-- Face right -->
+
+      <rect x="8" y="8" width="9" height="5" fill="#FFF2D6"/>
+
+      <rect x="7" y="8" width="2" height="4" fill="#1D2B3A"/>
+
+      <rect x="14" y="9" width="2" height="2" fill="#1D2B3A"/>
+
+      <rect x="13" y="11" width="1" height="1" fill="#FF7A29"/>
+
+      <rect x="15" y="11" width="2" height="1" fill="#1D2B3A"/>
+
+      <!-- Body & swinging arm -->
+
+      <rect x="8" y="14" width="8" height="6" fill="#5BC4F5"/>
+
+      <rect x="14" y="15" width="4" height="2" fill="#5BC4F5"/>
+
+      <!-- Striding legs -->
+
+      <rect x="8" y="20" width="8" height="2" fill="#1668A8"/>
+
+      <rect x="7" y="23" width="3" height="2" fill="#FF7A29"/>
+
+      <rect x="15" y="22" width="3" height="2" fill="#FF7A29"/>
+
+    </symbol>
+
+
+
+    <!-- Coin icon -->
+
+    <symbol id="ico-coin" viewBox="0 0 16 16">
+
+      <path fill="#1D2B3A" d="M5 1h6v1h2v2h1v8h-1v2h-2v1H5v-1H3v-2H2V4h1V2h2z"/>
+
+      <path fill="#FFD43B" d="M5 2h6v1h2v10h-2v1H5v-1H3V3h2z"/>
+
+      <rect x="5" y="3" width="2" height="2" fill="#FFF9E8"/>
+
+      <rect x="7" y="5" width="2" height="6" fill="#C84308"/>
+
+    </symbol>
+
+
+
+    <!-- Bank icon -->
+
+    <symbol id="ico-bank" viewBox="0 0 16 16">
+
+      <path fill="#1D2B3A" d="M7 1h2v1h2v1h2v1h2v3h-1v6h1v2H1v-2h1V7H1V4h2V3h2V2h2z"/>
+
+      <path fill="#54C45E" d="M3 5h10V4h-2V3H5v1H3z"/>
+
+      <rect x="3" y="7" width="10" height="6" fill="#FFF9E8"/>
+
+      <rect x="4" y="8" width="2" height="4" fill="#1A7434"/>
+
+      <rect x="7" y="8" width="2" height="4" fill="#1A7434"/>
+
+      <rect x="10" y="8" width="2" height="4" fill="#1A7434"/>
+
+      <rect x="2" y="13" width="12" height="1" fill="#FFD43B"/>
+
+    </symbol>
+
+
+
+    <!-- Star icon -->
+
+    <symbol id="ico-star" viewBox="0 0 16 16">
+
+      <path fill="#1D2B3A" d="M7 1h2v3h2v1h4v2h-2v2h-1v2h1v4h-3v-1H8v-1H6v1H3v-4h1V9H3V7H1V5h4V4h2z"/>
+
+      <path fill="#FFD43B" d="M7 2h2v3h5v2h-3v3h1v4h-3v-2H7v2H4v-4h1V7H2V5h5z"/>
+
+    </symbol>
+
+  </defs>
+
+</svg>
+
+
+
+<!-- 1. 홈 -->
+
+<section class="screen" data-name="홈">
+
+  <div class="shell">
+
+    <div class="topbar">
+
+      <div class="top-l">
+
+        <svg class="ico px" width="24" height="24" viewBox="0 0 16 16" aria-hidden="true">
+
+          <path fill="#1D2B3A" d="M4 2h8v2h2v5h1v2H2V9h1V4h1z"/>
+
+          <path fill="#FF7A29" d="M4 3h8v2h1v4H3V5h1z"/>
+
+          <rect x="7" y="4" width="2" height="2" fill="#FFD43B"/>
+
+          <rect x="3" y="9" width="11" height="1" fill="#C84308"/>
+
+        </svg>
+
+        <span class="top-title">용사</span>
+
+      </div>
+
+      <div class="top-r">
+
+        <span class="pill gold">
+
+          <svg class="ico px" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-star"/></svg>
+
+          친구 7마리
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="row2">
+
+      <div class="card money-card">
+
+        <div class="money-meta">
+
+          <span class="money-lbl">지갑</span>
+
+          <span class="money-val">900원</span>
+
+        </div>
+
+        <svg class="ico px" width="28" height="28" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-coin"/></svg>
+
+      </div>
+
+      <div class="card money-card">
+
+        <div class="money-meta">
+
+          <span class="money-lbl">은행</span>
+
+          <span class="money-val green">3,060원</span>
+
+        </div>
+
+        <svg class="ico px" width="28" height="28" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-bank"/></svg>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="card scene-box">
+
+      <svg class="scene-svg px" viewBox="0 0 328 342" preserveAspectRatio="xMidYMid meet" aria-label="햇살 가득한 들판에서 출발을 준비하는 용사와 비피, 그리고 숨어 있는 친구">
+
+        <!-- Sunny sky -->
+
+        <rect width="328" height="342" fill="#5BC4F5"/>
+
+        <rect y="96" width="328" height="84" fill="#99DEFF"/>
+
+        <rect y="160" width="328" height="58" fill="#D4F2FF"/>
+
+        <!-- Pixel Sun -->
+
+        <g fill="#FFD43B">
+
+          <rect x="252" y="18" width="44" height="44"/>
+
+          <rect x="266" y="4" width="16" height="10"/>
+
+          <rect x="266" y="66" width="16" height="10"/>
+
+          <rect x="238" y="32" width="10" height="16"/>
+
+          <rect x="300" y="32" width="10" height="16"/>
+
+          <rect x="242" y="10" width="10" height="10"/>
+
+          <rect x="296" y="10" width="10" height="10"/>
+
+          <rect x="242" y="60" width="10" height="10"/>
+
+          <rect x="296" y="60" width="10" height="10"/>
+
+        </g>
+
+        <rect x="260" y="26" width="28" height="28" fill="#FFF9E8"/>
+
+        <!-- Fluffy pixel clouds -->
+
+        <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2" d="M22 44h40v-12h28v12h16v18H22z"/>
+
+        <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2" d="M158 76h24v-10h24v10h12v14h-60z"/>
+
+        <!-- Rolling grass hills -->
+
+        <path fill="#54C45E" stroke="#1D2B3A" stroke-width="2" d="M-4 214h72v-16h64v12h74v-20h66v16h60v140H-4z"/>
+
+        <path fill="#1A7434" d="M0 242h96v-10h86v12h82v-12h64v110H0z"/>
+
+        <!-- Sunlit cream meadow path -->
+
+        <rect x="0" y="254" width="328" height="88" fill="#FFF2C6"/>
+
+        <rect x="0" y="254" width="328" height="4" fill="#1D2B3A"/>
+
+        <rect x="0" y="258" width="328" height="8" fill="#FFD43B"/>
+
+        <!-- Pixel flowers -->
+
+        <g>
+
+          <rect x="20" y="236" width="4" height="18" fill="#1A7434"/>
+
+          <rect x="16" y="228" width="12" height="10" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+          <rect x="20" y="231" width="4" height="4" fill="#FF7A29"/>
+
+          <rect x="296" y="238" width="4" height="16" fill="#1A7434"/>
+
+          <rect x="292" y="230" width="12" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+          <rect x="296" y="233" width="4" height="4" fill="#FFD43B"/>
+
+        </g>
+
+        <!-- Ground shadows -->
+
+        <rect x="30" y="286" width="72" height="10" fill="#1D2B3A" opacity=".16"/>
+
+        <rect x="116" y="284" width="66" height="10" fill="#1D2B3A" opacity=".16"/>
+
+        <rect x="220" y="274" width="76" height="10" fill="#1D2B3A" opacity=".16"/>
+
+
+
+        <!-- Hero Kid (용사) -->
+
+        <use href="#hero-front" x="18" y="182" width="96" height="112"/>
+
+
+
+        <!-- Beepy Pose 1: Waving hello cheerfully -->
+
+        <g transform="translate(114,192)">
+
+          <!-- Antenna glowing yellow -->
+
+          <rect x="30" y="0" width="6" height="14" fill="#1D2B3A"/>
+
+          <rect x="26" y="-8" width="14" height="12" fill="#FFD43B" stroke="#1D2B3A" stroke-width="3"/>
+
+          <rect x="29" y="-5" width="4" height="4" fill="#FFFFFF"/>
+
+          <!-- Waving right arm raised high -->
+
+          <rect x="64" y="18" width="14" height="10" fill="#1D2B3A"/>
+
+          <rect x="70" y="4" width="10" height="20" fill="#1D2B3A"/>
+
+          <rect x="72" y="6" width="6" height="14" fill="#FFD43B"/>
+
+          <!-- Left relaxed arm -->
+
+          <rect x="-4" y="34" width="10" height="14" fill="#1D2B3A"/>
+
+          <rect x="-2" y="36" width="6" height="10" fill="#1668A8"/>
+
+          <!-- Rounded pixel body -->
+
+          <path fill="#5BC4F5" stroke="#1D2B3A" stroke-width="3" d="M10 14h46v6h6v44h-6v6H10v-6H4V20h6z"/>
+
+          <rect x="10" y="18" width="46" height="6" fill="#FFFFFF" opacity=".5"/>
+
+          <!-- Cream face screen -->
+
+          <rect x="12" y="24" width="42" height="32" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="3"/>
+
+          <!-- Big sparkling open eyes -->
+
+          <rect x="18" y="31" width="8" height="10" fill="#1D2B3A"/>
+
+          <rect x="20" y="33" width="3" height="3" fill="#FFFFFF"/>
+
+          <rect x="40" y="31" width="8" height="10" fill="#1D2B3A"/>
+
+          <rect x="42" y="33" width="3" height="3" fill="#FFFFFF"/>
+
+          <!-- Rosy cheeks & happy wide smile -->
+
+          <rect x="15" y="43" width="6" height="4" fill="#FF7A29"/>
+
+          <rect x="45" y="43" width="6" height="4" fill="#FF7A29"/>
+
+          <path fill="#1D2B3A" d="M26 44h14v4h-3v3h-8v-3h-3z"/>
+
+          <rect x="30" y="46" width="6" height="3" fill="#FF7A29"/>
+
+          <!-- Chest buttons -->
+
+          <rect x="16" y="60" width="10" height="5" fill="#FFD43B"/>
+
+          <rect x="40" y="60" width="10" height="5" fill="#54C45E"/>
+
+          <!-- Legs & orange boots -->
+
+          <rect x="16" y="70" width="12" height="14" fill="#1D2B3A"/>
+
+          <rect x="38" y="70" width="12" height="14" fill="#1D2B3A"/>
+
+          <rect x="12" y="80" width="18" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="3"/>
+
+          <rect x="36" y="80" width="18" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="3"/>
+
+        </g>
+
+
+
+        <!-- Cute creature peeking behind sunny bush -->
+
+        <use href="#c2" x="216" y="182" width="84" height="84"/>
+
+        <!-- Sparkle above creature -->
+
+        <rect x="282" y="168" width="8" height="8" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="294" y="156" width="6" height="6" fill="#FF7A29"/>
+
+        <!-- Front leafy bush -->
+
+        <path fill="#54C45E" stroke="#1D2B3A" stroke-width="3" d="M206 250h18v-14h26v10h24v-12h28v16h14v32H206z"/>
+
+        <rect x="226" y="246" width="16" height="6" fill="#FFF9E8" opacity=".45"/>
+
+        <rect x="274" y="244" width="16" height="6" fill="#FFF9E8" opacity=".45"/>
+
+
+
+        <!-- Cheerful Beepy Speech Bubble -->
+
+        <g transform="translate(88,106)">
+
+          <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="3" d="M0 0h152v40H84l-14 14v-14H0z"/>
+
+          <text x="76" y="26" text-anchor="middle" font-size="17" font-weight="900" fill="#1D2B3A">비피: 같이 걷자!</text>
+
+        </g>
+
+      </svg>
+
+    </div>
+
+
+
+    <div class="card goal-card">
+
+      <div class="goal-top">
+
+        <span class="pill sky">오늘 목표</span>
+
+        <span class="pill gold">친구 4마리</span>
+
+      </div>
+
+      <p class="goal-txt">400m 도전! 100m마다 한 마리</p>
+
+    </div>
+
+
+
+    <button type="button" class="btn btn-hero">
+
+      <svg class="ico px" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path fill="#FFFFFF" d="M4 2h3v2h3v2h3v4h-3v2H7v2H4z"/></svg>
+
+      <span>출발!</span>
+
+    </button>
+
+
+
+    <div class="nav3">
+
+      <button type="button" class="btn btn-locked">
+
+        <span class="nav-row">
+
+          <svg class="ico px" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="#4A5C6E" d="M5 6V4h2V2h2v2h2v2h2v8H3V6h2zm2 0h2V4H7v2zm0 3v3h2V9H7z"/></svg>
+
+          <span>상점</span>
+
+        </span>
+
+        <span class="nav-sub">잠김</span>
+
+      </button>
+
+      <button type="button" class="btn btn-quiet">
+
+        <span class="nav-row">
+
+          <svg class="ico px" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-bank"/></svg>
+
+          <span>은행</span>
+
+        </span>
+
+        <span class="nav-sub">저금</span>
+
+      </button>
+
+      <button type="button" class="btn btn-quiet">
+
+        <span class="nav-row">
+
+          <svg class="ico px" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-star"/></svg>
+
+          <span>친구들</span>
+
+        </span>
+
+        <span class="nav-sub">7마리</span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+<!-- 2. 걷기 -->
+
+<section class="screen" data-name="걷기">
+
+  <div class="shell">
+
+    <div class="topbar">
+
+      <div class="top-l">
+
+        <svg class="ico px" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
+
+          <path fill="#1D2B3A" d="M3 2h5v5h3v3h4v4H3z"/>
+
+          <path fill="#54C45E" d="M4 3h3v5h3v3h4v2H4z"/>
+
+          <rect x="5" y="10" width="7" height="2" fill="#FFD43B"/>
+
+        </svg>
+
+        <span class="top-title">걷기</span>
+
+      </div>
+
+      <div class="top-r">
+
+        <span class="pill gold">208m / 400m</span>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Unified Progress & Side-Scrolling Pixel Walking Path -->
+
+    <div class="card walk-board">
+
+      <div class="next-banner">
+
+        <div class="next-left">
+
+          <span class="next-lbl">다음 친구까지</span>
+
+          <div class="next-num"><span>92</span>m</div>
+
+        </div>
+
+        <div class="pace-pill">
+
+          <svg class="ico px" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="#1A7434" d="M2 10h3v4H2zm4-3h3v7H6zm4-4h4v11h-4z"/></svg>
+
+          <span>좋아, 이 박자!</span>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="path-wrap">
+
+        <svg class="path-svg px" viewBox="0 0 328 190" preserveAspectRatio="xMidYMid meet" aria-label="용사와 비피가 픽셀 산책길을 걸어 다음 물음표 친구에게 가는 모습">
+
+          <!-- Bright daytime sky -->
+
+          <rect width="328" height="190" fill="#5BC4F5"/>
+
+          <rect y="58" width="328" height="52" fill="#A6E4FF"/>
+
+          <!-- Sun & clouds -->
+
+          <rect x="26" y="14" width="26" height="26" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+          <rect x="32" y="20" width="14" height="14" fill="#FFF9E8"/>
+
+          <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2" d="M104 22h28v-8h22v8h12v12h-62z"/>
+
+          <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2" d="M236 28h22v-8h20v8h10v12h-52z"/>
+
+          <!-- Meadow hills & bushes -->
+
+          <path fill="#54C45E" stroke="#1D2B3A" stroke-width="2" d="M-4 114h84v-14h70v12h86v-16h96v98H-4z"/>
+
+          <!-- Walking trail -->
+
+          <rect x="0" y="138" width="328" height="52" fill="#FFF2C6"/>
+
+          <rect x="0" y="138" width="328" height="4" fill="#1D2B3A"/>
+
+          <rect x="0" y="142" width="328" height="6" fill="#FFD43B"/>
+
+          <!-- Stepping footprints behind Hero -->
+
+          <g fill="#C84308" opacity=".45">
+
+            <rect x="16" y="160" width="10" height="5"/>
+
+            <rect x="36" y="166" width="10" height="5"/>
+
+            <rect x="56" y="160" width="10" height="5"/>
+
+          </g>
+
+          <!-- Distance dotted guide toward ? friend -->
+
+          <g fill="#1D2B3A">
+
+            <rect x="184" y="114" width="8" height="4"/>
+
+            <rect x="200" y="114" width="8" height="4"/>
+
+            <rect x="216" y="114" width="8" height="4"/>
+
+            <path d="M230 108h4v4h4v4h-4v4h-4z"/>
+
+          </g>
+
+          <!-- Ground shadows -->
+
+          <rect x="64" y="158" width="46" height="8" fill="#1D2B3A" opacity=".16"/>
+
+          <rect x="122" y="156" width="46" height="8" fill="#1D2B3A" opacity=".16"/>
+
+          <rect x="242" y="156" width="58" height="8" fill="#1D2B3A" opacity=".16"/>
+
+
+
+          <!-- Hero walking right -->
+
+          <use href="#hero-walk" x="56" y="84" width="64" height="76"/>
+
+
+
+          <!-- Beepy Pose 2: Side-view striding happily right -->
+
+          <g transform="translate(120,96)">
+
+            <rect x="24" y="0" width="4" height="10" fill="#1D2B3A"/>
+
+            <rect x="21" y="-5" width="10" height="8" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+            <!-- Signal arcs forward -->
+
+            <path fill="#FF7A29" d="M36 0h4v4h-4zm6-3h4v4h-4zm0 7h4v4h-4z"/>
+
+            <!-- Body leaning right -->
+
+            <path fill="#5BC4F5" stroke="#1D2B3A" stroke-width="2.5" d="M8 10h34v4h4v30h-4v4H8v-4H4V14h4z"/>
+
+            <rect x="14" y="16" width="28" height="22" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2"/>
+
+            <!-- Determined happy side eyes -->
+
+            <rect x="22" y="21" width="5" height="6" fill="#1D2B3A"/>
+
+            <rect x="23" y="22" width="2" height="2" fill="#FFFFFF"/>
+
+            <rect x="33" y="21" width="5" height="6" fill="#1D2B3A"/>
+
+            <rect x="34" y="22" width="2" height="2" fill="#FFFFFF"/>
+
+            <rect x="27" y="30" width="10" height="3" fill="#1D2B3A"/>
+
+            <rect x="36" y="29" width="4" height="3" fill="#FF7A29"/>
+
+            <!-- Swinging arm -->
+
+            <rect x="44" y="24" width="10" height="6" fill="#1D2B3A"/>
+
+            <rect x="46" y="26" width="6" height="3" fill="#FFD43B"/>
+
+            <!-- Striding boots -->
+
+            <rect x="8" y="48" width="12" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+            <rect x="28" y="46" width="14" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+          </g>
+
+
+
+          <!-- Next Mystery '?' Friend ahead -->
+
+          <use href="#c3-q" x="236" y="86" width="72" height="72"/>
+
+          <path fill="#54C45E" stroke="#1D2B3A" stroke-width="2" d="M226 146h16v-10h22v8h22v-10h22v12h12v14h-94z"/>
+
+          <!-- Floating 92m sign above mystery friend -->
+
+          <rect x="242" y="54" width="60" height="26" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+          <text x="272" y="73" text-anchor="middle" font-size="16" font-weight="900" fill="#1D2B3A">92m</text>
+
+        </svg>
+
+      </div>
+
+
+
+      <div class="walk-bar-wrap">
+
+        <div class="bar-track" role="img" aria-label="400m 중 208m 걸음">
+
+          <div class="bar-fill" style="width:52%"></div>
+
+          <div class="bar-ticks"><i></i><i></i><i></i><i></i></div>
+
+        </div>
+
+        <span class="bar-txt">208m / 400m</span>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- 4 Friend Reward Slots: 1,2 faces / 3,4 shadow ? -->
+
+    <div class="card slots-card">
+
+      <div class="slots-hd">
+
+        <span>오늘 만날 친구</span>
+
+        <span style="color:#1A7434">2칸 만남</span>
+
+      </div>
+
+      <div class="slots-grid">
+
+        <div class="fslot met">
+
+          <span class="fslot-tag">1</span>
+
+          <svg class="px" width="48" height="48" viewBox="0 0 24 24" aria-label="1번 친구 포롱 완료"><use href="#c1"/></svg>
+
+          <span class="fslot-mark">✓</span>
+
+        </div>
+
+        <div class="fslot now">
+
+          <span class="fslot-tag">2</span>
+
+          <svg class="px" width="48" height="48" viewBox="0 0 24 24" aria-label="2번 친구 몽글 등장"><use href="#c2"/></svg>
+
+          <span class="fslot-mark">!</span>
+
+        </div>
+
+        <div class="fslot next">
+
+          <span class="fslot-tag">3</span>
+
+          <svg class="px" width="48" height="48" viewBox="0 0 24 24" aria-label="3번 친구 물음표"><use href="#c3-q"/></svg>
+
+        </div>
+
+        <div class="fslot next">
+
+          <span class="fslot-tag">4</span>
+
+          <svg class="px" width="48" height="48" viewBox="0 0 24 24" aria-label="4번 친구 물음표"><use href="#c4-q"/></svg>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Beepy Alert Speech -->
+
+    <div class="speech">
+
+      <svg class="ico px" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+
+        <rect x="18" y="1" width="4" height="6" fill="#1D2B3A"/>
+
+        <rect x="15" y="0" width="10" height="5" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="4" y="7" width="32" height="28" fill="#5BC4F5" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="9" y="12" width="22" height="17" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="13" y="16" width="4" height="5" fill="#1D2B3A"/>
+
+        <rect x="23" y="16" width="4" height="5" fill="#1D2B3A"/>
+
+        <rect x="17" y="23" width="6" height="4" fill="#C84308"/>
+
+      </svg>
+
+      <p class="speech-txt">삐빅! 2번 친구 등장. 멈추고 확인!</p>
+
+    </div>
+
+
+
+    <!-- Single Hero Action -->
+
+    <button type="button" class="btn btn-hero">
+
+      <svg class="ico px" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-star"/></svg>
+
+      <span>지금 잡기</span>
+
+    </button>
+
+
+
+    <!-- Quiet Secondary + Small Unobtrusive Quit -->
+
+    <div class="walk-util">
+
+      <button type="button" class="btn btn-quiet">
+
+        <svg class="ico px" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="#1668A8" d="M3 1h10v14H3zm2 2v8h6V3zm2 10h2v1H7z"/></svg>
+
+        <span>포켓 모드</span>
+
+      </button>
+
+      <button type="button" class="btn-quit">
+
+        <span class="quit-chip">그만하기</span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+<!-- 3. 잡기 (버튼 없음! 생물 자체가 화면 대부분을 차지) -->
+
+<section class="screen" data-name="잡기">
+
+  <div class="shell">
+
+    <!-- Beepy Pose 3: Excited cheering coach -->
+
+    <div class="speech">
+
+      <svg class="ico px" width="48" height="48" viewBox="0 0 48 48" aria-label="응원하는 비피">
+
+        <rect x="22" y="2" width="4" height="7" fill="#1D2B3A"/>
+
+        <rect x="19" y="0" width="10" height="6" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+        <!-- Both arms pumped up cheering -->
+
+        <rect x="1" y="10" width="7" height="14" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="40" y="10" width="7" height="14" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="8" y="10" width="32" height="30" fill="#5BC4F5" stroke="#1D2B3A" stroke-width="2.5"/>
+
+        <rect x="13" y="15" width="22" height="18" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2"/>
+
+        <!-- Excited bright eyes & cheering open smile -->
+
+        <rect x="16" y="19" width="4" height="5" fill="#1D2B3A"/>
+
+        <rect x="17" y="20" width="2" height="2" fill="#FFFFFF"/>
+
+        <rect x="28" y="19" width="4" height="5" fill="#1D2B3A"/>
+
+        <rect x="29" y="20" width="2" height="2" fill="#FFFFFF"/>
+
+        <rect x="14" y="25" width="3" height="2" fill="#FF7A29"/>
+
+        <rect x="31" y="25" width="3" height="2" fill="#FF7A29"/>
+
+        <rect x="20" y="26" width="8" height="5" fill="#C84308"/>
+
+      </svg>
+
+      <p class="speech-txt">톡! 톡! 톡! 세 번이면 잡아</p>
+
+    </div>
+
+
+
+    <!-- GIANT DIRECTLY TAPPABLE CREATURE STAGE (1 of 3 tapped: squished + star shards!) -->
+
+    <div class="catch-stage">
+
+      <svg class="scene-svg px" viewBox="0 0 326 544" preserveAspectRatio="xMidYMid meet" aria-label="한 번 눌려서 귀엽게 찌그러지고 별 조각이 튀어 오르는 큰 픽셀 친구">
+
+        <!-- Bright joyful sunlit sky & radial burst -->
+
+        <rect width="326" height="544" fill="#5BC4F5"/>
+
+        <rect y="140" width="326" height="140" fill="#9CE0FF"/>
+
+        <rect y="260" width="326" height="120" fill="#DDF5FF"/>
+
+        <polygon points="163,280 20,0 96,0" fill="#FFFFFF" opacity=".32"/>
+
+        <polygon points="163,280 230,0 306,0" fill="#FFFFFF" opacity=".32"/>
+
+        <polygon points="163,280 326,110 326,188" fill="#FFFFFF" opacity=".28"/>
+
+        <polygon points="163,280 0,110 0,188" fill="#FFFFFF" opacity=".28"/>
+
+
+
+        <!-- Fluffy pixel clouds -->
+
+        <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2" d="M18 46h36v-12h28v12h14v16H18z"/>
+
+        <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2" d="M232 62h28v-10h24v10h14v16h-66z"/>
+
+
+
+        <!-- Lush sunny meadow ground -->
+
+        <path fill="#54C45E" stroke="#1D2B3A" stroke-width="3" d="M-4 378h74v-16h86v12h90v-18h84v192H-4z"/>
+
+        <rect x="0" y="424" width="326" height="120" fill="#7CE083"/>
+
+        <rect x="0" y="424" width="326" height="4" fill="#1D2B3A"/>
+
+        <!-- Meadow pixel flowers -->
+
+        <g>
+
+          <rect x="26" y="400" width="6" height="24" fill="#1A7434"/>
+
+          <rect x="20" y="388" width="18" height="14" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+          <rect x="26" y="392" width="6" height="6" fill="#FF7A29"/>
+
+          <rect x="290" y="402" width="6" height="22" fill="#1A7434"/>
+
+          <rect x="284" y="390" width="18" height="14" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+          <rect x="290" y="394" width="6" height="6" fill="#FFD43B"/>
+
+        </g>
+
+
+
+        <!-- Tactile soft touch ring around creature -->
+
+        
+
+        
+
+
+
+        <!-- Squished wide ground shadow -->
+
+        <rect x="52" y="420" width="222" height="22" fill="#1D2B3A" opacity=".22"/>
+
+
+
+        <!-- GIANT SQUISHED LEAF-MOCHI CREATURE "몽글" (Tap 1/3 bouncy reaction!) -->
+
+        <use href="#c2" x="31" y="172" width="264" height="264"/>
+
+
+
+        <!-- Squash & bounce motion lines -->
+
+        <g fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2">
+
+          <rect x="16" y="274" width="14" height="6"/>
+
+          <rect x="22" y="294" width="10" height="6"/>
+
+          <rect x="296" y="274" width="14" height="6"/>
+
+          <rect x="294" y="294" width="10" height="6"/>
+
+        </g>
+
+
+
+        <!-- BURSTING PIXEL STAR SHARDS FROM TAP 1 -->
+
+        <use href="#ico-star" x="28" y="106" width="38" height="38"/>
+
+        <use href="#ico-star" x="258" y="114" width="34" height="34"/>
+
+        <use href="#ico-star" x="242" y="210" width="28" height="28"/>
+
+        <rect x="88" y="102" width="14" height="14" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="226" y="96" width="12" height="12" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="46" y="220" width="12" height="12" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="272" y="182" width="10" height="10" fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2"/>
+
+
+
+        <!-- Bold Impact Badge "톡!" -->
+
+        <g transform="translate(28,154)">
+
+          <path fill="#C84308" stroke="#1D2B3A" stroke-width="3" d="M12 0h44v8h10v28H56v8H12v-8H2V8h10z"/>
+
+          <text x="34" y="30" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF">톡!</text>
+
+        </g>
+
+
+
+        <!-- Playful pixel tap-cue hand directly on the creature area -->
+
+        <g transform="translate(230,368)">
+
+          <path fill="#FFFFFF" stroke="#1D2B3A" stroke-width="3" d="M16 0h10v22h8v-6h10v10h8v14h-6v12H12V36H4V22h12z"/>
+
+          <rect x="19" y="4" width="4" height="12" fill="#FFD43B"/>
+
+          <!-- Tap rings -->
+
+          <rect x="6" y="-8" width="8" height="4" fill="#FFD43B" stroke="#1D2B3A" stroke-width="1.5"/>
+
+          <rect x="28" y="-8" width="8" height="4" fill="#FFD43B" stroke="#1D2B3A" stroke-width="1.5"/>
+
+        </g>
+
+
+
+        <!-- Friendly caption right on grass -->
+
+        <rect x="68" y="468" width="190" height="36" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="3"/>
+
+        <text x="163" y="492" text-anchor="middle" font-size="18" font-weight="900" fill="#1D2B3A">친구를 톡! 눌러 봐!</text>
+
+      </svg>
+
+    </div>
+
+
+
+    <!-- 3-Tap Progress Strip (NO button!) -->
+
+    <div class="card catch-bar">
+
+      <div class="catch-hd">
+
+        <span>누른 횟수</span>
+
+        <span class="cnt">3번 중 1번!</span>
+
+      </div>
+
+      <div class="stars3">
+
+        <div class="star-slot done">
+
+          <svg class="ico px" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-star"/></svg>
+
+          <span>1 톡!</span>
+
+        </div>
+
+        <div class="star-slot next">
+
+          <span>2</span>
+
+        </div>
+
+        <div class="star-slot wait">
+
+          <span>3</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+<!-- 4. 목표 달성 (가장 신나는 축하 화면!) -->
+
+<section class="screen" data-name="목표 달성">
+
+  <div class="shell">
+
+    <div class="win-banner">
+
+      <span class="win-sub">
+
+        <svg class="ico px" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-star"/></svg>
+
+        오늘 목표 완료!
+
+      </span>
+
+      <h1 class="win-title">400m 클리어! 상점 열림!</h1>
+
+    </div>
+
+
+
+    <div class="card party-card">
+
+      <svg class="scene-svg px" viewBox="0 0 328 456" preserveAspectRatio="xMidYMid slice" aria-label="열린 상점 앞에서 용사와 비피, 그리고 만난 친구 4마리가 모두 함께 축하하는 장면">
+
+        <!-- Joyful celebration sky with sunburst rays -->
+
+        <rect width="328" height="456" fill="#5BC4F5"/>
+
+        <rect y="120" width="328" height="140" fill="#A6E4FF"/>
+
+        <polygon points="164,220 0,0 64,0" fill="#FFD43B" opacity=".42"/>
+
+        <polygon points="164,220 128,0 200,0" fill="#FFF9E8" opacity=".46"/>
+
+        <polygon points="164,220 264,0 328,0" fill="#FFD43B" opacity=".42"/>
+
+        <polygon points="164,220 328,88 328,162" fill="#FFF9E8" opacity=".36"/>
+
+        <polygon points="164,220 0,88 0,162" fill="#FFF9E8" opacity=".36"/>
+
+
+
+        <!-- Festive pixel bunting flags -->
+
+        <rect x="0" y="12" width="328" height="4" fill="#1D2B3A"/>
+
+        <g stroke="#1D2B3A" stroke-width="2">
+
+          <polygon points="14,16 42,16 28,38" fill="#FF7A29"/>
+
+          <polygon points="56,16 84,16 70,38" fill="#FFD43B"/>
+
+          <polygon points="98,16 126,16 112,38" fill="#54C45E"/>
+
+          <polygon points="202,16 230,16 216,38" fill="#54C45E"/>
+
+          <polygon points="244,16 272,16 258,38" fill="#FFD43B"/>
+
+          <polygon points="286,16 314,16 300,38" fill="#FF7A29"/>
+
+        </g>
+
+
+
+        <!-- OPEN PIXEL SHOP (열린 상점!) -->
+
+        <g transform="translate(86,52)">
+
+          <!-- Shop roof & signboard -->
+
+          <rect x="34" y="0" width="88" height="28" fill="#FFD43B" stroke="#1D2B3A" stroke-width="3"/>
+
+          <text x="78" y="21" text-anchor="middle" font-size="18" font-weight="900" fill="#1D2B3A">상점</text>
+
+          <!-- Striped awning -->
+
+          <rect x="0" y="28" width="156" height="22" fill="#FF7A29" stroke="#1D2B3A" stroke-width="3"/>
+
+          <rect x="26" y="28" width="26" height="22" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2"/>
+
+          <rect x="78" y="28" width="26" height="22" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2"/>
+
+          <rect x="130" y="28" width="26" height="22" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2"/>
+
+          <!-- Shop body -->
+
+          <rect x="8" y="50" width="140" height="104" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="3"/>
+
+          <!-- Glowing WIDE OPEN doorway -->
+
+          <rect x="46" y="68" width="64" height="86" fill="#FFD43B" stroke="#1D2B3A" stroke-width="3"/>
+
+          <rect x="54" y="76" width="48" height="78" fill="#FFF9E8"/>
+
+          <!-- Open door panels swung out -->
+
+          <rect x="18" y="72" width="22" height="76" fill="#5BC4F5" stroke="#1D2B3A" stroke-width="3"/>
+
+          <rect x="116" y="72" width="22" height="76" fill="#5BC4F5" stroke="#1D2B3A" stroke-width="3"/>
+
+          <!-- Shop window goodies -->
+
+          <rect x="24" y="88" width="10" height="10" fill="#FFD43B"/>
+
+          <rect x="122" y="88" width="10" height="10" fill="#FF7A29"/>
+
+          <!-- Unlocked open padlock floating above door -->
+
+          <g transform="translate(64,40)">
+
+            <path fill="#1A7434" stroke="#1D2B3A" stroke-width="2" d="M6 12V4h4V0h10v4h4v4h-5V4H11v8z"/>
+
+            <rect x="2" y="12" width="24" height="18" fill="#54C45E" stroke="#1D2B3A" stroke-width="2"/>
+
+            <rect x="12" y="17" width="4" height="8" fill="#FFF9E8"/>
+
+          </g>
+
+        </g>
+
+
+
+        <!-- Sunny Celebration Meadow -->
+
+        <path fill="#54C45E" stroke="#1D2B3A" stroke-width="3" d="M-4 218h96v-12h144v12h96v242H-4z"/>
+
+        <rect x="0" y="264" width="328" height="192" fill="#FFF2C6"/>
+
+        <rect x="0" y="264" width="328" height="4" fill="#1D2B3A"/>
+
+        <rect x="0" y="268" width="328" height="8" fill="#FFD43B"/>
+
+
+
+        <!-- Ground shadows -->
+
+        <rect x="110" y="330" width="58" height="10" fill="#1D2B3A" opacity=".16"/>
+
+        <rect x="176" y="334" width="54" height="8" fill="#1D2B3A" opacity=".16"/>
+
+        <rect x="22" y="396" width="60" height="10" fill="#1D2B3A" opacity=".18"/>
+
+        <rect x="92" y="416" width="62" height="10" fill="#1D2B3A" opacity=".18"/>
+
+        <rect x="174" y="416" width="62" height="10" fill="#1D2B3A" opacity=".18"/>
+
+        <rect x="246" y="396" width="60" height="10" fill="#1D2B3A" opacity=".18"/>
+
+
+
+        <!-- Hero Kid celebrating center-left -->
+
+        <use href="#hero-front" x="102" y="242" width="76" height="92"/>
+
+
+
+        <!-- Beepy Pose 4: Joyful mid-air victory jump! -->
+
+        <g transform="translate(174,228)">
+
+          <rect x="26" y="0" width="4" height="10" fill="#1D2B3A"/>
+
+          <rect x="22" y="-7" width="12" height="9" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2.5"/>
+
+          <!-- Victory arms stretched V-shape up -->
+
+          <rect x="-4" y="2" width="10" height="20" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2.5"/>
+
+          <rect x="50" y="2" width="10" height="20" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2.5"/>
+
+          <!-- Body -->
+
+          <path fill="#5BC4F5" stroke="#1D2B3A" stroke-width="3" d="M8 10h40v4h4v38h-4v4H8v-4H4V14h4z"/>
+
+          <rect x="11" y="17" width="34" height="26" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2.5"/>
+
+          <!-- Laughing ^ ^ eyes & huge celebration smile -->
+
+          <path fill="#1D2B3A" d="M15 26h3v-3h4v3h3v3h-3v-2h-4v2h-3zm16 0h3v-3h4v3h3v3h-3v-2h-4v2h-3z"/>
+
+          <rect x="14" y="31" width="4" height="3" fill="#FF7A29"/>
+
+          <rect x="38" y="31" width="4" height="3" fill="#FF7A29"/>
+
+          <path fill="#1D2B3A" d="M21 32h14v5h-3v3h-8v-3h-3z"/>
+
+          <rect x="25" y="34" width="6" height="4" fill="#FF7A29"/>
+
+          <!-- Kicking joyful feet in mid-air -->
+
+          <rect x="6" y="56" width="14" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2.5"/>
+
+          <rect x="36" y="56" width="14" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2.5"/>
+
+        </g>
+
+
+
+        <!-- ALL 4 MET FRIENDS CELEBRATING TOGETHER! -->
+
+        <use href="#c1" x="14" y="324" width="76" height="76"/>
+
+        <use href="#c2" x="84" y="342" width="78" height="78"/>
+
+        <use href="#c3" x="166" y="342" width="78" height="78"/>
+
+        <use href="#c4" x="238" y="324" width="76" height="76"/>
+
+
+
+        <!-- Confetti & Sparkle Stars everywhere! -->
+
+        <use href="#ico-star" x="20" y="64" width="28" height="28"/>
+
+        <use href="#ico-star" x="278" y="68" width="28" height="28"/>
+
+        <use href="#ico-star" x="24" y="260" width="24" height="24"/>
+
+        <use href="#ico-star" x="280" y="256" width="24" height="24"/>
+
+        <rect x="58" y="132" width="10" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="262" y="138" width="10" height="10" fill="#54C45E" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="44" y="188" width="10" height="10" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="274" y="192" width="10" height="10" fill="#FF7A29" stroke="#1D2B3A" stroke-width="2"/>
+
+        <rect x="156" y="294" width="8" height="8" fill="#FFD43B"/>
+
+      </svg>
+
+    </div>
+
+
+
+    <div class="card crew-strip">
+
+      <div class="crew-l">
+
+        <span class="crew-title">친구 4마리 모두 모았어!</span>
+
+        <span class="crew-sub">100m · 200m · 300m · 400m</span>
+
+      </div>
+
+      <span class="pill soft-green">상점 열림</span>
+
+    </div>
+
+
+
+    <button type="button" class="btn btn-hero">
+
+      <svg class="ico px" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path fill="#FFFFFF" d="M2 2h12v4H2zm1 5h10v7H3zm3 2v4h4V9z"/></svg>
+
+      <span>상점 가기</span>
+
+    </button>
+
+  </div>
+
+</section>
+
+
+
+<!-- 5. 은행 (목표 그림 크게 + 쌓이는 돈 + 웃는 도장, 거래 내역 삭제) -->
+
+<section class="screen" data-name="은행">
+
+  <div class="shell">
+
+    <div class="topbar">
+
+      <div class="top-l">
+
+        <svg class="ico px" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-bank"/></svg>
+
+        <span class="top-title">용사 은행</span>
+
+      </div>
+
+      <div class="top-r">
+
+        <span class="pill">지갑 900원</span>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Big Visual Savings Goal: "카드 한 상자" + Stacking Coins -->
+
+    <div class="card bank-goal">
+
+      <div class="bank-goal-hd">
+
+        <span class="bank-goal-name">
+
+          <svg class="ico px" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-star"/></svg>
+
+          목표: 카드 한 상자
+
+        </span>
+
+        <span class="pill sky">25%</span>
+
+      </div>
+
+
+
+      <div class="bank-art-wrap">
+
+        <svg class="scene-svg px" viewBox="0 0 328 242" preserveAspectRatio="xMidYMid meet" aria-label="저축 목표인 카드 한 상자와 25%까지 동전이 쌓인 투명 저금통, 그리고 응원하는 비피">
+
+          <!-- Soft warm sunny room backdrop -->
+
+          <rect width="328" height="242" fill="#FFF9E8"/>
+
+          <rect y="190" width="328" height="52" fill="#FFE7A8"/>
+
+          <rect y="190" width="328" height="4" fill="#1D2B3A"/>
+
+
+
+          <!-- Sparkles behind goal box -->
+
+          <use href="#ico-star" x="14" y="14" width="24" height="24"/>
+
+          <use href="#ico-star" x="144" y="18" width="22" height="22"/>
+
+          <rect x="132" y="56" width="8" height="8" fill="#FF7A29"/>
+
+          <rect x="24" y="64" width="8" height="8" fill="#5BC4F5"/>
+
+
+
+          <!-- BIG DREAM GOAL: "카드 한 상자" (Trading Card Box!) -->
+
+          <g transform="translate(22,38)">
+
+            <!-- Fanning shiny card packs popping out of top -->
+
+            <rect x="20" y="0" width="26" height="40" fill="#FF7A29" stroke="#1D2B3A" stroke-width="3"/>
+
+            <rect x="26" y="8" width="14" height="14" fill="#FFD43B"/>
+
+            <rect x="44" y="-8" width="28" height="46" fill="#FFD43B" stroke="#1D2B3A" stroke-width="3"/>
+
+            <rect x="52" y="2" width="12" height="14" fill="#FFF9E8"/>
+
+            <rect x="70" y="2" width="26" height="38" fill="#54C45E" stroke="#1D2B3A" stroke-width="3"/>
+
+            <rect x="76" y="10" width="14" height="12" fill="#FFF9E8"/>
+
+
+
+            <!-- Main Trading Card Box Body -->
+
+            <rect x="6" y="36" width="108" height="118" fill="#5BC4F5" stroke="#1D2B3A" stroke-width="3"/>
+
+            <!-- Box side depth -->
+
+            <rect x="114" y="42" width="16" height="112" fill="#1668A8" stroke="#1D2B3A" stroke-width="3"/>
+
+            <!-- Top lid stripe -->
+
+            <rect x="6" y="36" width="108" height="22" fill="#1668A8" stroke="#1D2B3A" stroke-width="3"/>
+
+            <rect x="16" y="43" width="88" height="8" fill="#FFD43B"/>
+
+            <!-- Big Emblem on Box -->
+
+            <rect x="22" y="70" width="76" height="68" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="3"/>
+
+            <use href="#ico-star" x="42" y="76" width="36" height="36"/>
+
+            <text x="60" y="130" text-anchor="middle" font-size="16" font-weight="900" fill="#1D2B3A">카드 상자</text>
+
+          </g>
+
+
+
+          <!-- CLEAR COIN JAR SHOWING 25% MONEY STACKING UP -->
+
+          <g transform="translate(178,24)">
+
+            <!-- Jar cap -->
+
+            <rect x="14" y="0" width="54" height="14" fill="#FF7A29" stroke="#1D2B3A" stroke-width="3"/>
+
+            <rect x="28" y="4" width="26" height="5" fill="#1D2B3A"/>
+
+            <!-- Glass jar body (152px tall -> 25% = 38px filled!) -->
+
+            <rect x="4" y="14" width="74" height="154" fill="#E6F6FF" stroke="#1D2B3A" stroke-width="3"/>
+
+            <!-- Glass shine -->
+
+            <rect x="12" y="24" width="8" height="90" fill="#FFFFFF" opacity=".8"/>
+
+            <!-- Quarter milestone lines (75%, 50%, 25%) -->
+
+            <path stroke="#1668A8" stroke-width="2" stroke-dasharray="4 4" d="M6 52h70M6 90h70M6 128h70"/>
+
+            <!-- Stacked Golden Coins filling bottom 25% (y=128..166) -->
+
+            <g stroke="#1D2B3A" stroke-width="2">
+
+              <rect x="8" y="154" width="28" height="12" fill="#FFD43B"/>
+
+              <rect x="38" y="154" width="36" height="12" fill="#FFD43B"/>
+
+              <rect x="12" y="142" width="32" height="12" fill="#FF7A29"/>
+
+              <rect x="46" y="142" width="28" height="12" fill="#FFD43B"/>
+
+              <rect x="8" y="130" width="34" height="12" fill="#FFD43B"/>
+
+              <rect x="44" y="130" width="30" height="12" fill="#FFD43B"/>
+
+            </g>
+
+            <!-- Dropping coin sparkle into jar -->
+
+            <use href="#ico-coin" x="29" y="96" width="24" height="24"/>
+
+          </g>
+
+
+
+          <!-- Beepy Pose 5: Proud banker helper holding a golden coin! -->
+
+          <g transform="translate(260,118)">
+
+            <rect x="22" y="0" width="4" height="10" fill="#1D2B3A"/>
+
+            <rect x="19" y="-6" width="10" height="8" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+            <!-- Left arm proudly lifting coin toward jar -->
+
+            <rect x="-8" y="18" width="14" height="8" fill="#1D2B3A"/>
+
+            <use href="#ico-coin" x="-14" y="2" width="20" height="20"/>
+
+            <!-- Body -->
+
+            <path fill="#5BC4F5" stroke="#1D2B3A" stroke-width="2.5" d="M6 10h36v4h4v34h-4v4H6v-4H2V14h4z"/>
+
+            <rect x="9" y="16" width="30" height="22" fill="#FFF9E8" stroke="#1D2B3A" stroke-width="2"/>
+
+            <!-- Warm proud smiling eyes & gentle smile -->
+
+            <path fill="#1D2B3A" d="M13 24h2v-2h4v2h2v2h-2v-1h-4v1h-2zm14 0h2v-2h4v2h2v2h-2v-1h-4v1h-2z"/>
+
+            <rect x="12" y="28" width="4" height="3" fill="#FF7A29"/>
+
+            <rect x="32" y="28" width="4" height="3" fill="#FF7A29"/>
+
+            <path fill="#1D2B3A" d="M19 30h10v3h-2v2h-6v-2h-2z"/>
+
+            <!-- Boots -->
+
+            <rect x="8" y="52" width="12" height="10" fill="#54C45E" stroke="#1D2B3A" stroke-width="2"/>
+
+            <rect x="28" y="52" width="12" height="10" fill="#54C45E" stroke="#1D2B3A" stroke-width="2"/>
+
+          </g>
+
+
+
+          <!-- Friendly tag on shelf -->
+
+          <rect x="28" y="202" width="118" height="28" fill="#FFFFFF" stroke="#1D2B3A" stroke-width="2"/>
+
+          <text x="87" y="222" text-anchor="middle" font-size="16" font-weight="900" fill="#1D2B3A">12,000원</text>
+
+          <rect x="176" y="202" width="84" height="28" fill="#FFD43B" stroke="#1D2B3A" stroke-width="2"/>
+
+          <text x="218" y="222" text-anchor="middle" font-size="16" font-weight="900" fill="#1D2B3A">차곡차곡!</text>
+
+        </svg>
+
+      </div>
+
+
+
+      <div class="bank-prog">
+
+        <div class="bank-nums">
+
+          <span class="bank-now">3,060원</span>
+
+          <span class="bank-max">/ 12,000원</span>
+
+        </div>
+
+        <div class="bank-bar" role="img" aria-label="12,000원 중 3,060원, 25% 모음">
+
+          <div class="bank-bar-fill"></div>
+
+          <div class="bar-ticks"><i></i><i></i><i></i><i></i></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Sunday Interest Bonus -->
+
+    <div class="interest-card">
+
+      <svg class="ico px" width="26" height="26" viewBox="0 0 16 16" aria-hidden="true"><use href="#ico-coin"/></svg>
+
+      <span>안 꺼내면 일요일에 +60원!</span>
+
+    </div>
+
+
+
+    <!-- Deposit Amount + Happy Smiling Stamp! -->
+
+    <div class="card deposit-card">
+
+      <div class="dep-l">
+
+        <span class="dep-lbl">맡길 돈</span>
+
+        <span class="dep-amt">500원</span>
+
+        <span class="dep-sub">저금하면 3,560원!</span>
+
+      </div>
+
+      <div class="stamp-wrap">
+
+        <svg class="ico px" width="76" height="76" viewBox="0 0 24 24" aria-label="활짝 웃는 저금 도장">
+
+          <!-- Round stepped pixel stamp seal -->
+
+          <path fill="#1A7434" d="M7 1h10v1h3v2h2v3h1v10h-1v3h-2v2h-3v1H7v-1H4v-2H2v-3H1V7h1V4h2V2h3z"/>
+
+          <path fill="#FFF9E8" d="M7 3h10v1h2v1h1v2h1v10h-1v2h-1v1h-2v1H7v-1H5v-1H4v-2H3V7h1V5h1V4h2z"/>
+
+          <!-- Inner dashed-feel pixel border dots -->
+
+          <rect x="8" y="4" width="8" height="1" fill="#54C45E"/>
+
+          <rect x="8" y="19" width="8" height="1" fill="#54C45E"/>
+
+          <!-- Joyful ^ ^ smiling eyes -->
+
+          <path fill="#1A7434" d="M6 10h1V9h2v1h1v1H9v-1H7v1H6zm8 0h1V9h2v1h1v1h-1v-1h-2v1h-1z"/>
+
+          <!-- Rosy happy cheeks -->
+
+          <rect x="5" y="12" width="2" height="2" fill="#FF7A29"/>
+
+          <rect x="17" y="12" width="2" height="2" fill="#FF7A29"/>
+
+          <!-- Wide unmistakable cheerful upward U-smile -->
+
+          <path fill="#1A7434" d="M8 13h2v2h4v-2h2v3h-1v1H9v-1H8z"/>
+
+          <!-- Cute '+' sparkle at top -->
+
+          <path fill="#FF7A29" d="M11 5h2v1h1v2h-1v1h-2V8h-1V6h1z"/>
+
+        </svg>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Single Hero Action -->
+
+    <button type="button" class="btn btn-hero">
+
+      <svg class="ico px" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path fill="#FFFFFF" d="M5 1h6v4H9v4h5v3H2V9h5V5H5zM2 13h12v2H2z"/></svg>
+
+      <span>도장 쾅! 저금</span>
+
+    </button>
+
+  </div>
+
+</section>
+
+
+
+</body>
+
+</html>

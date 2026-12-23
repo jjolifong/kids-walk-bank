@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360,initial-scale=1">
+<title>색종이 탐험 공작소</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:transparent;font-family:system-ui,"Malgun Gothic",sans-serif;color:#1C1B18;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.screen{display:block;position:relative;width:360px;height:780px;overflow:hidden;background-color:#FAF6EC;background-image:linear-gradient(to right,rgba(28,27,24,.065) 1px,transparent 1px),linear-gradient(to bottom,rgba(28,27,24,.065) 1px,transparent 1px);background-size:16px 16px;color:#1C1B18}
+.bg-hills{position:absolute;left:0;bottom:0;width:360px;height:96px;z-index:0;pointer-events:none;display:block}
+.inner{position:relative;z-index:1;height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
+.paper{background:#FFFFFF;border:2.5px solid #1C1B18;border-radius:12px;box-shadow:0 4px 0 #1C1B18}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:10px 14px;border:2.5px solid #1C1B18;border-radius:12px;box-shadow:0 4px 0 #1C1B18;font-family:inherit;font-size:18px;font-weight:800;line-height:1.2;color:#1C1B18;background:#FFFFFF;cursor:pointer;text-align:center}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1C1B18}
+.btn-lg{min-height:62px;font-size:20px}
+.btn-primary{background:#1652C5;color:#FFFFFF}
+.btn-bank{background:#0D7A43;color:#FFFFFF}
+.btn-accent{background:#FFB800;color:#1C1B18}
+.btn-muted{background:#F3EEE2;color:#1C1B18}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:2.5px solid #1C1B18;border-radius:12px;box-shadow:0 3px 0 #1C1B18;font-size:15px;font-weight:800;line-height:1.2;background:#FFB800;color:#1C1B18}
+.tag-blue{background:#1652C5;color:#FFFFFF}
+.tag-green{background:#F2FAF5;color:#0D7A43}
+.tag-soft{background:#FFFFFF;color:#59554C;box-shadow:0 2px 0 #1C1B18}
+.muted{font-size:15px;font-weight:700;color:#59554C;line-height:1.25}
+.body-txt{font-size:18px;font-weight:800;color:#1C1B18;line-height:1.35}
+
+/* 홈 */
+.home-top{flex:none;height:44px}
+.name-badge{padding:5px 12px;font-size:19px}
+.money-grid{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.money-card{padding:9px 12px;display:flex;flex-direction:column;gap:2px}
+.money-val{font-size:21px;font-weight:900;line-height:1.2;color:#1C1B18}
+.money-val.blue{color:#1652C5}
+.diorama{flex:1;min-height:240px;position:relative;overflow:hidden;background:#FFFDF7}
+.diorama svg{display:block;width:100%;height:100%}
+.diorama-cap{position:absolute;top:10px;left:10px;padding:4px 10px;background:#FFB800;border:2.5px solid #1C1B18;border-radius:10px;box-shadow:0 3px 0 #1C1B18;font-size:15px;font-weight:800}
+.goal-slip{flex:none;position:relative;padding:12px 14px;background:#FFFDF7}
+.goal-slip::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:56px;height:12px;background:#FFB800;border:2px solid #1C1B18;border-radius:4px}
+.goal-kicker{font-size:15px;font-weight:800;color:#1652C5;margin-bottom:4px}
+.dock{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.dock-btn{flex-direction:column;gap:3px;min-height:86px;padding:8px 4px;font-size:18px;position:relative}
+.dock-btn.locked{background:#EFEAE0;color:#59554C;border-style:solid}
+.lock-pill{display:inline-block;padding:1px 7px;border:2px solid #59554C;border-radius:8px;font-size:15px;font-weight:800;color:#59554C;background:#FAF6EC;line-height:1.15}
+
+/* 걷기 */
+.walk-metrics{flex:none;display:grid;grid-template-columns:1.28fr 0.92fr;gap:10px}
+.metric-box{padding:8px 11px;display:flex;flex-direction:column;gap:3px}
+.metric-main{font-size:19px;font-weight:900;line-height:1.2}
+.radar-card{flex:1;min-height:282px;padding:10px 12px 12px;display:flex;flex-direction:column;justify-content:space-between;background:#FFFDF7}
+.radar-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:190px}
+.radar-wrap svg{display:block;width:100%;max-height:208px}
+.slot-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.slot-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot-item{height:40px;border:2.5px solid #1C1B18;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;background:#FAF6EC;color:#59554C;border-style:dashed}
+.slot-item.done{background:#FFB800;color:#1C1B18;border-style:solid;box-shadow:0 3px 0 #1C1B18}
+.slot-item.now{background:#1652C5;color:#FFFFFF;border-style:solid;box-shadow:0 3px 0 #1C1B18}
+.captain-card{flex:none;padding:11px 13px;background:#FFFFFF}
+.captain-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.captain-good{font-size:18px;font-weight:800;color:#1652C5;line-height:1.3;padding-bottom:7px;border-bottom:2px dashed #C7BFA9;margin-bottom:7px}
+.walk-sub{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.walk-sub .btn{min-height:56px;font-size:18px;padding:8px 10px}
+
+/* 잡기 */
+.catch-top{flex:none;height:44px}
+.catch-stage{flex:1;min-height:330px;overflow:hidden;background:#FFFDF7;position:relative}
+.catch-stage svg{display:block;width:100%;height:100%}
+.catch-guide{flex:none;padding:11px 14px;background:#FFFFFF}
+.tap-strip{flex:none;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;background:#FFFDF7}
+.tap-dots{display:flex;align-items:center;gap:8px}
+.tap-dot{width:34px;height:34px;border-radius:50%;border:2.5px solid #1C1B18;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;background:#FAF6EC;color:#59554C;border-style:dashed}
+.tap-dot.hit{background:#FFB800;color:#1C1B18;border-style:solid;box-shadow:0 3px 0 #1C1B18}
+
+/* 은행 */
+.bank-top{flex:none;height:44px}
+.passbook{flex:none;overflow:hidden;position:relative}
+.pb-head{background:#0D7A43;color:#FFFFFF;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;border-bottom:2.5px solid #1C1B18}
+.pb-bal{padding:12px 14px 10px;position:relative;min-height:92px}
+.bal-num{font-size:32px;font-weight:900;line-height:1.15;color:#1C1B18;margin-top:3px;letter-spacing:-0.5px}
+.stamp-mark{position:absolute;right:12px;top:6px;width:82px;height:82px;transform:rotate(-12deg);pointer-events:none}
+.tear-line{position:relative;height:16px;display:flex;align-items:center}
+.tear-line::before,.tear-line::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#FAF6EC;border:2.5px solid #1C1B18;top:0}
+.tear-line::before{left:-10px}
+.tear-line::after{right:-10px}
+.tear-dash{width:100%;border-top:2px dashed #59554C;margin:0 12px}
+.pb-goal{padding:8px 14px 13px}
+.goal-bar-bg{height:22px;border:2.5px solid #1C1B18;border-radius:9px;background:#FAF6EC;overflow:hidden;margin:7px 0 6px}
+.goal-bar-fill{width:25%;height:100%;background:repeating-linear-gradient(-45deg,#0D7A43,#0D7A43 7px,#129152 7px,#129152 14px);border-right:2.5px solid #1C1B18}
+.ticket{flex:none;display:flex;align-items:stretch;overflow:hidden;position:relative;background:#FFFDF7}
+.ticket-stub{flex:none;width:78px;background:#F2FAF5;border-right:2px dashed #1C1B18;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;gap:2px}
+.ticket-val{font-size:19px;font-weight:900;color:#0D7A43;line-height:1.1}
+.ticket-body{flex:1;padding:10px 13px;display:flex;align-items:center}
+.slip{flex:1;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;background:#FFFFFF}
+.slip-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:2px dashed #B5AEA0}
+.slip-mid{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0}
+.slip-amt{font-size:28px;font-weight:900;color:#0D7A43;border-bottom:2.5px dotted #0D7A43;padding:0 4px 2px;line-height:1.1}
+.slip-bot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:2px dashed #B5AEA0}
+.stamp-slot{padding:3px 9px;border:2px dashed #C92A2A;border-radius:8px;font-size:15px;font-weight:800;color:#C92A2A;transform:rotate(-4deg)}
+</style>
+</head>
+<body>
+
+<section class="screen" data-name="홈">
+<svg class="bg-hills" viewBox="0 0 360 96" aria-hidden="true">
+<path d="M0 54 Q90 16 196 48 T360 36 L360 96 L0 96 Z" fill="#EFE7D4" stroke="#1C1B18" stroke-opacity=".18" stroke-width="2"/>
+<path d="M0 74 Q120 42 238 70 T360 62 L360 96 L0 96 Z" fill="#E6DEC8" stroke="#1C1B18" stroke-opacity=".22" stroke-width="2"/>
+</svg>
+<div class="inner">
+  <div class="row home-top">
+    <div class="tag name-badge">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="7" cy="17" r="4" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.2"/>
+        <circle cx="17" cy="17" r="4" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.2"/>
+        <path d="M9.5 14 L18 4 M14.5 14 L6 4" stroke="#1C1B18" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span>용사</span>
+    </div>
+    <span class="muted">색종이 탐험 공작소</span>
+  </div>
+
+  <div class="money-grid">
+    <div class="paper money-card">
+      <span class="muted">내 지갑</span>
+      <span class="money-val">900원</span>
+    </div>
+    <div class="paper money-card">
+      <span class="muted">종이 은행</span>
+      <span class="money-val blue">3,060원</span>
+    </div>
+  </div>
+
+  <div class="paper diorama">
+    <span class="diorama-cap">입체 동네 지도</span>
+    <svg viewBox="0 0 328 296" role="img" aria-label="색종이와 도화지를 접어 세운 입체 동네 지도">
+      <rect width="328" height="296" fill="#FFFDF7"/>
+      <line x1="164" y1="0" x2="164" y2="296" stroke="#D5CCB6" stroke-width="2" stroke-dasharray="6 5"/>
+      <!-- 종이 태양 -->
+      <g transform="translate(274,46)">
+        <g fill="#FFB800" stroke="#1C1B18" stroke-width="2">
+          <polygon points="0,-32 -5,-22 5,-22"/>
+          <polygon points="0,32 -5,22 5,22"/>
+          <polygon points="-32,0 -22,-5 -22,5"/>
+          <polygon points="32,0 22,-5 22,5"/>
+          <polygon points="-22,-22 -18,-12 -12,-18"/>
+          <polygon points="22,-22 18,-12 12,-18"/>
+          <polygon points="-22,22 -18,12 -12,18"/>
+          <polygon points="22,22 18,12 12,18"/>
+        </g>
+        <circle cx="0" cy="4" r="18" fill="#1C1B18"/>
+        <circle cx="0" cy="0" r="18" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5"/>
+      </g>
+      <!-- 종이 구름 -->
+      <path d="M126 49 H188 A12 12 0 0 0 184 26 A16 16 0 0 0 154 22 A11 11 0 0 0 130 30 A10 10 0 0 0 126 49 Z" fill="#1C1B18"/>
+      <path d="M126 45 H188 A12 12 0 0 0 184 22 A16 16 0 0 0 154 18 A11 11 0 0 0 130 26 A10 10 0 0 0 126 45 Z" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.5"/>
+      <!-- 뒷 언덕 -->
+      <path d="M0 166 Q82 118 164 156 T328 144 L328 296 L0 296 Z" fill="#DCE8FB" stroke="#1C1B18" stroke-width="2.5"/>
+      <!-- 왼쪽 공작소 집 -->
+      <g>
+        <rect x="26" y="106" width="66" height="68" fill="#1C1B18"/>
+        <rect x="24" y="102" width="66" height="68" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.5"/>
+        <rect x="64" y="102" width="26" height="68" fill="#F2ECE0" stroke="#1C1B18" stroke-width="2"/>
+        <polygon points="16,104 57,66 98,104" fill="#1652C5" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="57" y1="68" x2="57" y2="102" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <rect x="34" y="116" width="16" height="16" rx="2" fill="#DCE8FB" stroke="#1C1B18" stroke-width="2"/>
+        <rect x="36" y="142" width="20" height="28" rx="3" fill="#FFB800" stroke="#1C1B18" stroke-width="2.2"/>
+      </g>
+      <!-- 오른쪽 종이 은행 -->
+      <g>
+        <rect x="226" y="104" width="76" height="68" fill="#1C1B18"/>
+        <rect x="224" y="100" width="76" height="68" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.5"/>
+        <line x1="242" y1="100" x2="242" y2="168" stroke="#1C1B18" stroke-width="2"/>
+        <line x1="282" y1="100" x2="282" y2="168" stroke="#1C1B18" stroke-width="2"/>
+        <polygon points="216,102 262,70 308,102" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="262" cy="89" r="7" fill="#1652C5" stroke="#1C1B18" stroke-width="2"/>
+        <path d="M251 168 V136 A11 11 0 0 1 273 136 V168 Z" fill="#1652C5" stroke="#1C1B18" stroke-width="2.2"/>
+        <line x1="262" y1="70" x2="262" y2="52" stroke="#1C1B18" stroke-width="2.5"/>
+        <polygon points="262,52 280,58 262,64" fill="#1652C5" stroke="#1C1B18" stroke-width="2"/>
+      </g>
+      <!-- 접은 종이 나무들 -->
+      <g>
+        <rect x="115" y="146" width="6" height="22" fill="#1C1B18"/>
+        <polygon points="118,98 98,150 138,150" fill="#1652C5" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="118,98 118,150 138,150" fill="#2A6BE0" stroke="#1C1B18" stroke-width="2"/>
+        <line x1="118" y1="102" x2="118" y2="148" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3"/>
+      </g>
+      <g>
+        <rect x="196" y="142" width="6" height="22" fill="#1C1B18"/>
+        <polygon points="199,102 182,146 216,146" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="199" y1="106" x2="199" y2="144" stroke="#1C1B18" stroke-width="1.6" stroke-dasharray="4 3"/>
+      </g>
+      <!-- 가운데 노란 종이 언덕 -->
+      <path d="M0 198 Q96 154 190 186 T328 176 L328 296 L0 296 Z" fill="#FFE699" stroke="#1C1B18" stroke-width="2.5"/>
+      <!-- 구불구불 탐험 길 -->
+      <path d="M128 296 C126 254 188 242 178 210 C170 184 134 182 152 162" fill="none" stroke="#1C1B18" stroke-width="34" stroke-linecap="round"/>
+      <path d="M128 296 C126 254 188 242 178 210 C170 184 134 182 152 162" fill="none" stroke="#FFFDF7" stroke-width="28" stroke-linecap="round"/>
+      <path d="M128 296 C126 254 188 242 178 210 C170 184 134 182 152 162" fill="none" stroke="#1652C5" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+      <!-- 이정표 -->
+      <g transform="translate(208,194)">
+        <rect x="8" y="8" width="5" height="32" fill="#1C1B18"/>
+        <polygon points="0,4 28,4 36,13 28,22 0,22" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.4" stroke-linejoin="round"/>
+        <line x1="6" y1="13" x2="23" y2="13" stroke="#1652C5" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <!-- 풀숲 뒤에서 빼꼼 내민 종이 친구 -->
+      <g transform="translate(66,204)">
+        <polygon points="18,16 34,-4 46,16" fill="#FFB800" stroke="#1C1B18" stroke-width="2.3" stroke-linejoin="round"/>
+        <polygon points="6,16 54,16 48,34 12,34" fill="#1652C5" stroke="#1C1B18" stroke-width="2.3"/>
+        <path d="M14,34 C14,14 2,14 2,26 C2,36 16,38 16,38 Z" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.3"/>
+        <circle cx="8" cy="24" r="3" fill="#1C1B18"/>
+        <circle cx="7" cy="23" r="1.1" fill="#FFFFFF"/>
+        <line x1="8" y1="15" x2="2" y2="6" stroke="#1C1B18" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="2" cy="5" r="3.5" fill="#FFB800" stroke="#1C1B18" stroke-width="2"/>
+      </g>
+      <!-- 앞쪽 파란·크림 종이 언덕 -->
+      <path d="M0 246 Q46 218 96 244 Q112 252 126 296 L0 296 Z" fill="#1652C5" stroke="#1C1B18" stroke-width="2.5"/>
+      <path d="M188 296 Q216 244 274 236 Q304 232 328 248 L328 296 Z" fill="#1652C5" stroke="#1C1B18" stroke-width="2.5"/>
+      <path d="M220 296 Q256 260 328 268 L328 296 Z" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5"/>
+    </svg>
+  </div>
+
+  <div class="paper goal-slip">
+    <div class="goal-kicker">가위 반장의 오늘 목표</div>
+    <div class="body-txt">400m 걷기 · 100m마다 종이 친구를 바로 잡아요</div>
+  </div>
+
+  <button type="button" class="btn btn-lg btn-primary">
+    <span>오늘 탐험 출발하기</span>
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <polygon points="5,4 20,12 5,20 9,12" fill="#FFB800" stroke="#1C1B18" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <div class="dock">
+    <button type="button" class="btn dock-btn locked">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="11" width="14" height="10" rx="2.5" fill="#FAF6EC" stroke="#59554C" stroke-width="2.3"/>
+        <path d="M8 11 V8 A4 4 0 0 1 16 8 V11" fill="none" stroke="#59554C" stroke-width="2.3"/>
+      </svg>
+      <span>상점</span>
+      <span class="lock-pill">잠김</span>
+    </button>
+    <button type="button" class="btn dock-btn">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="3,10 12,4 21,10" fill="#FFB800" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="5" y="10" width="14" height="10" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.2"/>
+        <line x1="9.5" y1="10" x2="9.5" y2="20" stroke="#1C1B18" stroke-width="2"/>
+        <line x1="14.5" y1="10" x2="14.5" y2="20" stroke="#1C1B18" stroke-width="2"/>
+      </svg>
+      <span>은행</span>
+    </button>
+    <button type="button" class="btn dock-btn">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="3" fill="#DCE8FB" stroke="#1C1B18" stroke-width="2.2"/>
+        <polygon points="8,15 12,8 16,15" fill="#FFB800" stroke="#1C1B18" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="12" cy="13" r="1.4" fill="#1C1B18"/>
+      </svg>
+      <span>친구들</span>
+    </button>
+  </div>
+</div>
+</section>
+
+<section class="screen" data-name="걷기">
+<svg class="bg-hills" viewBox="0 0 360 96" aria-hidden="true">
+<path d="M0 58 Q106 20 210 52 T360 40 L360 96 L0 96 Z" fill="#EFE7D4" stroke="#1C1B18" stroke-opacity=".18" stroke-width="2"/>
+<path d="M0 76 Q140 46 254 72 T360 64 L360 96 L0 96 Z" fill="#E6DEC8" stroke="#1C1B18" stroke-opacity=".22" stroke-width="2"/>
+</svg>
+<div class="inner">
+  <div class="walk-metrics">
+    <div class="paper metric-box">
+      <div class="row">
+        <span class="muted">걸은 거리</span>
+        <span class="tag tag-blue" style="padding:2px 8px;box-shadow:0 2px 0 #1C1B18">52%</span>
+      </div>
+      <div class="metric-main">208m / 400m</div>
+    </div>
+    <div class="paper metric-box">
+      <span class="muted">지금 속도</span>
+      <div class="metric-main">4.8km/h</div>
+    </div>
+  </div>
+
+  <div class="paper radar-card">
+    <div class="radar-wrap">
+      <svg viewBox="0 0 304 202" role="img" aria-label="100m마다 겹쳐 올라오는 색종이 동심원 레이더 52퍼센트">
+        <!-- 동심원 색종이 판 400m / 300m / 200m / 100m -->
+        <circle cx="152" cy="105" r="88" fill="#1C1B18"/>
+        <circle cx="152" cy="101" r="88" fill="#FAF6EC" stroke="#1C1B18" stroke-width="2.5"/>
+        <circle cx="152" cy="101" r="66" fill="#E9F0FC" stroke="#1C1B18" stroke-width="2" stroke-dasharray="6 4"/>
+        <!-- 52% 진행 호 (r=88, 둘레=552.9, 52%=287.5) -->
+        <circle cx="152" cy="101" r="88" fill="none" stroke="#1652C5" stroke-width="8" stroke-dasharray="287.5 553" transform="rotate(-90 152 101)" stroke-linecap="round"/>
+        <!-- 200m 채워진 색종이 판 -->
+        <circle cx="152" cy="104" r="46" fill="#1C1B18"/>
+        <circle cx="152" cy="101" r="46" fill="#1652C5" stroke="#1C1B18" stroke-width="2.5"/>
+        <!-- 100m 채워진 색종이 판 -->
+        <circle cx="152" cy="104" r="24" fill="#1C1B18"/>
+        <circle cx="152" cy="101" r="24" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5"/>
+        <!-- 점선 접기선 -->
+        <line x1="56" y1="101" x2="248" y2="101" stroke="#1C1B18" stroke-width="1.6" stroke-dasharray="5 4" opacity=".45"/>
+        <line x1="152" y1="8" x2="152" y2="194" stroke="#1C1B18" stroke-width="1.6" stroke-dasharray="5 4" opacity=".45"/>
+        <!-- 중앙 접은 종이 화살표 -->
+        <g transform="translate(152,101)">
+          <polygon points="0,-20 15,12 0,5 -15,12" fill="#1C1B18" transform="translate(0,3)"/>
+          <polygon points="0,-20 15,12 0,5 -15,12" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.4" stroke-linejoin="round"/>
+          <polygon points="0,-20 15,12 0,5" fill="#DCE8FB" stroke="#1C1B18" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="0" y1="-18" x2="0" y2="5" stroke="#1C1B18" stroke-width="1.6" stroke-dasharray="3 2"/>
+        </g>
+        <!-- 52% 현재 위치 핀 -->
+        <circle cx="141" cy="188" r="8" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5"/>
+        <!-- 2번째 발견 마커 -->
+        <g transform="translate(198,66)">
+          <circle cx="0" cy="3" r="13" fill="#1C1B18"/>
+          <circle cx="0" cy="0" r="13" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5"/>
+          <polygon points="0,-7 2.5,-2 8,-1.5 4,2 5,7.5 0,4.5 -5,7.5 -4,2 -8,-1.5 -2.5,-2" fill="#FFFFFF" stroke="#1C1B18" stroke-width="1.6"/>
+        </g>
+        <!-- 왼쪽 52% 종이 라벨 -->
+        <g transform="translate(4,16)">
+          <rect x="0" y="3" width="62" height="30" rx="8" fill="#1C1B18"/>
+          <rect x="0" y="0" width="62" height="30" rx="8" fill="#FFB800" stroke="#1C1B18" stroke-width="2.4"/>
+          <text x="31" y="21" text-anchor="middle" font-size="16" font-weight="900" fill="#1C1B18">52%</text>
+        </g>
+        <!-- 오른쪽 발견 라벨 -->
+        <g transform="translate(222,16)">
+          <rect x="0" y="3" width="78" height="30" rx="8" fill="#1C1B18"/>
+          <rect x="0" y="0" width="78" height="30" rx="8" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.4"/>
+          <text x="39" y="21" text-anchor="middle" font-size="15" font-weight="900" fill="#1652C5">2번 발견</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="slot-head">
+        <span class="muted">100m 종이 친구 칸</span>
+        <span class="muted" style="color:#1652C5">4칸 중 2칸 채움</span>
+      </div>
+      <div class="slot-bar">
+        <div class="slot-item done">100m ✓</div>
+        <div class="slot-item now">200m ★</div>
+        <div class="slot-item">300m</div>
+        <div class="slot-item">400m</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper captain-card">
+    <div class="captain-head">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="22" r="15" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5"/>
+        <path d="M8 14 Q20 4 32 14 Z" fill="#1652C5" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="15" cy="21" r="3" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2"/>
+        <circle cx="25" cy="21" r="3" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2"/>
+        <path d="M15 28 Q20 32 25 28" fill="none" stroke="#1C1B18" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span class="tag tag-soft" style="color:#1C1B18">가위 반장</span>
+    </div>
+    <div class="captain-good">딱 좋은 걸음이에요. 이대로 쭉 가요</div>
+    <div class="body-txt">2번째 종이 친구 발견. 멈춰서 화면을 켜면 잡을 수 있어요</div>
+  </div>
+
+  <button type="button" class="btn btn-lg btn-accent">
+    <span>지금 잡기</span>
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" fill="#1652C5" stroke="#1C1B18" stroke-width="2.2"/>
+      <polygon points="12,7 13.8,10.5 17.5,11 14.8,13.5 15.5,17 12,15.2 8.5,17 9.2,13.5 6.5,11 10.2,10.5" fill="#FFFFFF"/>
+    </svg>
+  </button>
+
+  <div class="walk-sub">
+    <button type="button" class="btn btn-muted">포켓 모드</button>
+    <button type="button" class="btn">그만하기</button>
+  </div>
+</div>
+</section>
+
+<section class="screen" data-name="잡기">
+<svg class="bg-hills" viewBox="0 0 360 96" aria-hidden="true">
+<path d="M0 56 Q88 22 198 50 T360 38 L360 96 L0 96 Z" fill="#EFE7D4" stroke="#1C1B18" stroke-opacity=".18" stroke-width="2"/>
+<path d="M0 74 Q124 44 246 72 T360 62 L360 96 L0 96 Z" fill="#E6DEC8" stroke="#1C1B18" stroke-opacity=".22" stroke-width="2"/>
+</svg>
+<div class="inner">
+  <div class="row catch-top">
+    <div class="row" style="gap:8px">
+      <span class="tag">2번째 발견</span>
+      <span class="body-txt" style="font-size:19px">종이배 달팽이</span>
+    </div>
+    <span class="tag tag-blue">1 / 3</span>
+  </div>
+
+  <div class="paper catch-stage">
+    <svg viewBox="0 0 328 408" role="img" aria-label="종이 풀숲 뒤에서 고개를 내민 오리지널 생물 종이배 달팽이">
+      <rect width="328" height="408" fill="#FFFDF7"/>
+      <!-- 연한 공작 모눈선 -->
+      <path d="M0 80 H328 M0 160 H328 M0 240 H328 M82 0 V408 M164 0 V408 M246 0 V408" stroke="#1C1B18" stroke-opacity=".06" stroke-width="1.5"/>
+      <!-- 종이 해 -->
+      <g transform="translate(46,48)">
+        <circle cx="0" cy="4" r="24" fill="#1C1B18"/>
+        <circle cx="0" cy="0" r="24" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5"/>
+        <circle cx="0" cy="0" r="15" fill="none" stroke="#1C1B18" stroke-width="1.6" stroke-dasharray="4 3"/>
+      </g>
+      <!-- 구름 -->
+      <path d="M120 62 H190 A13 13 0 0 0 185 37 A17 17 0 0 0 153 33 A12 12 0 0 0 124 41 A11 11 0 0 0 120 62 Z" fill="#1C1B18"/>
+      <path d="M120 58 H190 A13 13 0 0 0 185 33 A17 17 0 0 0 153 29 A12 12 0 0 0 124 37 A11 11 0 0 0 120 58 Z" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.5"/>
+      <!-- 원경 동네 종이 언덕 -->
+      <path d="M0 218 Q84 174 176 204 T328 190 L328 408 L0 408 Z" fill="#DCE8FB" stroke="#1C1B18" stroke-width="2.5"/>
+      <!-- 원경 종이 집과 나무 -->
+      <rect x="26" y="168" width="42" height="44" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.2"/>
+      <polygon points="20,170 47,144 74,170" fill="#1652C5" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="282,148 264,198 300,198" fill="#FFB800" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- 중앙 하이라이트 종이 원판 -->
+      <circle cx="164" cy="218" r="110" fill="#FFF4CC" stroke="#1C1B18" stroke-width="2" stroke-dasharray="8 6"/>
+      <!-- 중경 돌담 종이 층 -->
+      <path d="M0 278 Q164 252 328 274 L328 408 L0 408 Z" fill="#FAF6EC" stroke="#1C1B18" stroke-width="2.5"/>
+
+      <!-- 오리지널 생물: 종이배 달팽이 -->
+      <g transform="translate(6,10)">
+        <!-- 종이배 껍질 (그림자 + 돛 + 선체) -->
+        <g transform="translate(0,5)" fill="#1C1B18">
+          <polygon points="154,186 206,86 248,186"/>
+          <polygon points="116,178 274,170 250,244 134,248"/>
+        </g>
+        <!-- 돛대 깃발 -->
+        <line x1="206" y1="86" x2="206" y2="62" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="206,62 232,70 206,79" fill="#1652C5" stroke="#1C1B18" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- 접은 종이배 돛 (양면 접기) -->
+        <polygon points="154,186 206,86 206,186" fill="#FFB800" stroke="#1C1B18" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="206,86 248,186 206,186" fill="#F0A500" stroke="#1C1B18" stroke-width="2.6" stroke-linejoin="round"/>
+        <line x1="206" y1="92" x2="206" y2="180" stroke="#1C1B18" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <!-- 종이배 선체 -->
+        <polygon points="116,178 274,170 250,244 134,248" fill="#1652C5" stroke="#1C1B18" stroke-width="2.8" stroke-linejoin="round"/>
+        <!-- 선체 중앙 접힘 마름모 -->
+        <polygon points="154,176 206,144 252,172 204,218" fill="#2A6CE2" stroke="#1C1B18" stroke-width="2.4" stroke-linejoin="round"/>
+        <line x1="164" y1="178" x2="244" y2="174" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- 배 창문 -->
+        <circle cx="164" cy="214" r="7.5" fill="#FFB800" stroke="#1C1B18" stroke-width="2.2"/>
+        <circle cx="232" cy="210" r="7.5" fill="#FFB800" stroke="#1C1B18" stroke-width="2.2"/>
+
+        <!-- 달팽이 몸체와 고개 -->
+        <path d="M52,276 C46,246 58,224 64,190 C68,154 90,136 116,138 C144,140 156,164 152,196 C150,214 166,226 196,232 C226,238 258,246 254,278 Z" fill="#1C1B18" transform="translate(0,5)"/>
+        <path d="M52,276 C46,246 58,224 64,190 C68,154 90,136 116,138 C144,140 156,164 152,196 C150,214 166,226 196,232 C226,238 258,246 254,278 Z" fill="#FFFDF7" stroke="#1C1B18" stroke-width="2.8" stroke-linejoin="round"/>
+        <!-- 아코디언 접기 배 주름 -->
+        <path d="M62,272 Q154,250 246,274" fill="none" stroke="#FFB800" stroke-width="10" stroke-linecap="round"/>
+        <path d="M84,242 L94,258 M116,246 L124,262 M152,250 L158,266 M188,252 L192,268" stroke="#1C1B18" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- 종이 스카프 리본 -->
+        <polygon points="74,230 112,240 144,228 138,248 110,256 76,248" fill="#FFB800" stroke="#1C1B18" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="104,246 92,274 108,264 116,276 118,248" fill="#1652C5" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+
+        <!-- 별 종이 더듬이 2개 -->
+        <path d="M88,144 Q74,116 62,110" fill="none" stroke="#1C1B18" stroke-width="4" stroke-linecap="round"/>
+        <path d="M126,142 Q136,112 150,104" fill="none" stroke="#1C1B18" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="60,96 64,105 74,106 66,113 68,122 60,117 52,122 54,113 46,106 56,105" fill="#FFB800" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="152,90 156,99 166,100 158,107 160,116 152,111 144,116 146,107 138,100 148,99" fill="#FFB800" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+
+        <!-- 살아있는 표정: 눈·눈썹·볼·입 -->
+        <path d="M82,162 Q92,155 102,161" fill="none" stroke="#1C1B18" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M120,160 Q130,154 139,161" fill="none" stroke="#1C1B18" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 왼쪽 큰 눈 -->
+        <circle cx="92" cy="182" r="14" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.6"/>
+        <circle cx="95" cy="180" r="8.5" fill="#1C1B18"/>
+        <circle cx="98" cy="176" r="3.4" fill="#FFFFFF"/>
+        <circle cx="91" cy="184" r="1.6" fill="#FFFFFF"/>
+        <!-- 오른쪽 호기심 눈 -->
+        <circle cx="129" cy="180" r="12.5" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.6"/>
+        <circle cx="131" cy="178" r="7.5" fill="#1C1B18"/>
+        <circle cx="134" cy="175" r="3" fill="#FFFFFF"/>
+        <circle cx="128" cy="182" r="1.5" fill="#FFFFFF"/>
+        <!-- 종이 오린 볼터치 -->
+        <circle cx="76" cy="199" r="7.5" fill="#FFB800" stroke="#1C1B18" stroke-width="2"/>
+        <circle cx="143" cy="197" r="7.5" fill="#FFB800" stroke="#1C1B18" stroke-width="2"/>
+        <!-- 반가운 웃는 입 -->
+        <path d="M100,201 Q111,218 123,201 Z" fill="#1C1B18" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M105,208 Q111,214 118,208" fill="none" stroke="#FFB800" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- 다음 터치 점선 원 -->
+        <circle cx="164" cy="178" r="34" fill="none" stroke="#FFB800" stroke-width="3" stroke-dasharray="7 5"/>
+      </g>
+
+      <!-- 앞쪽 겹겹이 세운 종이 풀숲 (고개를 내민 입체감) -->
+      <path d="M0 324 Q52 276 112 316 Q142 336 164 334 Q212 292 272 312 Q302 322 328 304 L328 408 L0 408 Z" fill="#1652C5" stroke="#1C1B18" stroke-width="2.8"/>
+      <polygon points="34,352 54,274 74,352" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="54" y1="280" x2="54" y2="348" stroke="#1C1B18" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <polygon points="256,358 278,282 298,358" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="278" y1="288" x2="278" y2="352" stroke="#1C1B18" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <path d="M0 364 Q90 330 184 358 T328 346 L328 408 L0 408 Z" fill="#FFE699" stroke="#1C1B18" stroke-width="2.8"/>
+
+      <!-- 1번째 터치 성공 '톡!' 종이 스티커 -->
+      <g transform="translate(232,18)">
+        <polygon points="44,4 54,18 76,12 70,30 86,42 66,50 70,68 48,60 32,74 26,54 4,56 16,38 4,22 26,24" fill="#1C1B18" transform="translate(0,4)"/>
+        <polygon points="44,4 54,18 76,12 70,30 86,42 66,50 70,68 48,60 32,74 26,54 4,56 16,38 4,22 26,24" fill="#FFB800" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="44" y="45" text-anchor="middle" font-size="16" font-weight="900" fill="#1C1B18">톡! 1번</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="paper catch-guide">
+    <div class="goal-kicker">가위 반장의 잡기 안내</div>
+    <div class="body-txt">종이 친구가 고개를 내밀었어요. 3번 톡톡톡 눌러 잡아요</div>
+  </div>
+
+  <div class="paper tap-strip">
+    <span class="body-txt">터치 3번 중 1번</span>
+    <div class="tap-dots">
+      <span class="tap-dot hit">1</span>
+      <span class="tap-dot">2</span>
+      <span class="tap-dot">3</span>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-lg btn-primary">
+    <span>톡! 눌러서 잡기 (1/3)</span>
+  </button>
+</div>
+</section>
+
+<section class="screen" data-name="은행">
+<svg class="bg-hills" viewBox="0 0 360 96" aria-hidden="true">
+<path d="M0 56 Q96 20 202 50 T360 38 L360 96 L0 96 Z" fill="#EFE7D4" stroke="#1C1B18" stroke-opacity=".18" stroke-width="2"/>
+<path d="M0 76 Q132 46 250 72 T360 64 L360 96 L0 96 Z" fill="#E6DEC8" stroke="#1C1B18" stroke-opacity=".22" stroke-width="2"/>
+</svg>
+<div class="inner">
+  <div class="row bank-top">
+    <div class="row" style="gap:8px">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="3,10 12,4 21,10" fill="#0D7A43" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="5" y="10" width="14" height="10" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.2"/>
+        <line x1="9.5" y1="10" x2="9.5" y2="20" stroke="#1C1B18" stroke-width="2"/>
+        <line x1="14.5" y1="10" x2="14.5" y2="20" stroke="#1C1B18" stroke-width="2"/>
+      </svg>
+      <span class="body-txt" style="font-size:20px">동네 종이 은행</span>
+    </div>
+    <span class="tag tag-green">용사 통장</span>
+  </div>
+
+  <div class="paper passbook">
+    <div class="pb-head">
+      <span>종이 은행 통장</span>
+      <span>NO. 0412</span>
+    </div>
+    <div class="pb-bal">
+      <div class="muted">은행에 모은 돈</div>
+      <div class="bal-num">3,060원</div>
+      <svg class="stamp-mark" viewBox="0 0 84 84" role="img" aria-label="빨간 승인 도장">
+        <circle cx="42" cy="42" r="36" fill="none" stroke="#C92A2A" stroke-width="3.2"/>
+        <circle cx="42" cy="42" r="29" fill="none" stroke="#C92A2A" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <line x1="11" y1="29" x2="73" y2="29" stroke="#C92A2A" stroke-width="2"/>
+        <line x1="11" y1="55" x2="73" y2="55" stroke="#C92A2A" stroke-width="2"/>
+        <polygon points="42,13 44,18 49,18 45,21 46.5,26 42,23 37.5,26 39,21 35,18 40,18" fill="#C92A2A"/>
+        <text x="42" y="48" text-anchor="middle" font-size="18" font-weight="900" fill="#C92A2A">승인</text>
+        <polygon points="42,58 44,63 49,63 45,66 46.5,71 42,68 37.5,71 39,66 35,63 40,63" fill="#C92A2A"/>
+      </svg>
+    </div>
+
+    <div class="tear-line"><div class="tear-dash"></div></div>
+
+    <div class="pb-goal">
+      <div class="row">
+        <span class="body-txt">목표 · 카드 한 상자</span>
+        <span class="body-txt" style="color:#0D7A43">25%</span>
+      </div>
+      <div class="goal-bar-bg">
+        <div class="goal-bar-fill"></div>
+      </div>
+      <div class="row">
+        <span class="muted">3,060원 / 12,000원</span>
+        <span class="muted">남은 돈 8,940원</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper ticket">
+    <div class="ticket-stub">
+      <span class="muted">이자 티켓</span>
+      <span class="ticket-val">+60원</span>
+    </div>
+    <div class="ticket-body">
+      <div class="body-txt">일요일까지 그대로 두면 이자 60원이 붙어요</div>
+    </div>
+  </div>
+
+  <div class="paper slip">
+    <div class="slip-top">
+      <span class="body-txt">입금 전표</span>
+      <span class="muted">내 지갑 900원 중</span>
+    </div>
+    <div class="slip-mid">
+      <span class="body-txt" style="color:#59554C">입금할 돈</span>
+      <span class="slip-amt">500원</span>
+    </div>
+    <div class="slip-bot">
+      <span class="muted" style="color:#1C1B18">맡긴 뒤 3,560원</span>
+      <span class="stamp-slot">도장 자리</span>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-lg btn-bank">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 5 A3 3 0 0 1 15 5 V10 L18 14 V17 H6 V14 L9 10 Z" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="5" y="17" width="14" height="3" rx="1" fill="#C92A2A" stroke="#1C1B18" stroke-width="1.8"/>
+    </svg>
+    <span>도장 쾅, 은행에 맡기기</span>
+  </button>
+</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>햇빛 포켓 단말기</title>
+<style>
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:transparent;font-family:system-ui,"Malgun Gothic",sans-serif;color:#16211A}
+.screen{display:block;width:360px;height:780px;overflow:hidden;position:relative;background-color:#E5EBD6;background-image:repeating-linear-gradient(0deg,rgba(22,33,26,.06) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(22,33,26,.06) 0 1px,transparent 1px 4px);word-break:keep-all;color:#16211A;border:2px solid #16211A}
+.shell{display:flex;flex-direction:column;height:100%;padding:12px 14px 14px;gap:10px}
+.bezel{display:flex;align-items:center;justify-content:space-between;background:#16211A;color:#F7FAF0;padding:6px 10px;border:2px solid #16211A;min-height:36px}
+.bezel-l,.bezel-r{display:flex;align-items:center;gap:6px}
+.bezel-title{font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+.bezel-tag{font-size:15px;font-weight:700;background:#E5EBD6;color:#16211A;padding:1px 6px;line-height:1.2}
+.bezel-tag.accent{background:#1A5E8A;color:#FFFFFF}
+.bezel-tag.live{background:#C43D16;color:#FFFFFF}
+.panel{background:#F7FAF0;border:2px solid #16211A;box-shadow:3px 3px 0 #16211A}
+.lcd{background:#D9E4C4;background-image:repeating-linear-gradient(0deg,rgba(22,33,26,.08) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(22,33,26,.08) 0 1px,transparent 1px 4px);border:2px solid #16211A;box-shadow:3px 3px 0 #16211A;position:relative}
+.lcd-bar{display:flex;align-items:center;justify-content:space-between;padding:5px 9px;background:#C7D6AE;border-bottom:2px solid #16211A;font-size:15px;font-weight:800;color:#16211A}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1;min-width:0}
+.meter{padding:7px 10px;display:flex;flex-direction:column;gap:2px}
+.meter-lbl{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700;color:#425448;line-height:1.2}
+.meter-val{font-size:21px;font-weight:900;line-height:1.15;letter-spacing:-.4px}
+.in{color:#166B43}
+.out{color:#A83226}
+.acc{color:#1A5E8A}
+.pri{color:#C43D16}
+.hero{flex:1;display:flex;flex-direction:column;min-height:0}
+.hero-art{flex:1;display:block;width:100%;height:100%}
+.hero-foot{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#F7FAF0;border-top:2px solid #16211A;font-size:15px;font-weight:800;color:#16211A}
+.goal-box{padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.goal-hd{display:flex;align-items:center;justify-content:space-between}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#16211A;color:#F7FAF0;font-size:15px;font-weight:800;padding:2px 7px;line-height:1.2}
+.chip.green{background:#166B43;color:#FFFFFF}
+.chip.blue{background:#1A5E8A;color:#FFFFFF}
+.chip.red{background:#C43D16;color:#FFFFFF}
+.goal-txt{margin:0;font-size:18px;font-weight:800;line-height:1.3;color:#16211A}
+.btn{appearance:none;font:inherit;min-height:56px;padding:8px 12px;border:2px solid #16211A;box-shadow:0 4px 0 #16211A;display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:900;line-height:1.1;cursor:pointer;background:#F7FAF0;color:#16211A;transition:transform .06s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #16211A}
+.btn-pri{background:#C43D16;color:#FFFFFF;min-height:60px;font-size:20px}
+.btn-sec{background:#F7FAF0;color:#16211A;font-size:18px;padding:8px 6px}
+.btn-stop{background:#F7FAF0;color:#A83226;font-size:18px;padding:8px 6px}
+.btn-lock{background:#DCE3CD;color:#425448;border-style:dashed;border-width:2px;box-shadow:0 4px 0 #425448}
+.nav3{display:flex;gap:8px}
+.nav3 .btn{flex:1;min-width:0;flex-direction:column;gap:3px;padding:6px 4px;min-height:64px}
+.nav-top{display:flex;align-items:center;justify-content:center;gap:5px;font-size:18px;font-weight:900;line-height:1.1}
+.nav-sub{font-size:15px;font-weight:700;color:#425448;line-height:1.1}
+.radar-wrap{display:flex;flex-direction:column}
+.radar-svg{display:block;width:100%;height:178px}
+.radar-stats{display:flex;border-top:2px solid #16211A;background:#F7FAF0}
+.radar-cell{flex:1;padding:6px 6px;text-align:center;border-right:2px solid #16211A}
+.radar-cell:last-child{border-right:none}
+.rc-k{font-size:15px;font-weight:700;color:#425448;line-height:1.15}
+.rc-v{font-size:18px;font-weight:900;line-height:1.2;margin-top:2px}
+.slot-box{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.slot-hd{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:800;color:#425448}
+.slots{display:flex;gap:8px}
+.slot{flex:1;height:40px;border:2px solid #16211A;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:900;background:#E5EBD6;color:#425448}
+.slot.on{background:#166B43;color:#FFFFFF;box-shadow:2px 2px 0 #16211A}
+.slot.now{background:#C43D16;color:#FFFFFF;box-shadow:2px 2px 0 #16211A}
+.slot.off{border-style:dashed;color:#425448}
+.pace{padding:8px 10px;display:flex;align-items:center;gap:8px;background:#F7FAF0;border:2px solid #16211A;box-shadow:3px 3px 0 #16211A;font-size:18px;font-weight:800;color:#166B43;line-height:1.25}
+.radio{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;background:#F7FAF0;border:2px solid #16211A;box-shadow:3px 3px 0 #16211A}
+.beepy-col{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
+.beepy-name{font-size:15px;font-weight:900;background:#16211A;color:#F7FAF0;padding:1px 6px;line-height:1.15}
+.radio-txt{margin:0;font-size:18px;font-weight:800;line-height:1.32;color:#16211A}
+.stage{flex:1;display:flex;flex-direction:column;min-height:0}
+.stage-svg{flex:1;display:block;width:100%;height:100%}
+.tap-box{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.tap-hd{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900}
+.taps{display:flex;gap:8px}
+.tap-node{flex:1;height:40px;border:2px solid #16211A;display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;font-weight:900;background:#E5EBD6;color:#425448}
+.tap-node.done{background:#166B43;color:#FFFFFF;box-shadow:2px 2px 0 #16211A}
+.tap-node.next{background:#F7FAF0;color:#C43D16;border-color:#C43D16;box-shadow:2px 2px 0 #C43D16}
+.bank-top{padding:10px 11px;display:flex;flex-direction:column;gap:8px}
+.bal-row{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px dashed #425448;padding-bottom:6px}
+.bal-lbl{font-size:16px;font-weight:800;color:#425448}
+.bal-num{font-size:28px;font-weight:900;line-height:1;letter-spacing:-.5px;color:#16211A}
+.goal-bar-hd{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800}
+.pbar{height:20px;border:2px solid #16211A;background:#E5EBD6;position:relative;display:flex}
+.pbar-fill{width:25%;background:#1A5E8A;height:100%;border-right:2px solid #16211A}
+.pbar-ticks{position:absolute;inset:0;display:flex;pointer-events:none}
+.pbar-ticks i{flex:1;border-right:1px dashed rgba(22,33,26,.35)}
+.pbar-ticks i:last-child{border-right:none}
+.goal-sub{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#425448}
+.interest-band{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#E5EBD6;border:2px solid #1A5E8A;font-size:18px;font-weight:800;color:#16211A;line-height:1.28}
+.passbook{background:#F7FAF0;border:2px solid #16211A;box-shadow:3px 3px 0 #16211A;display:flex;flex-direction:column}
+.pb-hd{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;background:#16211A;color:#F7FAF0;font-size:15px;font-weight:800}
+.pb-rows{background-image:repeating-linear-gradient(180deg,transparent 0 49px,#16211A 49px 51px)}
+.pb-row{height:51px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;gap:6px}
+.pb-meta{display:flex;flex-direction:column;min-width:0}
+.pb-kind{font-size:16px;font-weight:800;line-height:1.15;color:#16211A}
+.pb-sub{font-size:15px;font-weight:700;color:#425448;line-height:1.15}
+.pb-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pb-amt{font-size:18px;font-weight:900;white-space:nowrap}
+.stamp-tilt{transform:rotate(-6deg);display:block;flex-shrink:0}
+.stamp-tilt2{transform:rotate(5deg);display:block;flex-shrink:0}
+.slip{background:#F7FAF0;border:2px solid #16211A;box-shadow:3px 3px 0 #16211A;display:flex;flex-direction:column}
+.slip-top{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;background:#E5EBD6;border-bottom:2px dashed #16211A;font-size:15px;font-weight:800}
+.slip-body{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;gap:8px}
+.slip-lbl{font-size:18px;font-weight:900;line-height:1.2}
+.slip-hint{font-size:15px;font-weight:700;color:#425448;margin-top:2px}
+.slip-amt-wrap{display:flex;align-items:center;gap:8px}
+.slip-amt{font-size:26px;font-weight:900;color:#166B43;letter-spacing:-.5px;line-height:1}
+.ico{display:block;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<section class="screen" data-name="홈">
+  <div class="shell">
+    <div class="bezel">
+      <div class="bezel-l">
+        <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#E9B424" d="M8 1h4v3H8zm0 15h4v3H8zM1 8h3v4H1zm15 0h3v4h-3zM3 3h3v3H3zm11 0h3v3h-3zM3 14h3v3H3zm11 0h3v3h-3z"/><rect x="6" y="6" width="8" height="8" fill="#F7FAF0"/><rect x="8" y="8" width="4" height="4" fill="#C43D16"/></svg>
+        <span class="bezel-title">용사 대원</span>
+      </div>
+      <div class="bezel-r">
+        <span class="bezel-tag">햇빛 100%</span>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="panel meter">
+        <div class="meter-lbl">
+          <svg class="ico" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" fill="#16211A"/><rect x="4" y="6" width="12" height="8" fill="#E9B424"/><rect x="11" y="8" width="5" height="4" fill="#16211A"/><rect x="12" y="9" width="2" height="2" fill="#F7FAF0"/></svg>
+          <span>지갑</span>
+        </div>
+        <div class="meter-val">900원</div>
+      </div>
+      <div class="panel meter">
+        <div class="meter-lbl">
+          <svg class="ico" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="#16211A" d="M2 7l8-5 8 5v2H2zm2 3h3v6H4zm4.5 0h3v6h-3zm4.5 0h3v6h-3zM2 17h16v2H2z"/><rect x="8" y="4" width="4" height="2" fill="#166B43"/></svg>
+          <span>은행</span>
+        </div>
+        <div class="meter-val in">3,060원</div>
+      </div>
+    </div>
+
+    <div class="lcd hero">
+      <div class="lcd-bar">
+        <span>햇빛 포켓 단말기 · 필드 01</span>
+        <span class="in">전력 맑음</span>
+      </div>
+      <svg class="hero-art" viewBox="0 0 328 242" preserveAspectRatio="xMidYMid slice" aria-label="햇빛 포켓 단말기 탐사 화면">
+        <rect width="328" height="242" fill="#E4EDD1"/>
+        <polygon points="0,0 132,0 248,242 152,242" fill="#F7FAF0" opacity=".62"/>
+        <polygon points="74,0 166,0 328,210 328,242 270,242" fill="#F7FAF0" opacity=".42"/>
+        <g fill="#E9B424">
+          <rect x="20" y="16" width="32" height="32"/>
+          <rect x="30" y="4" width="12" height="8"/><rect x="30" y="52" width="12" height="8"/>
+          <rect x="8" y="26" width="8" height="12"/><rect x="56" y="26" width="8" height="12"/>
+          <rect x="12" y="10" width="8" height="8"/><rect x="52" y="10" width="8" height="8"/>
+          <rect x="12" y="46" width="8" height="8"/><rect x="52" y="46" width="8" height="8"/>
+        </g>
+        <rect x="26" y="22" width="20" height="20" fill="#F7FAF0"/>
+        <rect x="30" y="26" width="12" height="12" fill="#C43D16"/>
+        <path fill="#F7FAF0" stroke="#16211A" stroke-width="2" d="M188 26h44v10h12v14h-68V36h12z"/>
+        <path fill="#B9CFA0" d="M0 144h56v-16h44v-12h52v16h48v-20h64v16h64v114H0z"/>
+        <path fill="#88AE72" d="M0 168h88v-12h64v12h76v-16h100v90H0z"/>
+        <rect x="0" y="190" width="328" height="52" fill="#C9D8B0"/>
+        <rect x="0" y="190" width="328" height="4" fill="#16211A"/>
+        <g fill="#425448">
+          <rect x="26" y="206" width="12" height="6"/><rect x="44" y="216" width="12" height="6"/>
+          <rect x="66" y="206" width="12" height="6"/><rect x="88" y="216" width="12" height="6"/>
+          <rect x="112" y="206" width="12" height="6"/>
+        </g>
+        <!-- Pixel Partner Beepy -->
+        <g transform="translate(52,86)">
+          <rect x="34" y="0" width="8" height="16" fill="#16211A"/>
+          <rect x="32" y="-6" width="12" height="10" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+          <path fill="#1A5E8A" d="M52 2h6v4h-6zm8-4h6v4h-6zm0 10h6v4h-6z"/>
+          <rect x="8" y="16" width="60" height="54" fill="#1A5E8A" stroke="#16211A" stroke-width="3"/>
+          <rect x="2" y="32" width="6" height="18" fill="#16211A"/>
+          <rect x="68" y="32" width="6" height="18" fill="#16211A"/>
+          <rect x="16" y="24" width="44" height="32" fill="#F7FAF0" stroke="#16211A" stroke-width="2"/>
+          <rect x="24" y="32" width="8" height="10" fill="#16211A"/>
+          <rect x="26" y="34" width="3" height="3" fill="#FFFFFF"/>
+          <path fill="#16211A" d="M44 38h10v-4h-4v-2h-4v2h-2z"/>
+          <rect x="20" y="44" width="6" height="4" fill="#E0724A"/>
+          <rect x="50" y="44" width="6" height="4" fill="#E0724A"/>
+          <path fill="#16211A" d="M31 44h14v4h-3v2h-8v-2h-3z"/>
+          <rect x="20" y="60" width="10" height="4" fill="#E9B424"/>
+          <rect x="46" y="60" width="10" height="4" fill="#166B43"/>
+          <rect x="20" y="70" width="12" height="14" fill="#16211A"/>
+          <rect x="44" y="70" width="12" height="14" fill="#16211A"/>
+          <rect x="16" y="82" width="16" height="6" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+          <rect x="44" y="82" width="16" height="6" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+          <rect x="74" y="36" width="14" height="8" fill="#16211A"/>
+          <rect x="82" y="24" width="8" height="16" fill="#16211A"/>
+        </g>
+        <!-- Hidden dot creature peeking behind bush -->
+        <g transform="translate(208,108)">
+          <rect x="36" y="-22" width="22" height="22" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+          <rect x="45" y="-18" width="4" height="10" fill="#FFFFFF"/>
+          <rect x="45" y="-6" width="4" height="4" fill="#FFFFFF"/>
+          <rect x="38" y="4" width="8" height="12" fill="#166B43"/>
+          <rect x="28" y="0" width="14" height="8" fill="#6CB854" stroke="#16211A" stroke-width="2"/>
+          <rect x="46" y="-2" width="14" height="10" fill="#E9B424" stroke="#16211A" stroke-width="2"/>
+          <rect x="18" y="16" width="54" height="42" fill="#5EA34D" stroke="#16211A" stroke-width="3"/>
+          <rect x="28" y="26" width="10" height="10" fill="#16211A"/>
+          <rect x="30" y="28" width="4" height="4" fill="#FFFFFF"/>
+          <rect x="52" y="26" width="10" height="10" fill="#16211A"/>
+          <rect x="54" y="28" width="4" height="4" fill="#FFFFFF"/>
+          <rect x="40" y="38" width="12" height="5" fill="#16211A"/>
+          <rect x="22" y="38" width="6" height="4" fill="#E0724A"/>
+          <rect x="62" y="38" width="6" height="4" fill="#E0724A"/>
+          <path fill="#166B43" stroke="#16211A" stroke-width="3" d="M0 52h18V40h24v8h20V38h26v14h16v30H0z"/>
+          <rect x="14" y="54" width="12" height="8" fill="#6CB854"/>
+          <rect x="58" y="52" width="16" height="8" fill="#6CB854"/>
+        </g>
+        <!-- Speech bubble from Beepy -->
+        <rect x="128" y="64" width="120" height="32" fill="#F7FAF0" stroke="#16211A" stroke-width="2"/>
+        <text x="188" y="86" text-anchor="middle" font-size="16" font-weight="900" fill="#16211A">비피: 탐사 출발!</text>
+      </svg>
+      <div class="hero-foot">
+        <span>발걸음 전력 충전 준비</span>
+        <span class="acc">도감 7 / 24</span>
+      </div>
+    </div>
+
+    <div class="panel goal-box">
+      <div class="goal-hd">
+        <span class="chip">오늘 목표</span>
+        <span class="acc" style="font-size:16px;font-weight:900">0m / 400m</span>
+      </div>
+      <p class="goal-txt">400m 걷기 · 100m마다 친구를 만날 수 있어요</p>
+    </div>
+
+    <button type="button" class="btn btn-pri">
+      <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#FFFFFF" d="M5 3h4v3h3v3h3v2h-3v3H9v3H5z"/></svg>
+      <span>오늘 탐사 시작</span>
+    </button>
+
+    <div class="nav3">
+      <button type="button" class="btn btn-lock">
+        <span class="nav-top">
+          <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#425448" d="M6 8V5h2V3h4v2h2v3h3v10H3V8h3zm2 0h4V5H8v3zm1 4v4h2v-4H9z"/></svg>
+          <span>상점</span>
+        </span>
+        <span class="nav-sub">잠김</span>
+      </button>
+      <button type="button" class="btn btn-sec">
+        <span class="nav-top">
+          <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#166B43" d="M2 7l8-5 8 5v2H2zm2 3h3v6H4zm4.5 0h3v6h-3zm4.5 0h3v6h-3zM2 17h16v2H2z"/></svg>
+          <span>은행</span>
+        </span>
+        <span class="nav-sub">통장</span>
+      </button>
+      <button type="button" class="btn btn-sec">
+        <span class="nav-top">
+          <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#1A5E8A" d="M4 5h12v10H4zM2 8h2v4H2zm14 0h2v4h-2zM7 2h2v3H7zm4 0h2v3h-2z"/><rect x="6" y="8" width="3" height="3" fill="#FFFFFF"/><rect x="11" y="8" width="3" height="3" fill="#FFFFFF"/><rect x="8" y="12" width="4" height="2" fill="#FFFFFF"/></svg>
+          <span>친구들</span>
+        </span>
+        <span class="nav-sub">도감</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" data-name="걷기">
+  <div class="shell">
+    <div class="bezel">
+      <div class="bezel-l">
+        <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#E9B424" d="M2 14h4v4H2zm5-4h4v8H7zm5-4h4v12h-4zm5-4h2v16h-2z"/></svg>
+        <span class="bezel-title">걷기 레이더</span>
+      </div>
+      <div class="bezel-r">
+        <span class="bezel-tag live">신호 2</span>
+        <span class="bezel-tag">GPS 연결</span>
+      </div>
+    </div>
+
+    <div class="lcd radar-wrap">
+      <div class="lcd-bar">
+        <span>도트 스캔 작동 중</span>
+        <span class="pri">52% 달성</span>
+      </div>
+      <svg class="radar-svg" viewBox="0 0 328 178" aria-label="45도 도트 스캔 레이더와 8칸 계단형 게이지">
+        <rect width="328" height="178" fill="#D8E5C0"/>
+        <!-- Left radar grid -->
+        <rect x="10" y="10" width="166" height="158" fill="#E8F0D8" stroke="#16211A" stroke-width="2"/>
+        <path stroke="rgba(22,33,26,.16)" stroke-width="1" d="M10 49h166M10 89h166M10 129h166M52 10v158M93 10v158M134 10v158"/>
+        <!-- Concentric pixel rings -->
+        <rect x="29" y="25" width="128" height="128" fill="none" stroke="#425448" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="53" y="49" width="80" height="80" fill="none" stroke="#425448" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="73" y="69" width="40" height="40" fill="none" stroke="#425448" stroke-width="2"/>
+        <!-- 45-degree stepped ghost trails (0deg & 90deg) -->
+        <g fill="#1A5E8A" opacity=".28">
+          <rect x="91" y="29" width="4" height="4"/><rect x="91" y="41" width="4" height="4"/><rect x="91" y="53" width="4" height="4"/><rect x="91" y="65" width="4" height="4"/><rect x="91" y="77" width="4" height="4"/>
+          <rect x="105" y="87" width="4" height="4"/><rect x="117" y="87" width="4" height="4"/><rect x="129" y="87" width="4" height="4"/><rect x="141" y="87" width="4" height="4"/>
+        </g>
+        <!-- Active 45-degree dot scan bar -->
+        <g fill="#1A5E8A">
+          <rect x="99" y="79" width="6" height="6"/><rect x="108" y="70" width="6" height="6"/>
+          <rect x="117" y="61" width="6" height="6"/><rect x="126" y="52" width="6" height="6"/>
+          <rect x="135" y="43" width="6" height="6"/><rect x="144" y="34" width="6" height="6"/>
+        </g>
+        <!-- Center player dot -->
+        <rect x="88" y="84" width="10" height="10" fill="#16211A"/>
+        <rect x="91" y="87" width="4" height="4" fill="#F7FAF0"/>
+        <!-- Signal targets -->
+        <rect x="130" y="44" width="12" height="12" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+        <rect x="46" y="108" width="10" height="10" fill="#166B43" stroke="#16211A" stroke-width="2"/>
+        <!-- Signal icon top-left inside radar -->
+        <g transform="translate(16,16)">
+          <rect width="34" height="24" fill="#16211A"/>
+          <rect x="4" y="15" width="4" height="5" fill="#E9B424"/>
+          <rect x="10" y="12" width="4" height="8" fill="#E9B424"/>
+          <rect x="16" y="8" width="4" height="12" fill="#6CB854"/>
+          <rect x="22" y="4" width="4" height="16" fill="#6CB854"/>
+        </g>
+        <!-- Right: 8-step terraced gauge -->
+        <rect x="184" y="10" width="134" height="158" fill="#F7FAF0" stroke="#16211A" stroke-width="2"/>
+        <text x="251" y="36" text-anchor="middle" font-size="24" font-weight="900" fill="#16211A">52%</text>
+        <text x="251" y="54" text-anchor="middle" font-size="15" font-weight="800" fill="#425448">8칸 계단 게이지</text>
+        <g stroke="#16211A" stroke-width="2">
+          <!-- 8 stepped bars (1..4 filled, 5 active, 6..8 empty) -->
+          <rect x="194" y="144" width="12" height="14" fill="#166B43"/>
+          <rect x="208" y="133" width="12" height="25" fill="#166B43"/>
+          <rect x="222" y="122" width="12" height="36" fill="#166B43"/>
+          <rect x="236" y="111" width="12" height="47" fill="#1A5E8A"/>
+          <rect x="250" y="100" width="12" height="58" fill="#C43D16"/>
+          <rect x="264" y="89" width="12" height="69" fill="#E5EBD6"/>
+          <rect x="278" y="78" width="12" height="80" fill="#E5EBD6"/>
+          <rect x="292" y="67" width="12" height="91" fill="#E5EBD6"/>
+        </g>
+      </svg>
+      <div class="radar-stats">
+        <div class="radar-cell">
+          <div class="rc-k">걸은 거리</div>
+          <div class="rc-v">208m/400m</div>
+        </div>
+        <div class="radar-cell">
+          <div class="rc-k">현재 속도</div>
+          <div class="rc-v acc">4.8km/h</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel slot-box">
+      <div class="slot-hd">
+        <span>신호 칸 (4칸 중 2칸 채움)</span>
+        <span class="in">2 / 4</span>
+      </div>
+      <div class="slots">
+        <div class="slot on">
+          <svg class="ico" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="#FFFFFF" d="M3 10l5 5 9-9-2-2-7 7-3-3z"/></svg>
+          <span>1</span>
+        </div>
+        <div class="slot now">
+          <svg class="ico" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="#FFFFFF" d="M8 3h4v9H8zm0 11h4v3H8z"/></svg>
+          <span>2</span>
+        </div>
+        <div class="slot off"><span>3</span></div>
+        <div class="slot off"><span>4</span></div>
+      </div>
+    </div>
+
+    <div class="pace">
+      <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#166B43" d="M4 3h5v6h4v3h5v5H4z"/></svg>
+      <span>좋아요, 이 리듬 그대로 걸어요</span>
+    </div>
+
+    <div class="radio">
+      <div class="beepy-col">
+        <svg class="ico" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="20" y="1" width="4" height="7" fill="#16211A"/>
+          <rect x="18" y="0" width="8" height="5" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+          <rect x="5" y="9" width="34" height="30" fill="#1A5E8A" stroke="#16211A" stroke-width="2"/>
+          <rect x="10" y="14" width="24" height="18" fill="#F7FAF0" stroke="#16211A" stroke-width="2"/>
+          <rect x="14" y="18" width="4" height="5" fill="#16211A"/>
+          <rect x="26" y="18" width="4" height="5" fill="#16211A"/>
+          <rect x="18" y="25" width="8" height="3" fill="#16211A"/>
+          <rect x="12" y="24" width="4" height="3" fill="#E0724A"/>
+          <rect x="28" y="24" width="4" height="3" fill="#E0724A"/>
+        </svg>
+        <span class="beepy-name">비피</span>
+      </div>
+      <p class="radio-txt">2번째 신호가 잡혔어요. 멈춰서 화면을 켜면 바로 데려올 수 있어요</p>
+    </div>
+
+    <button type="button" class="btn btn-pri">
+      <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#FFFFFF" d="M2 2h6v3H5v3H2zm10 0h6v6h-3V5h-3zM2 12h3v3h3v3H2zm13 0h3v6h-6v-3h3z"/><rect x="8" y="8" width="4" height="4" fill="#E9B424"/></svg>
+      <span>지금 잡기</span>
+    </button>
+
+    <div class="row2">
+      <button type="button" class="btn btn-sec">
+        <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#1A5E8A" d="M4 2h12v16H4zm3 3v8h6V5zm2 10h2v2H9z"/></svg>
+        <span>포켓 모드</span>
+      </button>
+      <button type="button" class="btn btn-stop">
+        <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" fill="#A83226"/></svg>
+        <span>그만하기</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" data-name="잡기">
+  <div class="shell">
+    <div class="bezel">
+      <div class="bezel-l">
+        <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#C43D16" d="M8 2h4v10H8zm0 12h4v4H8z"/></svg>
+        <span class="bezel-title">신호 포착!</span>
+      </div>
+      <div class="bezel-r">
+        <span class="bezel-tag accent">새 친구</span>
+      </div>
+    </div>
+
+    <div class="lcd stage">
+      <div class="lcd-bar">
+        <span>햇살 풀숲 · 미등록 생물</span>
+        <span class="pri">터치 1 / 3</span>
+      </div>
+      <svg class="stage-svg" viewBox="0 0 328 336" preserveAspectRatio="xMidYMid slice" aria-label="햇살 풀숲에 나타난 오리지널 도트 생명체">
+        <!-- Sunlit sky bands -->
+        <rect width="328" height="336" fill="#F2F6E6"/>
+        <rect y="110" width="328" height="90" fill="#E4EDD1"/>
+        <polygon points="210,0 328,0 180,336 86,336" fill="#FFFFFF" opacity=".52"/>
+        <polygon points="268,0 328,0 328,170 230,336 196,336" fill="#FFFFFF" opacity=".35"/>
+        <!-- Pixel sun top right -->
+        <g fill="#E9B424">
+          <rect x="266" y="18" width="34" height="34"/>
+          <rect x="277" y="6" width="12" height="8"/><rect x="277" y="56" width="12" height="8"/>
+          <rect x="254" y="29" width="8" height="12"/><rect x="304" y="29" width="8" height="12"/>
+        </g>
+        <rect x="274" y="26" width="18" height="18" fill="#F7FAF0"/>
+        <!-- Pixel clouds -->
+        <path fill="#FFFFFF" stroke="#16211A" stroke-width="2" d="M22 44h48v10h12v12H14V54h8z"/>
+        <!-- Distant pixel hills -->
+        <path fill="#C2D6A8" d="M0 198h64v-18h54v14h84v-22h66v16h60v148H0z"/>
+        <path fill="#95BA7B" d="M0 232h94v-14h74v14h82v-16h78v120H0z"/>
+        <!-- Meadow ground -->
+        <rect x="0" y="264" width="328" height="72" fill="#CFE0B3"/>
+        <rect x="0" y="264" width="328" height="4" fill="#16211A"/>
+        <!-- Pixel flowers & grass tufts -->
+        <g>
+          <rect x="24" y="250" width="6" height="14" fill="#166B43"/><rect x="20" y="242" width="14" height="10" fill="#E9B424" stroke="#16211A" stroke-width="2"/>
+          <rect x="292" y="248" width="6" height="16" fill="#166B43"/><rect x="288" y="240" width="14" height="10" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+          <rect x="52" y="284" width="16" height="6" fill="#88AE72"/><rect x="254" y="294" width="22" height="6" fill="#88AE72"/>
+        </g>
+        <!-- Radar lock-on brackets -->
+        <path fill="#C43D16" d="M18 18h28v5H23v23h-5zm264 0h28v28h-5V23h-23zM18 290h5v23h23v5H18zm287 0h5v28h-28v-5h23z"/>
+        <!-- Ground shadow under creature -->
+        <rect x="96" y="276" width="136" height="14" fill="#425448" opacity=".32"/>
+        <!-- ORIGINAL PIXEL CREATURE: Solar Sprout Critter -->
+        <g transform="translate(80,74)">
+          <!-- Curled pixel fern tail on right -->
+          <path fill="#5EA34D" stroke="#16211A" stroke-width="4" d="M148 134h26v-26h-16v-12h28v52h-38z"/>
+          <!-- Sun-sprout antenna & leaves -->
+          <rect x="78" y="26" width="12" height="28" fill="#166B43" stroke="#16211A" stroke-width="3"/>
+          <path fill="#7AC25E" stroke="#16211A" stroke-width="3" d="M40 20h38v16H52v-6H40z"/>
+          <path fill="#E9B424" stroke="#16211A" stroke-width="3" d="M90 12h40v18h-16v6H90z"/>
+          <rect x="74" y="4" width="20" height="20" fill="#E9B424" stroke="#16211A" stroke-width="3"/>
+          <rect x="80" y="10" width="8" height="8" fill="#F7FAF0"/>
+          <!-- Sparkles around sun bud -->
+          <rect x="136" y="4" width="8" height="8" fill="#C43D16"/>
+          <rect x="122" y="-4" width="6" height="6" fill="#1A5E8A"/>
+          <!-- Main plump stepped pixel body -->
+          <path fill="#5EA34D" stroke="#16211A" stroke-width="4" d="M44 52h80v10h14v14h12v74h-12v14h-14v12H44v-12H30v-14H18V76h12V62h14z"/>
+          <!-- Top sunlit pixel highlight -->
+          <path fill="#96CF70" d="M48 56h72v10h12v12H36V66h12z"/>
+          <!-- Deep green lower shade -->
+          <path fill="#166B43" d="M32 146h104v14h-14v12H46v-12H32z"/>
+          <!-- Cream scalloped tummy with solar panel cells -->
+          <rect x="46" y="130" width="76" height="36" fill="#F7FAF0" stroke="#16211A" stroke-width="3"/>
+          <rect x="54" y="140" width="16" height="16" fill="#1A5E8A"/>
+          <rect x="76" y="140" width="16" height="16" fill="#1A5E8A"/>
+          <rect x="98" y="140" width="16" height="16" fill="#1A5E8A"/>
+          <rect x="54" y="146" width="60" height="3" fill="#F7FAF0"/>
+          <!-- Waving left paw & happy right paw -->
+          <path fill="#7AC25E" stroke="#16211A" stroke-width="4" d="M0 78h22v28H6v-10H0z"/>
+          <path fill="#7AC25E" stroke="#16211A" stroke-width="4" d="M146 102h22v24h-22z"/>
+          <!-- Bouncy pixel feet -->
+          <rect x="44" y="176" width="30" height="22" fill="#E9B424" stroke="#16211A" stroke-width="4"/>
+          <rect x="94" y="176" width="30" height="22" fill="#E9B424" stroke="#16211A" stroke-width="4"/>
+          <rect x="56" y="186" width="4" height="10" fill="#16211A"/>
+          <rect x="106" y="186" width="4" height="10" fill="#16211A"/>
+          <!-- Expressive witty face -->
+          <!-- Left big sparkling eye -->
+          <rect x="46" y="80" width="22" height="24" fill="#16211A"/>
+          <rect x="50" y="84" width="8" height="8" fill="#FFFFFF"/>
+          <rect x="60" y="96" width="4" height="4" fill="#FFFFFF"/>
+          <!-- Right cheeky happy winking arc -->
+          <path fill="#16211A" d="M100 94h6v-6h6v-4h10v4h6v6h6v6h-8v-6h-18v6h-8z"/>
+          <!-- Rosy pixel cheeks -->
+          <rect x="34" y="106" width="14" height="8" fill="#E06D44"/>
+          <rect x="120" y="106" width="14" height="8" fill="#E06D44"/>
+          <!-- Playful wide grin with tongue & tooth -->
+          <path fill="#16211A" d="M68 104h34v14h-6v6H74v-6h-6z"/>
+          <rect x="74" y="106" width="6" height="5" fill="#FFFFFF"/>
+          <rect x="78" y="114" width="14" height="8" fill="#C43D16"/>
+        </g>
+        <!-- Tap-1 burst badge -->
+        <g transform="translate(26,76)">
+          <path fill="#C43D16" stroke="#16211A" stroke-width="2" d="M14 0h34v8h10v24H48v8H14v-8H4V8h10z"/>
+          <text x="31" y="27" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">톡!</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="radio">
+      <div class="beepy-col">
+        <svg class="ico" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="20" y="1" width="4" height="7" fill="#16211A"/>
+          <rect x="18" y="0" width="8" height="5" fill="#C43D16" stroke="#16211A" stroke-width="2"/>
+          <rect x="5" y="9" width="34" height="30" fill="#1A5E8A" stroke="#16211A" stroke-width="2"/>
+          <rect x="10" y="14" width="24" height="18" fill="#F7FAF0" stroke="#16211A" stroke-width="2"/>
+          <rect x="14" y="18" width="4" height="5" fill="#16211A"/>
+          <path fill="#16211A" d="M25 22h7v-3h-2v-2h-3v2h-2z"/>
+          <rect x="18" y="25" width="8" height="3" fill="#C43D16"/>
+        </svg>
+        <span class="beepy-name">비피</span>
+      </div>
+      <p class="radio-txt">신호 발견! 화면을 세 번 톡톡톡 눌러 잡아요</p>
+    </div>
+
+    <div class="panel tap-box">
+      <div class="tap-hd">
+        <span>터치 진행</span>
+        <span class="pri">3번 중 1번</span>
+      </div>
+      <div class="taps">
+        <div class="tap-node done">
+          <svg class="ico" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="#FFFFFF" d="M3 10l5 5 9-9-2-2-7 7-3-3z"/></svg>
+          <span>1 톡!</span>
+        </div>
+        <div class="tap-node next"><span>2 다음</span></div>
+        <div class="tap-node"><span>3 대기</span></div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-pri">
+      <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#FFFFFF" d="M8 1h4v5H8zm0 13h4v5H8zM1 8h5v4H1zm13 0h5v4h-5z"/><rect x="7" y="7" width="6" height="6" fill="#E9B424"/></svg>
+      <span>톡! 눌러 잡기 (1/3)</span>
+    </button>
+  </div>
+</section>
+
+<section class="screen" data-name="은행">
+  <div class="shell">
+    <div class="bezel">
+      <div class="bezel-l">
+        <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#E9B424" d="M2 7l8-5 8 5v2H2zm2 3h3v6H4zm4.5 0h3v6h-3zm4.5 0h3v6h-3zM2 17h16v2H2z"/></svg>
+        <span class="bezel-title">픽셀 금고 통장</span>
+      </div>
+      <div class="bezel-r">
+        <span class="bezel-tag">용사 계좌</span>
+      </div>
+    </div>
+
+    <div class="panel bank-top">
+      <div class="bal-row">
+        <span class="bal-lbl">내 은행 잔액</span>
+        <span class="bal-num">3,060원</span>
+      </div>
+      <div class="goal-bar-hd">
+        <span>목표: 카드 한 상자</span>
+        <span class="acc">25%</span>
+      </div>
+      <div class="pbar" role="img" aria-label="12,000원 중 25% 달성">
+        <div class="pbar-fill"></div>
+        <div class="pbar-ticks"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="goal-sub">
+        <span>현재 3,060원</span>
+        <span>목표 12,000원</span>
+      </div>
+      <div class="interest-band">
+        <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" fill="#1A5E8A"/><path fill="#FFFFFF" d="M9 5h2v4h4v2h-4v4H9v-4H5V9h4z"/></svg>
+        <span>그대로 두면 일요일에 이자 60원이 들어와요</span>
+      </div>
+    </div>
+
+    <div class="passbook">
+      <div class="pb-hd">
+        <span>통장 내역 (가로줄 기록)</span>
+        <span>도장 날인</span>
+      </div>
+      <div class="pb-rows">
+        <div class="pb-row">
+          <div class="pb-meta">
+            <span class="pb-kind">입금 · 상점 판매</span>
+            <span class="pb-sub">저축 완료</span>
+          </div>
+          <div class="pb-r">
+            <span class="pb-amt in">+500원</span>
+            <svg class="stamp-tilt" width="38" height="38" viewBox="0 0 38 38" aria-label="입금 플러스 도장">
+              <path fill="#F7FAF0" stroke="#166B43" stroke-width="2.5" d="M8 2h22v6h6v22h-6v6H8v-6H2V8h6z"/>
+              <path fill="#166B43" d="M9 7h4v3h3v3h-3v3H9v-3H6v-3h3z"/>
+              <rect x="20" y="13" width="3" height="4" fill="#166B43"/>
+              <rect x="27" y="13" width="3" height="4" fill="#166B43"/>
+              <path fill="#166B43" d="M18 22h14v3h-3v3h-8v-3h-3z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="pb-row">
+          <div class="pb-meta">
+            <span class="pb-kind">이자 · 일요일 예정</span>
+            <span class="pb-sub">보너스 예약</span>
+          </div>
+          <div class="pb-r">
+            <span class="pb-amt acc">+60원</span>
+            <svg class="stamp-tilt2" width="38" height="38" viewBox="0 0 38 38" aria-label="이자 플러스 도장">
+              <rect x="3" y="3" width="32" height="32" fill="#F7FAF0" stroke="#1A5E8A" stroke-width="2.5"/>
+              <path fill="#1A5E8A" d="M9 8h4v3h3v3h-3v3H9v-3H6v-3h3z"/>
+              <rect x="20" y="13" width="3" height="4" fill="#1A5E8A"/>
+              <path fill="#1A5E8A" d="M26 16h5v-2h-2v-2h-3z"/>
+              <path fill="#1A5E8A" d="M19 23h11v3h-3v2h-5v-2h-3z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="pb-row">
+          <div class="pb-meta">
+            <span class="pb-kind">출금 · 부모님 승인</span>
+            <span class="pb-sub">간식 사용</span>
+          </div>
+          <div class="pb-r">
+            <span class="pb-amt out">−200원</span>
+            <svg class="stamp-tilt" width="38" height="38" viewBox="0 0 38 38" aria-label="출금 마이너스 도장">
+              <rect x="3" y="3" width="32" height="32" fill="#F7FAF0" stroke="#A83226" stroke-width="2.5"/>
+              <rect x="7" y="11" width="10" height="4" fill="#A83226"/>
+              <rect x="21" y="12" width="3" height="4" fill="#A83226"/>
+              <rect x="28" y="12" width="3" height="4" fill="#A83226"/>
+              <rect x="20" y="23" width="11" height="3" fill="#A83226"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slip">
+      <div class="slip-top">
+        <span class="chip green">입금 전표</span>
+        <span style="color:#425448">지갑 900원 → 통장</span>
+      </div>
+      <div class="slip-body">
+        <div>
+          <div class="slip-lbl">입금할 돈</div>
+          <div class="slip-hint">도장 찍고 바로 저축</div>
+        </div>
+        <div class="slip-amt-wrap">
+          <span class="slip-amt">+500원</span>
+          <svg class="stamp-tilt" width="44" height="44" viewBox="0 0 44 44" aria-label="입금 도장 미리보기">
+            <path fill="#E5EBD6" stroke="#166B43" stroke-width="3" d="M10 3h24v7h7v24h-7v7H10v-7H3V10h7z"/>
+            <path fill="#166B43" d="M11 8h4v4h4v4h-4v4h-4v-4H7v-4h4z"/>
+            <path fill="#166B43" d="M22 18h6v-3h-2v-2h-2v2h-2zm10 0h6v-3h-2v-2h-2v2h-2z"/>
+            <path fill="#166B43" d="M21 25h16v4h-3v4h-10v-4h-3z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-pri">
+      <svg class="ico" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#FFFFFF" d="M7 2h6v5h-2v4h6v4H3v-4h6V7H7zM3 16h14v2H3z"/></svg>
+      <span>통장에 도장 쾅, 맡기기</span>
+    </button>
+  </div>
+</section>
+
+</body>
+</html>
