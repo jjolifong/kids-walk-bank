@@ -24,8 +24,8 @@ export function validateRule({ distanceM, slotM, minSpeedKmh, star1Kmh, star2Kmh
   return { ok: true, message: '' };
 }
 
-// 느림 경고 상태의 처음 값: 느려진 시각, 다시 제 속도가 된 시각, 마지막 경고 시각, 이번 느림에서 울린 횟수
-const NOT_SLOW = Object.freeze({ slowSince: null, okSince: null, lastSlowWarnAt: null, slowWarnCount: 0 });
+// 느림 경고 상태의 처음 값: 느려진 시각, 다시 제 속도가 된 시각, 멈춘 시각, 마지막 경고 시각, 이번 느림에서 울린 횟수
+const NOT_SLOW = Object.freeze({ slowSince: null, okSince: null, stoppedSince: null, lastSlowWarnAt: null, slowWarnCount: 0 });
 export const clearSlow = (m) => ({ ...m, ...NOT_SLOW });
 
 // params: { distanceM, minSpeedKmh, slotM?, maxDurationSec? }
@@ -139,6 +139,8 @@ export function applyFix(m, result, nowMs) {
   next.lastAvgKmh = result.avgKmh;
   const fastEnough = result.avgKmh >= m.minSpeedKmh;
 
+  next.stoppedSince = result.avgKmh < fb.stoppedKmh ? (m.stoppedSince ?? nowMs) : null;
+
   if (fastEnough) {
     next.effectiveM = m.effectiveM + result.creditedM; // 게이지는 줄지 않음
     next.effectiveSec = m.effectiveSec + (result.dtSec || 0);
@@ -187,12 +189,12 @@ export function tick(m, nowMs) {
   }
   // 느림: 유효 측정이 계속 들어오는데 최소 속도 미만인 상태가 오래 지속 (출발 직후에는 유예)
   // 완전히 멈춘 동안은 한 번만 울린다(신호등 앞에서 재촉 금지). 측정이 끊겼으면 느린지 알 수 없으니 울리지 않는다.
-  const stopped = next.lastAvgKmh != null && next.lastAvgKmh < fb.stoppedKmh;
+  const stopped = next.stoppedSince != null && nowMs - next.stoppedSince >= fb.stopConfirmSec * 1000;
   if (next.slowSince != null && next.okSince == null && !(stopped && next.slowWarnCount > 0) &&
       nowMs - next.lastFixOkAt <= fb.slowWarnSec * 1000 && nowMs - m.startedAt >= fb.slowGraceSec * 1000 &&
       nowMs - next.slowSince >= fb.slowWarnSec * 1000 &&
-      (next.lastSlowWarnAt == null || nowMs - next.lastSlowWarnAt >= fb.slowRepeatSec * 1000)) {
-    events.push({ type: 'slow', speak: next.slowWarnCount % fb.slowSpeakEvery === 0 });
+      (next.lastSlowWarnAt == null || nowMs - next.lastSlowWarnAt >= (next.slowWarnCount === 1 ? fb.slowFirstGapSec : fb.slowRepeatSec) * 1000 - fb.timerSlackMs)) {
+    events.push({ type: 'slow', speak: next.slowWarnCount % fb.slowSpeakEvery === 0, repeat: next.slowWarnCount > 0 });
     next = { ...next, lastSlowWarnAt: nowMs, slowWarnCount: next.slowWarnCount + 1 };
   }
   return { mission: next, events };

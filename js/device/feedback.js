@@ -20,11 +20,13 @@ export function createFeedback(getSettings) {
     o.connect(g); g.connect(ctx.destination);
     o.start(t0); o.stop(t0 + durSec + 0.05);
   }
+  const beep = (at) => { tone(1480, at, 0.14, 'square', 0.6); tone(1980, at + 0.15, 0.18, 'square', 0.6); }; // 삐빅! — 폰 스피커에서 잘 들리는 높은 음
   const SOUNDS = {
     ding:  () => { tone(1320, 0, 0.18); tone(1760, 0.12, 0.25); },
     rise:  () => { tone(660, 0, 0.14); tone(880, 0.12, 0.14); tone(1320, 0.24, 0.3); },
     low:   () => { tone(260, 0, 0.35, 'triangle', 0.35); },
-    alarm: () => { for (let i = 0; i < 3; i++) { tone(1480, i * 0.45, 0.14, 'square', 0.6); tone(1980, i * 0.45 + 0.15, 0.18, 'square', 0.6); } }, // 삐빅! ×3 — 폰 스피커에서 잘 들리는 높은 음
+    alarm: () => { for (let i = 0; i < 3; i++) beep(i * 0.45); },   // 첫 경고: 삐빅! ×3
+    beep:  () => beep(0),                                         // 이어지는 경고: 삐빅! ×1
     warn:  () => { tone(330, 0, 0.3, 'sawtooth', 0.22); tone(247, 0.3, 0.4, 'sawtooth', 0.22); },
     radar: () => { for (let i = 0; i < 3; i++) tone(1000, i * 0.28, 0.16, 'square', 0.22); },
     tick:  () => { for (let i = 0; i < 4; i++) tone(900, i * 0.25, 0.05, 'square', 0.15); },

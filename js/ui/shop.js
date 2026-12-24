@@ -6,7 +6,7 @@ import { quoteSale, expandSelection, validateSelection, applySale, vanishing } f
 import { makeEntry, append } from '../core/ledger.js';
 import { updateActiveProfile, isShopOpen } from '../core/state.js';
 import { moneyBar } from './moneybar.js';
-import { art, backBar, friendImg, say, scene } from './art.js';
+import { art, backBar, buddyImg, friendImg, say, scene } from './art.js';
 
 const BONUS_LABEL = { fullSet: '한 벌 세트 보너스', sameRarity: '같은 등급 묶음 보너스' };
 
@@ -15,8 +15,8 @@ export function shopScreen(ctx, root) {
     show(root,
       backBar(ctx, 'shop', '상점'),
       moneyBar(ctx),
-      scene('shut', 'shut-scene', art('hero-front', 0, 'who hero'), art('bipi-walk', 0, 'who bipi')),
-      say('상점 잠김. 끝까지 걸으면 열려!'),
+      scene('shut', 'shut-scene', art('hero-front', 0, 'who hero'), buddyImg(ctx, 'walk', 'who buddy')),
+      say(ctx, '상점 잠김. 끝까지 걸으면 열려!'),
       h('button', { class: 'primary', onclick: () => ctx.go('home') }, '홈으로'));
     return;
   }
@@ -49,7 +49,7 @@ export function shopScreen(ctx, root) {
     show(root, 
       backBar(ctx, 'shop', '상점'),
       moneyBar(ctx),
-      say(owned.length ? '누구를 팔까? 안 팔아도 괜찮아!' : '아직 팔 친구가 없어. 걸어서 만나자!', 'bank'),
+      say(ctx, owned.length ? '누구를 팔까? 안 팔아도 괜찮아!' : '아직 팔 친구가 없어. 걸어서 만나자!', 'bank'),
       h('div', { class: 'card' }, h('b', {}, '묶어서 팔면 보너스!'),
         h('div', { class: 'dim fine' }, `같은 등급 ${bb.sameRarityCount}마리 +${Math.round(bb.sameRarity * 100)}%`),
         h('div', { class: 'dim fine' }, `흔함 + 희귀 + 전설 한 벌 +${Math.round(bb.fullSet * 100)}%`)),

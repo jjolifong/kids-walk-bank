@@ -6,7 +6,8 @@ import { DEFAULTS } from './defaults.js';
 const MAP = {
   pulse:     () => ({ sound: 'ding',  vibrate: [120], speak: null }),
   slot:      (e) => ({ sound: 'rise', vibrate: [120, 80, 120], speak: `삐빅! ${e.index}번 친구 등장!${e.stars >= 2 ? ' 별 둘! 전설 친구가 더 잘 나와!' : e.stars === 1 ? ' 별 하나! 귀한 친구가 더 잘 나와!' : ''} 멈추고 확인!` }),
-  slow:      (e) => ({ sound: 'alarm', vibrate: [300, 150, 300, 150, 300], speak: e.speak === false ? null : '한 박자만 더 빠르게!', speakDelayMs: DEFAULTS.feedback.slowSpeakDelayMs }),
+  slow:      (e) => ({ sound: e.repeat ? 'beep' : 'alarm', vibrate: e.repeat ? [200, 100, 200] : [300, 150, 300, 150, 300], speak: e.speak === false ? null : e.repeat ? '조금 더 힘내!' : '조금만 더 빠르게 걷자!',
+    speakDelayMs: e.repeat ? DEFAULTS.feedback.slowRepeatSpeakDelayMs : DEFAULTS.feedback.slowSpeakDelayMs }),
   recovered: () => ({ sound: 'ding',  vibrate: [120], speak: null }),
   tooFast:   () => ({ sound: 'warn',  vibrate: [200, 100, 200, 100, 200], speak: '바퀴 감지! 걸어야 올라가!' }),
   gpsWeak:   () => ({ sound: null,    vibrate: null, speak: '위치 찾는 중. 잠깐만!' }),

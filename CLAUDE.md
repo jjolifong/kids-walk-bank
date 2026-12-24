@@ -92,6 +92,6 @@ HTML 시안:
 ## 8. 현재 상태
 
 - 기존 프로토타입: `dragon_radar_bank.html` (있다면 참고만 하고, 새 구조로 옮긴다)
-- 진행 Phase: **Phase 2(디자인) 적용 완료, 사용자 평가 대기** — 브랜치 `phase-2-design`(`phase-4-bank`에서 갈라짐). 디자인은 사용자가 고른 "포켓 게임기"(기준 시안 `design/samples/pixel_v2.html`), 아이 화면 문구·음성은 로봇 친구 **비피**의 짧은 반말, 부모 화면은 차분한 해요체. 그림은 `assets/characters/{id}.svg`(12종)와 `assets/ui/`, 불러오는 도우미는 `js/ui/art.js`.
-- 폰이 쓰는 배포 브랜치는 `phase-4-bank`(GitHub Pages). 은행(D 단계)까지 들어 있다. `schemaVersion` 3, 계획서 v2.4. 칸을 채우면 바로 친구를 잡고, 상점은 목표를 끝까지 걸은 날만 열림. 아이마다 폰이 따로라 프로필 선택 화면은 만들지 않음.
-- 아직 안 한 것: Phase 3(드래곤볼·커스텀 캐릭터), Phase 5(PWA).
+- 진행 Phase: **Phase 2(디자인) 적용 완료, 사용자 평가 대기** — 브랜치 `phase-2-design`(`phase-4-bank`에서 갈라짐). 디자인은 사용자가 고른 "포켓 게임기"(기준 시안 `design/samples/pixel_v2.html`), 아이 화면 문구·음성은 동행 친구(기본은 로봇 **비피**)의 짧은 반말, 부모 화면은 차분한 해요체. 그림은 `assets/characters/{id}.svg`(12종)와 `assets/ui/`, 불러오는 도우미는 `js/ui/art.js`.
+- 폰이 쓰는 배포 브랜치는 `phase-4-bank`(GitHub Pages). 은행(D 단계)까지 들어 있다. `schemaVersion` 3, 계획서 v2.4. 브랜치 `phase-2b-companions`(미배포)는 `schemaVersion` 4, 계획서 v2.5: 동행 친구 고르기(비피·아기 악어·댕댕이·고양이·펭귄·아기 순록, 이름 짓기 — `js/core/companions.js`, `js/ui/buddy.js`, 그림 `assets/companions/`)와 느림 경고 2초 반복. 칸을 채우면 바로 친구를 잡고, 상점은 목표를 끝까지 걸은 날만 열림. 아이마다 폰이 따로라 프로필 선택 화면은 만들지 않음.
+- 아직 안 한 것: Phase 3(드래곤볼·커스텀 캐릭터, 카메라 돋보기), 내 캐릭터 꾸미기(머리·옷 등, 계획 먼저), Phase 5(PWA).

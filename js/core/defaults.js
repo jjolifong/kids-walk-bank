@@ -1,7 +1,7 @@
 // 모든 수치(속도 기준, 확률, 보상액)는 이 파일 한 곳에서만 정한다. (계획서 3·5장)
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
 export const RULE_REV = 3;
 
@@ -17,6 +17,7 @@ export const DEFAULTS = Object.freeze({
     maxDurationSec: 3600,     // 켜 둔 채 잊는 경우를 막는 안전 상한 — 넘으면 보상 없이 끝남
     minSecForStars: 20,       // 화면에 ⭐를 미리 보여 주기 시작하는 구간 충전 시간(처음 몇 초의 튐 방지)
   }),
+  companionNameMax: 8,        // 동행 친구 이름 최대 글자 수
   limits: Object.freeze({
     distanceM: Object.freeze({ min: 50, max: 3000, step: 50 }),
     minSpeedKmh: Object.freeze({ min: 2, max: 8, step: 0.5 }),
@@ -49,11 +50,15 @@ export const DEFAULTS = Object.freeze({
     pulseEverySec: 30,        // 목표 속도 유지 중 "띠링" 간격
     slowWarnSec: 5,           // 이 시간 이상 느리면 경고음
     slowGraceSec: 20,         // 출발 직후 이 시간 동안은 느림 경고를 하지 않음
-    slowRepeatSec: 10,        // 느림 경고음 반복 간격
+    slowFirstGapSec: 4,       // 첫 경고(삐빅 3번 + 말)가 끝날 때까지 기다렸다가 반복을 시작
+    slowRepeatSec: 2,         // 제 속도로 돌아올 때까지 이 간격으로 짧은 '삐빅'을 계속 울린다
+    timerSlackMs: 250,        // 1초 타이머가 조금 일찍 와도 반복 간격이 1초 밀리지 않게 하는 여유
     slowRecoverSec: 3,        // 제 속도로 이만큼 걸어야 느림이 풀림 (기준 근처를 오갈 때 경고가 사라지지 않게)
-    slowSpeakEvery: 3,        // 경고음 이 횟수마다 한 번만 말한다 (첫 번째는 항상)
-    slowSpeakDelayMs: 1500,   // 경고음이 끝난 뒤 말하기까지 기다리는 시간
+    slowSpeakEvery: 8,        // 경고음 이 횟수마다 한 번만 말한다 (첫 번째는 항상)
+    slowSpeakDelayMs: 1500,   // 첫 경고음이 끝난 뒤 말하기까지 기다리는 시간
+    slowRepeatSpeakDelayMs: 400, // 반복 '삐빅' 뒤 말하기까지 기다리는 시간
     stoppedKmh: 1,            // 이 속도 아래는 멈춤: 신호등 앞에서 재촉하지 않도록 한 번만 울린다
+    stopConfirmSec: 3,        // 이만큼 이어져야 진짜 멈춤으로 본다 (GPS가 한순간 0으로 읽혀 경고가 끊기지 않게)
     gpsWeakSec: 20,           // 이 시간 이상 유효 측정이 없으면 "신호를 찾고 있어요"
     tooFastRepeatSec: 10,     // 탈것 경고 반복 간격
   }),

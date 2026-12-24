@@ -1,6 +1,7 @@
-// 그림 도우미: 아이콘·인물·친구 그림과 비피 말풍선. 그림 파일은 모두 저장소 안에 있다.
+// 그림 도우미: 아이콘·인물·친구 그림과 동행 친구 말풍선. 그림 파일은 모두 저장소 안에 있다.
 import { h } from './dom.js';
 import { CHARACTER_POOL } from '../core/characters.js';
+import { companionOf } from '../core/companions.js';
 
 const nameOf = (id) => CHARACTER_POOL.find((c) => c.id === id)?.name ?? '';
 
@@ -15,9 +16,16 @@ export function friendImg(id, { cls = '', hidden = false } = {}) {
 export function starRow(n, size = 18) {
   return h('span', { class: 'stars', role: 'img', 'aria-label': `별 ${n}개` }, Array.from({ length: n }, () => art('star', size)));
 }
-// 비피가 하는 말. pose: face | cheer | jump | bank …
-export function say(text, pose = 'face') {
-  return h('div', { class: 'say' }, art(`bipi-${pose}`, 48), h('p', {}, text));
+// 동행 친구 그림. pose: face | wave | walk | cheer | jump | bank. 동물 친구는 동작이 셋이라 가까운 것으로 바꾼다.
+const POSE = { walk: 'walk', cheer: 'cheer', jump: 'cheer' };
+export function buddyImg(ctx, pose, cls = '', id = undefined) {
+  const c = companionOf(ctx.profile, id);
+  const bipi = c.id === 'bipi';
+  return h('img', { src: bipi ? `assets/ui/bipi-${pose}.svg` : `assets/companions/${c.id}-${POSE[pose] || 'stand'}.svg`, alt: '', class: `${cls}${bipi ? '' : ' animal'}` });
+}
+// 동행 친구가 하는 말
+export function say(ctx, text, pose = 'face') {
+  return h('div', { class: 'say' }, buddyImg(ctx, pose, 'ico'), h('p', {}, text));
 }
 // 배경 + 겹치는 요소
 export function scene(bg, cls, ...children) {

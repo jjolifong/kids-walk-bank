@@ -6,7 +6,7 @@ import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile, dateKey } from '../core/state.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { moneyBar } from './moneybar.js';
-import { art, backBar, friendImg, say } from './art.js';
+import { art, buddyImg, backBar, friendImg, say } from './art.js';
 
 const MAX_DIGITS = 7;
 
@@ -109,7 +109,7 @@ export function bankScreen(ctx, root) {
     return h('div', { class: 'card list' },
       h('div', { class: 'goal-head' }, h('h3', {}, `목표: ${p.goal.name}`), h('span', { class: 'pill sky' }, `${g.pct}%`)),
       h('div', { class: 'goal-art' }, art('goal-box', 0, 'box'),
-        h('div', { class: 'jar' }, h('i', { style: { height: `${g.pct * 0.94}%` } })), art(g.done ? 'bipi-jump' : 'bipi-bank', 0, 'bipi')),
+        h('div', { class: 'jar' }, h('i', { style: { height: `${g.pct * 0.94}%` } })), buddyImg(ctx, g.done ? 'jump' : 'bank', 'buddy')),
       h('div', { class: 'goal-nums' }, h('b', {}, won(balance(p.ledger, 'bank'))), h('span', { class: 'dim' }, `/ ${won(p.goal.amount)}`)),
       h('div', { class: 'bar money', role: 'progressbar', 'aria-valuenow': g.pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: { width: `${g.pct}%` } })),
       h('div', { class: 'center' }, g.done ? '다 모았어! 최고야!' : `${won(g.left)} 더 모으면 돼!`),
@@ -179,7 +179,7 @@ export function collectionScreen(ctx, root) {
   const p = ctx.profile;
   push(root,
     backBar(ctx, 'book', '친구 도감'),
-    say(`${CHARACTER_POOL.length}마리 중 ${Object.keys(p.collection).length}마리 모았어!`, 'cheer'),
+    say(ctx, `${CHARACTER_POOL.length}마리 중 ${Object.keys(p.collection).length}마리 모았어!`, 'cheer'),
     h('div', { class: 'grid' }, CHARACTER_POOL.map((c) => {
       const n = p.collection[c.id] || 0;
       return h('div', { class: `cell ${n ? `bg-${c.rarity}` : 'locked'}` },

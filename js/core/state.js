@@ -1,6 +1,7 @@
 // 상태 구조·마이그레이션·직렬화 (순수 함수 — 저장소 접근은 js/device/storage.js)
 import { SCHEMA_VERSION, RULE_REV, defaultSettings } from './defaults.js';
 import { withoutSim } from './ledger.js';
+import { emptyCompanion } from './companions.js';
 
 // v3에서 추가된 은행 칸의 빈 값
 const emptyBankFields = () => ({
@@ -12,7 +13,7 @@ const emptyBankFields = () => ({
 });
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -44,6 +45,12 @@ const MIGRATIONS = {
     schemaVersion: 3,
     profiles: (s.profiles || []).map((p) => ({ ...emptyBankFields(), ...p })),
   }),
+  // v3 → v4: 동행 친구(고른 친구·지어 준 이름) 칸 추가. 처음에는 지금처럼 비피.
+  3: (s) => ({
+    ...s,
+    schemaVersion: 4,
+    profiles: (s.profiles || []).map((p) => ({ companion: emptyCompanion(), ...p })),
+  }),
 };
 
 export function migrate(raw, nowMs) {
@@ -61,7 +68,7 @@ export function migrate(raw, nowMs) {
     ...s,
     settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), ...p })),
   };
 }
 

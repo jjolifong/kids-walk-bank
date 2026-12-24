@@ -27,11 +27,11 @@ export function createGps({ onFix, onError, now = () => Date.now() }) {
       const dt = (t - last) / 1000; last = t;
       const sp = DEFAULTS.simSpeeds.find((s) => s.id === simSpeedId) || DEFAULTS.simSpeeds[0];
       simLat += ((sp.kmh / 3.6) * dt) / M_PER_DEG_LAT;
-      const jitter = () => (Math.random() - 0.5) * 2 * (1.5 / M_PER_DEG_LAT); // 정지해도 ±1.5m 흔들림
+      const jitter = () => (Math.random() - 0.5) * 2 * (0.4 / M_PER_DEG_LAT); // 정지해도 ±0.4m 흔들림(실제 GPS는 1초 사이에 크게 튀지 않는다)
       onFix({
         t,
         lat: simLat + jitter(), lon: simLon + jitter(),
-        accuracy: sp.weak ? 60 : 4,   // 신호 약함: 25m 초과 → 걸러짐
+        accuracy: sp.weak ? 60 : 3,   // 신호 약함: 25m 초과 → 걸러짐
         speed: null,                   // 기기 speed 없는 상황을 흉내(순이동거리 계산 경로 시험)
       });
     }, 1000);

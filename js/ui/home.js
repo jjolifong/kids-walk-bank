@@ -7,7 +7,8 @@ import { loadCheckpoint, clearCheckpoint } from '../device/storage.js';
 import { halfThisWeek, unusedHalves, successesThisWeek } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
 import { CHARACTER_POOL } from '../core/characters.js';
-import { art, friendImg, scene, starRow } from './art.js';
+import { companionOf } from '../core/companions.js';
+import { art, buddyImg, friendImg, scene, starRow } from './art.js';
 
 // 협동 보상: 찾은 반쪽(부모가 '사용함'을 누를 때까지 남음)과 이번 주 상황
 function coopCard(ctx) {
@@ -29,6 +30,7 @@ function coopCard(ctx) {
 export function homeScreen(ctx, root) {
   const s = ctx.state.settings;
   const p = ctx.profile;
+  const buddy = companionOf(p);
   const simActive = s.simMode && ctx.parentUnlocked;
   const doneToday = missionsUsedToday(p, ctx.now());
   const limitReached = !simActive && doneToday >= s.dailyMissionLimit;
@@ -61,9 +63,9 @@ export function homeScreen(ctx, root) {
       simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션'),
       h('span', { class: 'pill' }, art('star', 18), `친구 ${owned}/${CHARACTER_POOL.length}`)),
     moneyBar(ctx),
-    scene('home', 'home-scene', art('hero-front', 0, 'who hero'), art('bipi-wave', 0, 'who bipi bounce'),
+    scene('home', 'home-scene', art('hero-front', 0, 'who hero'), buddyImg(ctx, 'wave', 'who buddy bounce'),
       lastFriend ? friendImg(lastFriend.id, { cls: 'who friend' }) : art('mystery', 0, 'who friend'),
-      h('div', { class: 'bubble' }, `비피: ${line}`)),
+      h('div', { class: 'bubble' }, `${buddy.name}: ${line}`)),
     h('div', { class: 'card' },
       h('div', { class: 'goal-top' }, h('span', { class: 'pill sky' }, '오늘 목표'),
         h('span', { class: 'pill gold' }, simActive ? '연습 모드' : `오늘 ${doneToday}/${s.dailyMissionLimit}번`)),
@@ -73,10 +75,11 @@ export function homeScreen(ctx, root) {
     startBtn,
     resumable && h('button', { class: 'small', onclick: () => { clearCheckpoint(); ctx.toast('걷던 미션을 끝냈어'); ctx.go('home'); } }, limitReached ? '오늘은 여기서 끝낼래' : '처음부터 새로 할래'),
     resumable && hasPending && h('button', { onclick: () => ctx.go('collect') }, art('star', 24), '기다리는 친구 먼저 만나기'),
-    h('div', { class: 'nav3' },
+    h('div', { class: 'nav4' },
       h('button', { class: shopOpen ? '' : 'locked', onclick: () => ctx.go('shop') }, art(shopOpen ? 'shop' : 'lock', 30), '상점', h('small', {}, shopOpen ? '열림' : '잠김')),
       h('button', { onclick: () => ctx.go('bank') }, art('bank', 30), '은행', h('small', {}, '저금')),
-      h('button', { onclick: () => ctx.go('collection') }, art('book', 30), '친구들', h('small', {}, '도감'))),
+      h('button', { onclick: () => ctx.go('collection') }, art('book', 30), '친구들', h('small', {}, '도감')),
+      h('button', { onclick: () => ctx.go('buddy') }, buddyImg(ctx, 'face', 'ico'), '동행', h('small', {}, '바꾸기'))),
     !shopOpen && h('div', { class: 'dim center fine' }, '상점 잠김. 끝까지 걸으면 열려!'),
     coopCard(ctx),
     h('div', { class: 'dim center fine' }, '음악은 출발 전에 틀어 줘. 다른 앱으로 가면 기록이 멈춰!'),

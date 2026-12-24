@@ -1,6 +1,6 @@
 // ① 레이더(미션 진행) + 포켓 모드
 import { h, mmss, push, show } from './dom.js';
-import { art, friendImg, say, starRow } from './art.js';
+import { art, buddyImg, friendImg, say, starRow } from './art.js';
 import { collectScreen } from './collect.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
@@ -9,6 +9,7 @@ import { rollSlotReward } from '../core/spawn.js';
 import { rollHalfSlot, halfItem } from '../core/coop.js';
 import { grantSlots, completeMission } from '../core/reward.js';
 import { CHARACTER_POOL } from '../core/characters.js';
+import { companionOf, withName } from '../core/companions.js';
 import { updateActiveProfile, missionsUsedToday, pendingItems } from '../core/state.js';
 import { createGps } from '../device/gps.js';
 import { saveCheckpoint, loadCheckpoint, clearCheckpoint } from '../device/storage.js';
@@ -52,7 +53,7 @@ export function missionScreen(ctx, root, args = {}) {
   const el = {
     next: h('span', {}, '-'), nextLabel: h('div', { class: 'dim fine' }, '다음 친구까지'),
     pace: h('div', { class: 'pace', role: 'status' }, '준비 중…'),
-    hero: art('hero-walk', 0, 'who hero'), bipi: art('bipi-walk', 0, 'who bipi bounce'), target: art('mystery', 0, 'who target'),
+    hero: art('hero-walk', 0, 'who hero'), buddy: buddyImg(ctx, 'walk', 'who buddy bounce'), target: art('mystery', 0, 'who target'),
     fill: h('i', {}), dist: h('b', {}, ''),
     slots: h('div', { class: 'slots', style: {} }),
     say: h('div', {}), time: h('span', {}, '00:00'), speed: h('span', {}, '-'),
@@ -72,7 +73,7 @@ export function missionScreen(ctx, root, args = {}) {
     el.notice,
     h('div', { class: 'walk' },
       h('div', { class: 'walk-top' }, h('div', {}, el.nextLabel, h('div', { class: 'next-num' }, el.next, 'm')), el.pace),
-      h('div', { class: 'scene' }, art('scene-walk', 0, 'bg'), el.target, el.hero, el.bipi),
+      h('div', { class: 'scene' }, art('scene-walk', 0, 'bg'), el.target, el.hero, el.buddy),
       h('div', { class: 'bar-row' }, h('div', { class: 'bar' }, el.fill), el.dist)),
     h('div', { class: 'walk-info' }, h('span', {}, '지금 ', el.speed, 'km/h'), el.time),
     el.slots,
@@ -182,7 +183,7 @@ export function missionScreen(ctx, root, args = {}) {
     if (sinceOk > 5) return ['위치 찾는 중…', ''];
     if (lastResult && lastResult.tooFast) return ['바퀴 감지! 걸어야 올라가', 'stop'];
     if (mission.lastAvgKmh == null) return ['준비 중…', ''];
-    return mission.lastAvgKmh >= mission.minSpeedKmh ? ['좋아, 이 박자!', 'ok'] : ['한 박자만 더 빠르게!', 'low'];
+    return mission.lastAvgKmh >= mission.minSpeedKmh ? ['속도 좋아!', 'ok'] : ['조금만 더 빠르게 걷자!', 'low'];
   }
 
   function renderSlots(items) {
@@ -210,7 +211,7 @@ export function missionScreen(ctx, root, args = {}) {
     const from = k ? slotEndM(mission, k) : 0; const to = slotEndM(mission, Math.min(k + 1, mission.slotsTotal));
     const left = Math.max(0, to - mission.effectiveM); const part = to > from ? Math.min(1, Math.max(0, (mission.effectiveM - from) / (to - from))) : 1;
     el.next.textContent = Math.ceil(left);
-    el.hero.style.left = `${3 + part * 38}%`; el.bipi.style.left = `${22 + part * 38}%`;
+    el.hero.style.left = `${3 + part * 38}%`; el.buddy.style.left = `${22 + part * 38}%`;
 
     const [text, cls] = paceState();
     el.pace.textContent = text; el.pace.className = `pace ${cls}`;
@@ -225,9 +226,9 @@ export function missionScreen(ctx, root, args = {}) {
     const sk = waiting ? `w${last}` : `s${segStars}`;
     if (sk !== sayKey) {
       sayKey = sk;
-      show(el.say, waiting ? say(last ? `삐빅! ${last}번 친구 등장. 멈추고 확인!` : '친구가 기다려. 멈추고 확인!', 'cheer')
-        : segStars ? say([starRow(segStars, 22), ' 귀한 친구가 더 잘 나와!'], 'cheer')
-          : say(`시속 ${settings.star1Kmh}km를 넘으면 별이 떠!`));
+      show(el.say, waiting ? say(ctx, last ? `삐빅! ${last}번 친구 등장. 멈추고 확인!` : '친구가 기다려. 멈추고 확인!', 'cheer')
+        : segStars ? say(ctx, [starRow(segStars, 22), ' 귀한 친구가 더 잘 나와!'], 'cheer')
+          : say(ctx, `시속 ${settings.star1Kmh}km를 넘으면 별이 떠!`));
     }
     pocketPct.textContent = `${Math.floor(pct)}%`;
   }
@@ -301,7 +302,7 @@ export function missionScreen(ctx, root, args = {}) {
   /* ---------- 시작 ---------- */
   ctx.wake.acquire();
   gps.start(useSim ? 'sim' : 'real');
-  ctx.feedback.speak(resumed ? '이어서 출발!' : '출발! 비피랑 같이 걷자!');
+  ctx.feedback.speak(resumed ? '이어서 출발!' : `출발! ${withName(companionOf(ctx.profile).name)} 같이 걷자!`);
   if (resumed) ctx.toast('아까 걷던 데서 이어서!');
   render();
 

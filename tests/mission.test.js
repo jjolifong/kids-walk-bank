@@ -94,16 +94,18 @@ test('탈것: 거리 인정 없이 tooFast 이벤트, 10초 안에는 반복하�
   assert.equal(r3.mission.effectiveM, 0);
 });
 
-test('느림 5초 지속 → slow 이벤트, 이후 10초마다 반복, 말은 3번에 1번', () => {
+test('느림 5초 지속 → slow 이벤트, 첫 경고 4초 뒤부터 2초마다 반복, 말은 8번에 1번', () => {
   let m = createMission(P, T0);
   m = applyFix(m, ok(2, 0), 40_000).mission;          // 느려짐 시작
   const fired = [];
   for (let s = 41; s <= 80; s++) {
     m = applyFix(m, ok(2, 0), s * 1000).mission;
     const r = tick(m, s * 1000); m = r.mission;
-    for (const e of r.events) fired.push([s, e.type, e.speak]);
+    for (const e of r.events) fired.push([s, e.speak, e.repeat]);
   }
-  assert.deepEqual(fired, [[45, 'slow', true], [55, 'slow', false], [65, 'slow', false], [75, 'slow', true]]);
+  assert.deepEqual(fired.slice(0, 4), [[45, true, false], [49, false, true], [51, false, true], [53, false, true]]);
+  assert.deepEqual(fired.map((x) => x[0]), [45, ...Array.from({ length: 16 }, (_, i) => 49 + i * 2)]);
+  assert.deepEqual(fired.filter((x) => x[1]).map((x) => x[0]), [45, 63, 79]);
 });
 
 // kmhAt(초)대로 걸을 때 나온 경고·회복 이벤트 [초, 종류]
@@ -118,12 +120,18 @@ function slowEvents(kmhAt, fromS, toS) {
 
 test('기준 속도 근처를 오가도 느림 경고가 울린다', () => {
   const out = slowEvents((s) => (s % 3 === 0 ? P.minSpeedKmh + 0.1 : P.minSpeedKmh - 0.2), 40, 60);
-  assert.deepEqual(out.map((e) => e[1]), ['slow', 'slow']);
+  assert.ok(out.length >= 4 && out.every((e) => e[1] === 'slow'), JSON.stringify(out));
 });
 
 test('완전히 멈추면 한 번만 울리고, 느리게 다시 걸으면 또 울린다', () => {
   assert.deepEqual(slowEvents(() => 0, 40, 100), [[45, 'slow']]);
-  assert.deepEqual(slowEvents((s) => (s < 70 ? 0 : 2), 40, 75), [[45, 'slow'], [70, 'slow']]);
+  assert.deepEqual(slowEvents((s) => (s < 70 ? 0 : 2), 40, 75), [[45, 'slow'], [70, 'slow'], [72, 'slow'], [74, 'slow']]);
+});
+
+test('반복해서 울리다가도 멈추면 그치고, 제 속도가 되면 바로 그친다', () => {
+  assert.deepEqual(slowEvents((s) => (s < 52 ? 2 : 0), 40, 80), [[45, 'slow'], [49, 'slow'], [51, 'slow'], [53, 'slow']]);
+  assert.equal(slowEvents((s) => (s % 4 === 0 ? 0 : 2), 40, 60).length, 7);   // 한순간 0으로 읽혀도 끊기지 않는다
+  assert.deepEqual(slowEvents((s) => (s < 52 ? 2 : 5), 40, 80), [[45, 'slow'], [49, 'slow'], [51, 'slow'], [55, 'recovered']]);
 });
 
 test('경고 뒤 3초 동안 제 속도로 걸으면 회복 소리 한 번, 경고가 없었으면 소리 없음', () => {

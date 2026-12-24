@@ -9,7 +9,7 @@ import { makeEntry, append } from '../core/ledger.js';
 import { takeFirst } from '../core/reward.js';
 import { addHalf } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL } from './half.js';
-import { art, friendImg, say, scene, starRow } from './art.js';
+import { art, buddyImg, friendImg, say, scene, starRow } from './art.js';
 
 const safety = () => h('div', { class: 'banner' }, '멈췄어? 주변 먼저 확인!');
 
@@ -38,7 +38,7 @@ export function collectScreen(ctx, root, args = {}) {
     if (left) return h('button', { class: 'primary', onclick: showNext }, `다음 친구 만나기 (${left}번 남음)`);
     if (inMission) return h('button', { class: 'primary', onclick: leave }, '▶ 이어서 걷기');
     if (complete) return h('button', { class: 'primary', onclick: showWin }, art('star', 26), '오늘 목표 완료!');
-    return [say('여기까지 만난 친구는 다 네 친구! 상점은 끝까지 걸은 날 열려.'), h('button', { class: 'primary', onclick: leave }, '홈으로')];
+    return [say(ctx, '여기까지 만난 친구는 다 네 친구! 상점은 끝까지 걸은 날 열려.'), h('button', { class: 'primary', onclick: leave }, '홈으로')];
   }
 
   // 목표 달성: 활짝 열린 상점 앞에서 친구들과 함께 축하한다
@@ -47,9 +47,9 @@ export function collectScreen(ctx, root, args = {}) {
     const avg = avgKmh && avgKmh <= DEFAULTS.gps.maxSpeedKmh ? `평균 시속 ${avgKmh.toFixed(1)}km로 ` : '';
     show(root,
       h('div', { class: 'card win center' }, h('span', { class: 'pill green' }, '오늘 목표 완료!'), h('h2', {}, `${total}칸 클리어! 상점 열림!`)),
-      scene('win', 'win-scene', art('hero-front', 0, 'who hero'), art('bipi-jump', 0, 'who bipi bounce'),
+      scene('win', 'win-scene', art('hero-front', 0, 'who hero'), buddyImg(ctx, 'jump', 'who buddy bounce'),
         h('div', { class: 'crew' }, crew.map((c) => friendImg(c.id)))),
-      say(`${avg}끝까지 걸었어. 최고야!`, 'jump'),
+      say(ctx, `${avg}끝까지 걸었어. 최고야!`, 'jump'),
       h('button', { class: 'primary', onclick: () => ctx.go('shop') }, art('shop', 28), '상점 가기'),
       h('button', { class: 'quiet', onclick: () => ctx.go('home') }, '홈으로'));
   }
@@ -70,7 +70,7 @@ export function collectScreen(ctx, root, args = {}) {
           h('b', {}, `${SIDE_LABEL[coopSide]} 반쪽`), h('div', { class: 'dim' }, `형제의 반쪽이랑 합치면 ${coopName}! 두 폰을 부모님께 보여 드려.`)),
         footer());
     } }, art('gift'));
-    show(root, safety(), say('어? 깜짝 선물이야! 한 번 톡!', 'cheer'), scene('catch', 'stage', btn));
+    show(root, safety(), say(ctx, '어? 깜짝 선물이야! 한 번 톡!', 'cheer'), scene('catch', 'stage', btn));
   }
 
   function showNext() {
@@ -102,7 +102,7 @@ export function collectScreen(ctx, root, args = {}) {
     show(root,
       h('div', { class: 'topbar' }, h('h2', {}, `${number}번 ${isPouch ? '선물' : '친구'}`), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`)),
       safety(),
-      say(isPouch ? '어? 돈 주머니야! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아', 'cheer'),
+      say(ctx, isPouch ? '어? 돈 주머니야! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아', 'cheer'),
       scene('catch', 'stage', creature, tok),
       dots,
     );

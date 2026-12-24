@@ -130,7 +130,7 @@ test('v2 → v3: 은행 칸이 생기고 장부·도감·미션·대기 보상�
     ledger: [{ id: 'z', type: 'sell', amount: 300, ts: 1, note: '', account: 'wallet' }, { id: 'y', type: 'wage', amount: 700, ts: 2, note: '', account: 'bank' }] };
   const s = migrate({ schemaVersion: 2, createdAt: 1, activeProfileId: 'p1', parent: { pinHash: 'abc' }, settings: { ruleRev: RULE_REV, distanceM: 1500 }, profiles: [p2] }, 9);
   const p = s.profiles[0];
-  assert.equal(s.schemaVersion, 3);
+  assert.equal(s.schemaVersion, SCHEMA_VERSION);
   for (const k of Object.keys(p2)) assert.deepEqual(p[k], p2[k], k);
   assert.equal(p.withdrawRequest, null); assert.equal(p.goal, null); assert.equal(p.interestSettledAt, null); assert.deepEqual(p.coopHalves, []);
   assert.equal(s.parent.pinHash, 'abc'); assert.equal(s.settings.distanceM, 1500); assert.equal(s.settings.weeklyWithdrawLimit, 5000);
@@ -150,4 +150,19 @@ test('시뮬레이션 정리: 요청·반쪽·미션도 함께 지우고 진짜 
   const c = clearSimData(p, 9);
   assert.equal(c.missions.length, 1); assert.equal(c.withdrawRequest, null); assert.deepEqual(c.coopHalves.map((x) => x.id), ['b']);
   assert.deepEqual(clearSimData({ ...base, withdrawRequest: { amount: 1, ts: 1 } }, 9).withdrawRequest, { amount: 1, ts: 1 });
+});
+
+test('v3 → v4: 동행 친구 칸만 생기고 장부·도감·목표·반쪽·설정은 그대로', () => {
+  const v3 = JSON.parse(serialize(createInitialState(1)));
+  v3.schemaVersion = 3; v3.parent.pinHash = 'abc'; v3.settings.distanceM = 1500;
+  const p3 = v3.profiles[0]; delete p3.companion;
+  Object.assign(p3, { collection: { c01: 2, l01: 1 }, goal: { name: '카드', amount: 1000, createdAt: 1 }, coopHalves: [{ id: 'h' }], interestSettledAt: 5,
+    ledger: [{ id: 'z', type: 'sell', amount: 300, ts: 1, note: '', account: 'wallet' }, { id: 'y', type: 'wage', amount: 700, ts: 2, note: '', account: 'bank' }] });
+  const s = migrate(structuredClone(v3), 9);
+  assert.equal(s.schemaVersion, 4);
+  const { companion, ...rest } = s.profiles[0];
+  assert.deepEqual(rest, p3); assert.deepEqual(companion, { id: 'bipi', names: {} });
+  assert.deepEqual(s.settings, v3.settings); assert.equal(s.parent.pinHash, 'abc');
+  const again = parse(serialize({ ...s, profiles: [{ ...s.profiles[0], companion: { id: 'cat', names: { cat: '나비' } } }] }), 9);
+  assert.deepEqual(again.profiles[0].companion, { id: 'cat', names: { cat: '나비' } });
 });
