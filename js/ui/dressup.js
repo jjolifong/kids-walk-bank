@@ -1,0 +1,85 @@
+// 꾸미기: [나]는 이름·머리·옷·소품, [동행 친구]는 함께 걸을 친구와 이름. 모두 공짜이고 언제든 바꿀 수 있다.
+import { h, won, show } from './dom.js';
+import { DEFAULTS } from '../core/defaults.js';
+import { COMPANIONS, companionOf, chooseCompanion, renameCompanion } from '../core/companions.js';
+import { PARTS, lookOf, choosePart, renameProfile, isLocked } from '../core/look.js';
+import { levelOf } from '../core/level.js';
+import { updateActiveProfile } from '../core/state.js';
+import { heroSrc } from './hero.js';
+import { levelCard } from './level.js';
+import { art, backBar, buddyImg, heroImg, scene } from './art.js';
+
+// 한 번에 보여 주는 묶음: 모양 칸과(있으면) 색 칸
+const GROUPS = [
+  { label: '이름' },
+  { part: 'hair', label: '머리', color: 'hairColor' }, { part: 'outfit', label: '옷', color: 'outfitColor' },
+  { part: 'hat', label: '모자' }, { part: 'face', label: '얼굴' }, { part: 'back', label: '등' },
+];
+
+export function dressupScreen(ctx, root, args = {}) {
+  let who = args.tab === 'buddy' ? 'buddy' : 'me';
+  const named = (p) => p.name !== renameProfile(p, '').name;
+  let group = GROUPS[named(ctx.profile) ? 1 : 0];   // 아직 이름을 안 지었으면 이름부터
+  const save = (fn) => ctx.update((st) => updateActiveProfile(st, fn));
+  const pop = () => { ctx.feedback.play('pop'); ctx.feedback.vibrate(40); };
+
+  // 이름 짓기 칸 (나·동행 친구 공용)
+  function nameCard(label, value, isDefault, rename) {
+    const input = h('input', { type: 'text', maxLength: DEFAULTS.companionNameMax, value, 'aria-label': label });
+    const done = () => { rename(input.value); render(); };
+    return h('div', { class: 'card list' },
+      h('label', { class: 'field' }, h('span', { class: 'dim' }, `${label} (${DEFAULTS.companionNameMax}글자까지)`), input),
+      h('div', { class: 'row' },
+        !isDefault && h('button', { onclick: () => { input.value = ''; done(); } }, '원래 이름으로'),
+        h('button', { onclick: done }, '이름 정하기')));
+  }
+
+  function optionCell(o, look, level) {
+    const { part } = group; const on = look[part] === o.id;
+    if (isLocked(o, level)) {
+      return h('button', { class: 'cell pick lock', onclick: () => ctx.toast(`은행에 ${won(DEFAULTS.levels[o.level - 1].need)} 모으면 열려!`) },
+        h('img', { src: heroSrc({ ...look, [part]: o.id }), alt: '' }), h('b', {}, art('lock', 18), o.name), h('small', {}, `Lv.${o.level} 선물`));
+    }
+    return h('button', { class: `cell pick${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick: () => { save((p) => choosePart(p, part, o.id)); pop(); render(); } },
+      h('img', { src: heroSrc({ ...look, [part]: o.id }), alt: '' }), h('b', {}, o.name));
+  }
+
+  function me() {
+    const p = ctx.profile; const look = lookOf(p); const { level } = levelOf(p.ledger);
+    return [
+      h('div', { class: 'chips' }, GROUPS.map((g) => h('button', { class: `tab${g === group ? ' active' : ''}`, 'aria-pressed': String(g === group), onclick: () => { group = g; render(); } }, g.label))),
+      group.color && h('div', { class: 'swatches' }, PARTS[group.color].map((c) => {
+        const on = look[group.color] === c.id;
+        return h('button', { class: on ? 'on' : '', style: { background: c.main }, 'aria-label': `${group.label} 색 ${c.name}`, 'aria-pressed': String(on), onclick: () => { save((x) => choosePart(x, group.color, c.id)); pop(); render(); } });
+      })),
+      group.part && h('div', { class: 'grid' }, PARTS[group.part].map((o) => optionCell(o, look, level))),
+      !group.part && nameCard('내 이름 짓기', p.name, !named(p), (text) => { save((x) => renameProfile(x, text)); ctx.toast(`이제 ${ctx.profile.name}!`); }),
+      !group.part && levelCard(ctx),
+    ];
+  }
+
+  function buddy() {
+    const now = companionOf(ctx.profile);
+    return [
+      h('div', { class: 'grid' }, COMPANIONS.map((c) => {
+        const mine = companionOf(ctx.profile, c.id); const on = c.id === now.id;
+        return h('button', { class: `cell pick${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick: () => { save((p) => chooseCompanion(p, c.id)); pop(); render(); } },
+          buddyImg(ctx, 'wave', '', c.id), h('b', {}, mine.name), h('small', {}, on ? '같이 걷는 중' : '고르기'));
+      })),
+      nameCard('친구 이름 지어 주기', now.name, now.name === now.defaultName, (text) => { save((p) => renameCompanion(p, now.id, text)); ctx.toast(`이제 ${companionOf(ctx.profile).name}!`); }),
+    ];
+  }
+
+  function render() {
+    const tab = (id, label) => h('button', { class: `tab${who === id ? ' active' : ''}`, 'aria-pressed': String(who === id), onclick: () => { who = id; render(); } }, label);
+    show(root,
+      backBar(ctx, 'cap', '꾸미기'),
+      h('div', { class: 'dress-top' },
+        scene('walk', 'buddy-scene', heroImg(ctx, 'front', 'who hero'), buddyImg(ctx, 'wave', 'who buddy bounce'),
+          h('div', { class: 'names' }, h('b', {}, ctx.profile.name), h('b', {}, companionOf(ctx.profile).name))),
+        h('div', { class: 'row' }, tab('me', '나'), tab('buddy', '동행 친구'))),
+      who === 'me' ? me() : buddy(),
+      h('button', { class: 'primary', onclick: () => ctx.go('home') }, '다 꾸몄어!'));
+  }
+  render();
+}

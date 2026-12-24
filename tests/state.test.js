@@ -159,7 +159,7 @@ test('v3 → v4: 동행 친구 칸만 생기고 장부·도감·목표·반쪽·
   Object.assign(p3, { collection: { c01: 2, l01: 1 }, goal: { name: '카드', amount: 1000, createdAt: 1 }, coopHalves: [{ id: 'h' }], interestSettledAt: 5,
     ledger: [{ id: 'z', type: 'sell', amount: 300, ts: 1, note: '', account: 'wallet' }, { id: 'y', type: 'wage', amount: 700, ts: 2, note: '', account: 'bank' }] });
   const s = migrate(structuredClone(v3), 9);
-  assert.equal(s.schemaVersion, 4);
+  assert.equal(s.schemaVersion, SCHEMA_VERSION);
   const { companion, ...rest } = s.profiles[0];
   assert.deepEqual(rest, p3); assert.deepEqual(companion, { id: 'bipi', names: {} });
   assert.deepEqual(s.settings, v3.settings); assert.equal(s.parent.pinHash, 'abc');

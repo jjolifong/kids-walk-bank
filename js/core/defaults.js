@@ -1,7 +1,7 @@
 // 모든 수치(속도 기준, 확률, 보상액)는 이 파일 한 곳에서만 정한다. (계획서 3·5장)
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
 export const RULE_REV = 3;
 
@@ -17,7 +17,18 @@ export const DEFAULTS = Object.freeze({
     maxDurationSec: 3600,     // 켜 둔 채 잊는 경우를 막는 안전 상한 — 넘으면 보상 없이 끝남
     minSecForStars: 20,       // 화면에 ⭐를 미리 보여 주기 시작하는 구간 충전 시간(처음 몇 초의 튐 방지)
   }),
-  companionNameMax: 8,        // 동행 친구 이름 최대 글자 수
+  companionNameMax: 8,        // 내 이름·동행 친구 이름 최대 글자 수
+  // 레벨: 은행에 가장 많이 모았던 금액(원)이 need 이상이면 그 칭호
+  levels: Object.freeze([
+    Object.freeze({ title: '새싹 용사', need: 0 }),
+    Object.freeze({ title: '용사', need: 1000 }),
+    Object.freeze({ title: '전사', need: 3000 }),
+    Object.freeze({ title: '기사', need: 6000 }),
+    Object.freeze({ title: '수호자', need: 10000 }),
+    Object.freeze({ title: '영웅', need: 20000 }),
+    Object.freeze({ title: '대영웅', need: 35000 }),
+    Object.freeze({ title: '전설의 영웅', need: 50000 }),
+  ]),
   limits: Object.freeze({
     distanceM: Object.freeze({ min: 50, max: 3000, step: 50 }),
     minSpeedKmh: Object.freeze({ min: 2, max: 8, step: 0.5 }),

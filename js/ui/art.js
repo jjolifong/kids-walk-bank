@@ -2,6 +2,8 @@
 import { h } from './dom.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { companionOf } from '../core/companions.js';
+import { lookOf } from '../core/look.js';
+import { heroSrc } from './hero.js';
 
 const nameOf = (id) => CHARACTER_POOL.find((c) => c.id === id)?.name ?? '';
 
@@ -16,6 +18,8 @@ export function friendImg(id, { cls = '', hidden = false } = {}) {
 export function starRow(n, size = 18) {
   return h('span', { class: 'stars', role: 'img', 'aria-label': `별 ${n}개` }, Array.from({ length: n }, () => art('star', size)));
 }
+// 내 캐릭터 그림(꾸민 모습). pose: front | walk
+export const heroImg = (ctx, pose, cls = '') => h('img', { src: heroSrc(lookOf(ctx.profile), pose), alt: '', class: cls });
 // 동행 친구 그림. pose: face | wave | walk | cheer | jump | bank. 동물 친구는 동작이 셋이라 가까운 것으로 바꾼다.
 const POSE = { walk: 'walk', cheer: 'cheer', jump: 'cheer' };
 export function buddyImg(ctx, pose, cls = '', id = undefined) {

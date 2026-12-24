@@ -6,7 +6,7 @@ import { quoteSale, expandSelection, validateSelection, applySale, vanishing } f
 import { makeEntry, append } from '../core/ledger.js';
 import { updateActiveProfile, isShopOpen } from '../core/state.js';
 import { moneyBar } from './moneybar.js';
-import { art, backBar, buddyImg, friendImg, say, scene } from './art.js';
+import { art, backBar, buddyImg, heroImg, friendImg, say, scene } from './art.js';
 
 const BONUS_LABEL = { fullSet: '한 벌 세트 보너스', sameRarity: '같은 등급 묶음 보너스' };
 
@@ -15,7 +15,7 @@ export function shopScreen(ctx, root) {
     show(root,
       backBar(ctx, 'shop', '상점'),
       moneyBar(ctx),
-      scene('shut', 'shut-scene', art('hero-front', 0, 'who hero'), buddyImg(ctx, 'walk', 'who buddy')),
+      scene('shut', 'shut-scene', heroImg(ctx, 'front', 'who hero'), buddyImg(ctx, 'walk', 'who buddy')),
       say(ctx, '상점 잠김. 끝까지 걸으면 열려!'),
       h('button', { class: 'primary', onclick: () => ctx.go('home') }, '홈으로'));
     return;

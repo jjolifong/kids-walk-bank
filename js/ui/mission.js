@@ -1,6 +1,6 @@
 // ① 레이더(미션 진행) + 포켓 모드
 import { h, mmss, push, show } from './dom.js';
-import { art, buddyImg, friendImg, say, starRow } from './art.js';
+import { art, buddyImg, heroImg, friendImg, say, starRow } from './art.js';
 import { collectScreen } from './collect.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
@@ -53,7 +53,7 @@ export function missionScreen(ctx, root, args = {}) {
   const el = {
     next: h('span', {}, '-'), nextLabel: h('div', { class: 'dim fine' }, '다음 친구까지'),
     pace: h('div', { class: 'pace', role: 'status' }, '준비 중…'),
-    hero: art('hero-walk', 0, 'who hero'), buddy: buddyImg(ctx, 'walk', 'who buddy bounce'), target: art('mystery', 0, 'who target'),
+    hero: heroImg(ctx, 'walk', 'who hero'), buddy: buddyImg(ctx, 'walk', 'who buddy bounce'), target: art('mystery', 0, 'who target'),
     fill: h('i', {}), dist: h('b', {}, ''),
     slots: h('div', { class: 'slots', style: {} }),
     say: h('div', {}), time: h('span', {}, '00:00'), speed: h('span', {}, '-'),

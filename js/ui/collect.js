@@ -9,7 +9,7 @@ import { makeEntry, append } from '../core/ledger.js';
 import { takeFirst } from '../core/reward.js';
 import { addHalf } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL } from './half.js';
-import { art, buddyImg, friendImg, say, scene, starRow } from './art.js';
+import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
 
 const safety = () => h('div', { class: 'banner' }, '멈췄어? 주변 먼저 확인!');
 
@@ -47,7 +47,7 @@ export function collectScreen(ctx, root, args = {}) {
     const avg = avgKmh && avgKmh <= DEFAULTS.gps.maxSpeedKmh ? `평균 시속 ${avgKmh.toFixed(1)}km로 ` : '';
     show(root,
       h('div', { class: 'card win center' }, h('span', { class: 'pill green' }, '오늘 목표 완료!'), h('h2', {}, `${total}칸 클리어! 상점 열림!`)),
-      scene('win', 'win-scene', art('hero-front', 0, 'who hero'), buddyImg(ctx, 'jump', 'who buddy bounce'),
+      scene('win', 'win-scene', heroImg(ctx, 'front', 'who hero'), buddyImg(ctx, 'jump', 'who buddy bounce'),
         h('div', { class: 'crew' }, crew.map((c) => friendImg(c.id)))),
       say(ctx, `${avg}끝까지 걸었어. 최고야!`, 'jump'),
       h('button', { class: 'primary', onclick: () => ctx.go('shop') }, art('shop', 28), '상점 가기'),

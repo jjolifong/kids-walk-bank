@@ -6,6 +6,8 @@ import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile, dateKey } from '../core/state.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { moneyBar } from './moneybar.js';
+import { levelOf } from '../core/level.js';
+import { levelCard, levelUpOverlay } from './level.js';
 import { art, buddyImg, backBar, friendImg, say } from './art.js';
 
 const MAX_DIGITS = 7;
@@ -15,6 +17,7 @@ export function bankScreen(ctx, root) {
   let digits = '';
   let stamping = 0;           // 도장이 찍히는 동안 보여 줄 방금 저금한 금액
   let stampTimer = 0;
+  let levelFrom = 0;        // 저금으로 레벨이 올랐으면 오르기 전 레벨 (축하 화면을 닫으면 0)
   let goalDraft = null;     // 목표를 적는 중이면 { name, amount } (글자 그대로)
   let goalDropArmed = false;
 
@@ -141,6 +144,7 @@ export function bankScreen(ctx, root) {
       backBar(ctx, 'bank', `${p.name} 은행`),
       moneyBar(ctx),
       goalCard(p),
+      levelCard(ctx),
       interestCard(p),
       p.withdrawResult && resultCard(p.withdrawResult),
       h('div', { class: 'row' }, tab('in', '저금하기'), tab('out', '찾기')),
@@ -151,16 +155,22 @@ export function bankScreen(ctx, root) {
         : h('div', { class: 'list' }, rows.map((e) => h('div', { class: 'entry' },
             h('div', {}, h('div', { class: 'label' }, art(e.account === 'wallet' ? 'coin' : 'bank', 22), `${TYPE_LABEL[e.type]}${e.sim ? ' 🧪' : ''}`), h('small', { class: 'dim' }, `${clock(e.ts)}${e.note && e.type !== 'deposit' ? ` · ${e.note}` : ''}`)),
             h('div', { class: `amt ${e.amount >= 0 ? 'in' : 'out'}` }, `${e.amount >= 0 ? '+' : ''}${won(e.amount)}`)))),
+      levelFrom > 0 && !stamping && levelUpOverlay(ctx, levelFrom, () => { levelFrom = 0; render(); }),
     );
   }
 
   function submit(amount) {
+    const before = levelOf(ctx.profile.ledger).level;
     try {
       updateProfile((p) => ({ ...p, ledger: deposit(p.ledger, amount, ctx.now(), { sim: isSim() }) }));
     } catch (e) { ctx.toast('저금하지 못했어. 금액을 다시 확인해 줘'); return; }
     ctx.feedback.play('fanfare'); ctx.feedback.vibrate([60, 40, 160]);
     stamping = amount; digits = ''; render();
-    stampTimer = setTimeout(() => { stamping = 0; render(); }, 1100);
+    stampTimer = setTimeout(() => {
+      stamping = 0;
+      if (levelOf(ctx.profile.ledger).level > before) { levelFrom = before; ctx.feedback.play('fanfare'); }
+      render();
+    }, 1100);
   }
 
   function askWithdraw(amount) {

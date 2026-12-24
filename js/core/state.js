@@ -2,6 +2,7 @@
 import { SCHEMA_VERSION, RULE_REV, defaultSettings } from './defaults.js';
 import { withoutSim } from './ledger.js';
 import { emptyCompanion } from './companions.js';
+import { defaultLook } from './look.js';
 
 // v3에서 추가된 은행 칸의 빈 값
 const emptyBankFields = () => ({
@@ -13,7 +14,7 @@ const emptyBankFields = () => ({
 });
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -51,6 +52,12 @@ const MIGRATIONS = {
     schemaVersion: 4,
     profiles: (s.profiles || []).map((p) => ({ companion: emptyCompanion(), ...p })),
   }),
+  // v4 → v5: 내 캐릭터 모습(머리·옷·소품) 칸 추가. 처음에는 지금까지의 용사 차림. 이름·장부·도감은 그대로.
+  4: (s) => ({
+    ...s,
+    schemaVersion: 5,
+    profiles: (s.profiles || []).map((p) => ({ look: defaultLook(), ...p })),
+  }),
 };
 
 export function migrate(raw, nowMs) {
@@ -68,7 +75,7 @@ export function migrate(raw, nowMs) {
     ...s,
     settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), ...p })),
   };
 }
 

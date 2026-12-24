@@ -8,7 +8,8 @@ import { halfThisWeek, unusedHalves, successesThisWeek } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { companionOf } from '../core/companions.js';
-import { art, buddyImg, friendImg, scene, starRow } from './art.js';
+import { levelOf } from '../core/level.js';
+import { art, buddyImg, heroImg, friendImg, scene, starRow } from './art.js';
 
 // 협동 보상: 찾은 반쪽(부모가 '사용함'을 누를 때까지 남음)과 이번 주 상황
 function coopCard(ctx) {
@@ -31,6 +32,8 @@ export function homeScreen(ctx, root) {
   const s = ctx.state.settings;
   const p = ctx.profile;
   const buddy = companionOf(p);
+  const lv = levelOf(p.ledger);
+  const dress = (tab) => () => ctx.go('dressup', { tab });
   const simActive = s.simMode && ctx.parentUnlocked;
   const doneToday = missionsUsedToday(p, ctx.now());
   const limitReached = !simActive && doneToday >= s.dailyMissionLimit;
@@ -59,11 +62,13 @@ export function homeScreen(ctx, root) {
 
   push(root,
     h('div', { class: 'topbar' },
-      h('h2', {}, art('cap', 26), p.name),
+      h('button', { class: 'me-tag', 'aria-label': `${p.name}, 레벨 ${lv.level} ${lv.title}. 꾸미기`, onclick: dress('me') },
+        h('span', { class: 'me-face' }, heroImg(ctx, 'front')), h('span', { class: 'me-txt' }, h('b', {}, p.name), h('small', {}, `Lv.${lv.level} ${lv.title}`))),
       simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션'),
       h('span', { class: 'pill' }, art('star', 18), `친구 ${owned}/${CHARACTER_POOL.length}`)),
     moneyBar(ctx),
-    scene('home', 'home-scene', art('hero-front', 0, 'who hero'), buddyImg(ctx, 'wave', 'who buddy bounce'),
+    scene('home', 'home-scene', h('button', { class: 'who hero', 'aria-label': '나 꾸미기', onclick: dress('me') }, heroImg(ctx, 'front')),
+      h('button', { class: 'who buddy bounce', 'aria-label': '동행 친구 바꾸기', onclick: dress('buddy') }, buddyImg(ctx, 'wave')),
       lastFriend ? friendImg(lastFriend.id, { cls: 'who friend' }) : art('mystery', 0, 'who friend'),
       h('div', { class: 'bubble' }, `${buddy.name}: ${line}`)),
     h('div', { class: 'card' },
@@ -79,7 +84,7 @@ export function homeScreen(ctx, root) {
       h('button', { class: shopOpen ? '' : 'locked', onclick: () => ctx.go('shop') }, art(shopOpen ? 'shop' : 'lock', 30), '상점', h('small', {}, shopOpen ? '열림' : '잠김')),
       h('button', { onclick: () => ctx.go('bank') }, art('bank', 30), '은행', h('small', {}, '저금')),
       h('button', { onclick: () => ctx.go('collection') }, art('book', 30), '친구들', h('small', {}, '도감')),
-      h('button', { onclick: () => ctx.go('buddy') }, buddyImg(ctx, 'face', 'ico'), '동행', h('small', {}, '바꾸기'))),
+      h('button', { onclick: () => ctx.go('dressup') }, art('cap', 30), '꾸미기', h('small', {}, '나·동행'))),
     !shopOpen && h('div', { class: 'dim center fine' }, '상점 잠김. 끝까지 걸으면 열려!'),
     coopCard(ctx),
     h('div', { class: 'dim center fine' }, '음악은 출발 전에 틀어 줘. 다른 앱으로 가면 기록이 멈춰!'),

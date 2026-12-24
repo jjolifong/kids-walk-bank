@@ -1,4 +1,7 @@
 // 내 캐릭터 꾸미기 목록과 기본 모습 (순수 데이터·함수). 그림은 js/ui/hero.js가 이 id들로 그린다.
+import { levelOf } from './level.js';
+import { cleanName } from './companions.js';
+
 export const HAIRS = Object.freeze([
   { id: 'short', name: '짧은 머리' }, { id: 'spiky', name: '삐죽 머리' }, { id: 'bowl', name: '바가지 머리' },
   { id: 'curly', name: '곱슬머리' }, { id: 'mohawk', name: '닭벼슬 머리' }, { id: 'buzz', name: '까까머리' },
@@ -30,3 +33,31 @@ export const BACKS = Object.freeze([
 
 // 처음 모습은 지금까지의 용사와 같다
 export const defaultLook = () => ({ hair: 'short', hairColor: 'black', outfit: 'tee', outfitColor: 'sky', hat: 'cap', face: 'none', back: 'none' });
+
+// 저장하는 칸 → 고를 수 있는 목록
+export const PARTS = Object.freeze({ hair: HAIRS, hairColor: HAIR_COLORS, outfit: OUTFITS, outfitColor: OUTFIT_COLORS, hat: HATS, face: FACES, back: BACKS });
+
+const DEFAULT_NAME = '용사';
+const find = (part, id) => PARTS[part].find((o) => o.id === id);
+export const isLocked = (option, level) => (option.level || 1) > level;
+
+// 지금 모습. 모르는 값은 기본 모습으로, 레벨이 모자란 선물은 '없음'으로 보여 준다.
+export function lookOf(profile) {
+  const base = defaultLook(); const { level } = levelOf(profile.ledger);
+  return Object.fromEntries(Object.keys(PARTS).map((part) => {
+    const o = find(part, profile.look?.[part]);
+    return [part, !o ? base[part] : isLocked(o, level) ? 'none' : o.id];
+  }));
+}
+
+export function choosePart(profile, part, id) {
+  const o = PARTS[part] && find(part, id);
+  if (!o || isLocked(o, levelOf(profile.ledger).level)) return profile;
+  return { ...profile, look: { ...lookOf(profile), [part]: id } };
+}
+
+// 내 이름 짓기. 비우면 '용사'
+export const renameProfile = (profile, text) => ({ ...profile, name: cleanName(text) || DEFAULT_NAME });
+
+// 이 레벨이 되면 열리는 선물
+export const giftsAt = (level) => [...HATS, ...FACES, ...BACKS].filter((o) => o.level === level);

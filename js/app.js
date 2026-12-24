@@ -4,6 +4,7 @@ import { createFeedback } from './device/feedback.js';
 import { createWakeLock } from './device/wakelock.js';
 import { activeProfile, updateActiveProfile } from './core/state.js';
 import { settleInterest } from './core/bank.js';
+import { levelOf } from './core/level.js';
 import { won } from './ui/dom.js';
 import { homeScreen } from './ui/home.js';
 import { missionScreen } from './ui/mission.js';
@@ -11,9 +12,9 @@ import { collectScreen, failScreen } from './ui/collect.js';
 import { bankScreen, collectionScreen } from './ui/bank.js';
 import { parentScreen } from './ui/parent.js';
 import { shopScreen } from './ui/shop.js';
-import { buddyScreen } from './ui/buddy.js';
+import { dressupScreen } from './ui/dressup.js';
 
-const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, buddy: buddyScreen, parent: parentScreen };
+const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, dressup: dressupScreen, parent: parentScreen };
 
 const loaded = loadState();
 const root = document.getElementById('app');
@@ -43,8 +44,9 @@ export const ctx = {
 function settle() {
   const { profile, paid } = settleInterest(ctx.profile, ctx.now(), ctx.state.settings);
   if (profile === ctx.profile) return;
+  const before = levelOf(ctx.profile.ledger).level; const after = levelOf(profile.ledger);
   ctx.update((st) => updateActiveProfile(st, () => profile));
-  if (paid > 0) ctx.toast(`은행에 이자 +${won(paid)}!`);
+  if (paid > 0) ctx.toast(`은행에 이자 +${won(paid)}!${after.level > before ? ` 레벨 업! Lv.${after.level} ${after.title}` : ''}`);
 }
 ctx.feedback = createFeedback(() => ctx.state.settings);
 ctx.wake = createWakeLock();
