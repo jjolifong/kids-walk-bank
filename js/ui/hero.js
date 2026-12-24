@@ -15,15 +15,14 @@ function board() {
 
 // ── 앞모습 ──
 function hairBackFront(r, id, c) {
-  if (id === 'long') { r(c.main, 5, 8, 18, 14); r(c.shade, 6, 19, 3, 3); r(c.shade, 19, 19, 3, 3); }
-  if (id === 'bob') { r(c.main, 6, 8, 16, 8); r(c.shade, 6, 15, 2, 1); r(c.shade, 20, 15, 2, 1); }
-  if (id === 'twin') for (const x of [2, 22]) {
-    r(c.main, x, 10, 4, 7); r(c.main, x + 1, 9, 2, 10); r(c.shade, x + 1, 15, 2, 3);
-    r(RED, x === 2 ? 5 : 21, 10, 2, 2);
-  }
   if (id === 'curly') { r(c.main, 5, 6, 18, 8); r(c.main, 4, 7, 20, 2); r(c.main, 4, 11, 20, 2); r(c.shade, 5, 13, 2, 1); r(c.shade, 21, 13, 2, 1); }
 }
 function hairFront(r, id, c) {
+  if (id === 'mohawk') {   // 옆은 짧고 가운데만 솟은 머리
+    r(c.shade, 9, 6, 10, 1); r(c.shade, 8, 7, 12, 1); r(c.shade, 7, 8, 14, 1); r(c.shade, 7, 9, 1, 2); r(c.shade, 20, 9, 1, 2);
+    r(c.main, 11, 3, 6, 6); r(c.main, 10, 2, 2, 3); r(c.main, 13, 1, 2, 2); r(c.main, 16, 2, 2, 3); r(c.shade, 13, 4, 1, 4); r(c.main, 12, 9, 4, 1); return;
+  }
+  if (id === 'buzz') { r(c.main, 10, 5, 8, 1); r(c.main, 8, 6, 12, 1); r(c.main, 7, 7, 14, 1); r(c.shade, 8, 8, 12, 1); r(c.main, 7, 8, 1, 2); r(c.main, 20, 8, 1, 2); return; }
   r(c.main, 10, 4, 8, 1); r(c.main, 8, 5, 12, 1); r(c.main, 7, 6, 14, 3);
   if (id === 'spiky') {
     r(c.main, 7, 3, 2, 3); r(c.main, 6, 5, 2, 2); r(c.main, 11, 2, 2, 3); r(c.main, 12, 1, 1, 1); r(c.main, 15, 2, 2, 3); r(c.main, 16, 1, 1, 1); r(c.main, 19, 3, 2, 3); r(c.main, 20, 5, 2, 2);
@@ -34,11 +33,8 @@ function hairFront(r, id, c) {
     r(c.shade, 9, 4, 2, 1); r(c.shade, 15, 3, 2, 1); r(c.shade, 18, 6, 2, 1); r(c.shade, 7, 7, 2, 1); r(c.shade, 12, 7, 2, 1);
   } else if (id === 'short') {
     r(c.main, 7, 9, 1, 2); r(c.main, 20, 9, 1, 2); r(c.main, 8, 9, 7, 1); r(c.main, 8, 10, 3, 1); r(c.main, 18, 9, 2, 1);
-  } else {
-    r(c.main, 7, 9, 14, 1); r(c.main, 7, 10, 2, 2); r(c.main, 19, 10, 2, 2);
-    if (id === 'bob') { r(c.main, 7, 9, 2, 6); r(c.main, 19, 9, 2, 6); r(c.main, 8, 10, 12, 1); }
-    if (id === 'long') { r(c.main, 7, 9, 1, 8); r(c.main, 20, 9, 1, 8); r(SKIN, 13, 9, 2, 1); }
-    if (id === 'twin') { r(SKIN, 13, 9, 2, 1); r(c.shade, 13, 4, 1, 4); }
+  } else if (id === 'bowl') {
+    r(c.main, 7, 9, 14, 2); r(c.main, 7, 11, 1, 2); r(c.main, 20, 11, 1, 2); r(c.shade, 7, 10, 3, 1); r(c.shade, 18, 10, 3, 1);
   }
   if (id !== 'curly') { r(c.shade, 9, 6, 3, 1); r(c.shade, 8, 7, 1, 1); }
 }
@@ -58,7 +54,24 @@ function bodyFront(r, id, c) {
     r(WHITE, 7, 17, 14, 3); r(WHITE, 9, 20, 10, 1); pants(c.main, c.shade, true);
     r(c.main, 10, 19, 8, 4); r(c.main, 10, 17, 2, 2); r(c.main, 16, 17, 2, 2); r(GOLD, 10, 19, 1, 1); r(GOLD, 17, 19, 1, 1); r(c.shade, 12, 20, 4, 2);
   }
-  if (id === 'dress') { r(c.main, 8, 21, 12, 2); r(c.main, 7, 23, 14, 2); r(c.shade, 7, 24, 14, 1); r(WHITE, 11, 17, 6, 1); r(WHITE, 9, 20, 10, 1); r(GOLD, 13, 20, 2, 1); }
+  if (id === 'soccer') {
+    pants(WHITE, STEEL_D); r(WHITE, 12, 17, 4, 1); r(WHITE, 7, 19, 2, 1); r(WHITE, 19, 19, 2, 1);
+    r(WHITE, 12, 19); r(WHITE, 13, 19, 1, 3); r(WHITE, 15, 19, 2, 3); r(c.main, 15, 20, 1, 1);   // 등번호 10
+    r(c.main, 10, 25, 3, 2); r(c.main, 15, 25, 3, 2); r(INK, 9, 27, 4, 2); r(INK, 15, 27, 4, 2);
+  }
+  if (id === 'dino') {
+    pants(c.main, c.shade, true); r(c.main, 7, 20, 2, 1); r(c.main, 19, 20, 2, 1); r('#fff2c6', 11, 18, 6, 5); r(GOLD_D, 11, 20, 6, 1); r(GOLD_D, 11, 22, 6, 1);
+    r(c.main, 20, 23, 3, 2); r(c.main, 22, 21, 3, 3); r(c.shade, 24, 20, 1, 2); r(c.main, 9, 27, 4, 2); r(c.main, 15, 27, 4, 2);
+  }
+  if (id === 'hero') {
+    pants(c.main, c.shade, true); r(WHITE, 9, 17, 2, 1); r(WHITE, 10, 18, 2, 1); r(WHITE, 11, 19, 2, 1); r(WHITE, 17, 17, 2, 1); r(WHITE, 16, 18, 2, 1); r(WHITE, 15, 19, 2, 1); r(WHITE, 13, 20, 2, 1);
+    r(WHITE, 7, 20, 2, 2); r(WHITE, 19, 20, 2, 2); r(c.shade, 9, 22, 10, 1); r(GOLD, 13, 22, 2, 1); r(WHITE, 9, 26, 4, 3); r(WHITE, 15, 26, 4, 3); r(c.shade, 9, 29, 4, 1); r(c.shade, 15, 29, 4, 1);
+  }
+  if (id === 'robot') {
+    pants(STEEL, STEEL_D, true); r(c.main, 6, 17, 3, 3); r(c.main, 19, 17, 3, 3); r(STEEL_D, 7, 20, 2, 1); r(STEEL_D, 19, 20, 2, 1); r(c.shade, 7, 21, 2, 1); r(c.shade, 19, 21, 2, 1);
+    r(INK, 11, 18, 6, 3); r('#54c45e', 12, 19); r('#54c45e', 15, 19); r('#54c45e', 13, 20, 2, 1); r(STEEL_D, 9, 22, 10, 1);
+    r(STEEL_D, 9, 25, 4, 1); r(STEEL_D, 15, 25, 4, 1); r(c.main, 8, 27, 5, 2); r(c.main, 15, 27, 5, 2); r(c.shade, 8, 29, 5, 1); r(c.shade, 15, 29, 5, 1);
+  }
   if (id === 'armor') {
     pants(STEEL_D, INK, true); r(STEEL, 9, 17, 10, 5); r(STEEL, 6, 17, 3, 2); r(STEEL, 19, 17, 3, 2); r(STEEL_D, 6, 19, 3, 1); r(STEEL_D, 19, 19, 3, 1);
     r(c.main, 12, 17, 4, 5); r(GOLD, 13, 18, 2, 3); r(STEEL_D, 9, 21, 10, 1); r(GOLD, 13, 21, 2, 1); r(STEEL, 9, 26, 4, 3); r(STEEL, 15, 26, 4, 3);
@@ -72,17 +85,15 @@ function faceFront(r) {
 
 // ── 걷는 모습(오른쪽을 봄) ──
 function hairBackWalk(r, id, c) {
-  if (id === 'long') { r(c.main, 5, 8, 7, 13); r(c.main, 4, 12, 3, 8); r(c.shade, 5, 18, 3, 3); }
-  if (id === 'bob') { r(c.main, 6, 8, 6, 8); r(c.shade, 6, 15, 4, 1); }
-  if (id === 'twin') { r(c.main, 3, 10, 4, 7); r(c.main, 2, 12, 3, 6); r(c.shade, 3, 15, 2, 3); r(RED, 6, 10, 2, 2); }
   if (id === 'curly') { r(c.main, 5, 6, 6, 8); r(c.main, 4, 7, 3, 2); r(c.main, 4, 11, 3, 2); r(c.shade, 6, 13, 3, 1); }
 }
 function hairWalk(r, id, c) {
+  if (id === 'mohawk') { r(c.shade, 9, 6, 10, 1); r(c.shade, 8, 7, 12, 1); r(c.shade, 7, 8, 12, 1); r(c.shade, 7, 9, 4, 3); r(c.main, 8, 3, 10, 3); r(c.main, 7, 4, 3, 6); r(c.main, 5, 5, 2, 2); r(c.main, 8, 2, 2, 2); r(c.main, 12, 1, 2, 2); r(c.main, 16, 2, 2, 1); r(c.main, 5, 8, 2, 2); return; }
+  if (id === 'buzz') { r(c.main, 10, 5, 8, 1); r(c.main, 8, 6, 12, 1); r(c.main, 7, 7, 13, 1); r(c.shade, 7, 8, 11, 1); r(c.main, 7, 8, 3, 3); return; }
   r(c.main, 10, 4, 8, 1); r(c.main, 8, 5, 12, 1); r(c.main, 7, 6, 14, 2); r(c.main, 7, 8, 13, 1); r(c.main, 7, 9, 4, 3); r(c.main, 14, 9, 5, 1);
   if (id === 'spiky') { r(c.main, 7, 3, 2, 3); r(c.main, 5, 6, 3, 2); r(c.main, 5, 9, 3, 2); r(c.main, 11, 2, 2, 3); r(c.main, 10, 1, 1, 2); r(c.main, 15, 2, 2, 3); r(c.main, 14, 1, 1, 2); r(c.main, 19, 3, 2, 3); }
   if (id === 'curly') { r(c.main, 8, 2, 4, 3); r(c.main, 13, 1, 4, 4); r(c.main, 18, 3, 3, 4); r(c.main, 5, 4, 4, 4); r(c.shade, 9, 4, 2, 1); r(c.shade, 15, 3, 2, 1); r(c.shade, 17, 6, 2, 1); r(c.shade, 7, 7, 2, 1); r(c.shade, 8, 10, 2, 1); }
-  if (id === 'bob') { r(c.main, 7, 9, 5, 6); r(c.main, 13, 9, 7, 1); }
-  if (id === 'long') r(c.main, 7, 9, 4, 7);
+  if (id === 'bowl') { r(c.main, 7, 9, 13, 2); r(c.main, 7, 11, 5, 2); r(c.shade, 7, 12, 5, 1); }
   if (id !== 'curly') { r(c.shade, 9, 6, 3, 1); r(c.shade, 8, 7, 1, 1); }
 }
 function bodyWalk(r, id, c) {
@@ -96,7 +107,10 @@ function bodyWalk(r, id, c) {
   if (id === 'hoodie') { legs('#4a5c6e'); pants('#4a5c6e'); shoes(ORANGE); r(c.shade, 7, 16, 5, 3); arm(c.main, c.shade); }
   if (id === 'stripe') { legs(JEAN); pants(JEAN); shoes(ORANGE); r(WHITE, 9, 18, 10, 1); r(WHITE, 9, 20, 10, 1); arm(c.main, c.shade); r(WHITE, 15, 19, 1, 2); r(WHITE, 17, 19, 1, 2); }
   if (id === 'overall') { r(WHITE, 9, 17, 10, 3); legs(c.main); pants(c.main); shoes(ORANGE); r(c.main, 10, 20, 9, 3); r(c.main, 11, 17, 2, 3); arm(WHITE, STEEL_D); r(c.main, 16, 17, 2, 2); }
-  if (id === 'dress') { r(c.main, 8, 21, 12, 2); r(c.main, 7, 23, 14, 2); r(c.shade, 7, 24, 14, 1); r(WHITE, 9, 21, 10, 1); arm(c.main, c.shade); }
+  if (id === 'soccer') { pants(WHITE); r(WHITE, 9, 23, 3, 1); r(WHITE, 16, 23, 3, 1); r(c.main, 7, 25, 3, 1); r(c.main, 17, 25, 3, 1); shoes(INK); arm(c.main, c.shade); r(WHITE, 15, 19, 1, 2); }
+  if (id === 'dino') { legs(c.main); pants(c.main); shoes(c.main); r(c.main, 5, 21, 4, 3); r(c.main, 3, 20, 3, 3); r(c.main, 2, 18, 2, 3); r(c.shade, 6, 20); r(c.shade, 4, 19); r('#fff2c6', 16, 17, 3, 6); r(GOLD_D, 16, 21, 3, 1); arm(c.main, c.shade); }
+  if (id === 'hero') { legs(c.main); pants(c.main); shoes(WHITE); r(c.shade, 9, 22, 10, 1); r(GOLD, 17, 22, 2, 1); r(WHITE, 16, 17, 3, 1); r(WHITE, 17, 18, 2, 1); arm(c.main, c.shade); r(WHITE, 18, 19, 3, 2); }
+  if (id === 'robot') { legs(STEEL); pants(STEEL); shoes(c.main); r(STEEL_D, 9, 22, 10, 1); r(INK, 16, 17, 3, 4); r('#54c45e', 17, 18); arm(STEEL, STEEL_D); r(c.main, 11, 17, 4, 3); r(c.shade, 18, 19, 3, 2); }
   if (id === 'armor') { legs(STEEL_D); pants(STEEL_D); shoes(STEEL); r(STEEL, 9, 17, 10, 5); r(c.main, 16, 17, 2, 5); r(GOLD, 9, 21, 10, 1); arm(STEEL, STEEL_D); r(STEEL, 11, 17, 4, 2); r(STEEL_D, 11, 19, 3, 1); }
 }
 function faceWalk(r) {
@@ -106,30 +120,43 @@ function faceWalk(r) {
 
 const wipeTop = (px, rows) => { for (let y = 0; y < rows; y += 1) px[y].fill(null); };   // 모자 아래로 튀어나온 머리 지우기
 
-function drawItem({ px, r }, id, walk) {
+function drawHat({ px, r }, id, walk) {
   if (id === 'cap') {
     wipeTop(px, 7);
     r(ORANGE, 9, 2, 10, 1); r(ORANGE, 7, 3, 14, 4); r(ORANGE, 6, 5, 16, 2);
     if (walk) { r(ORANGE_D, 14, 7, 10, 1); r(ORANGE_D, 7, 7, 7, 1); r(GOLD, 15, 3, 2, 3); } else { r(ORANGE_D, 6, 7, 16, 1); r(GOLD, 13, 3, 2, 3); r(GOLD, 12, 4, 4, 1); }
   }
-  if (id === 'ribbon') {
-    const x = walk ? 7 : 15;
-    r(RED, x, 2, 3, 4); r(RED, x + 5, 2, 3, 4); r(RED, x + 2, 3, 4, 2); r(GOLD, x + 3, 3, 2, 2); r(RED_D, x, 5, 2, 1); r(RED_D, x + 6, 5, 2, 1);
-  }
-  if (id === 'glasses') {
-    const lens = (x, w) => { r(RED, x, 10, w, 5); r('#e6f6ff', x + 1, 11, w - 2, 3); };
-    if (walk) { lens(12, 5); lens(17, 4); r(INK, 14, 11, 1, 3); r(INK, 18, 11, 1, 3); r(RED, 9, 11, 3, 1); } else { lens(8, 5); lens(15, 5); r(RED, 13, 11, 2, 1); r(INK, 10, 11, 2, 3); r(INK, 16, 11, 2, 3); r(WHITE, 10, 11); r(WHITE, 16, 11); }
+  if (id === 'headphones') {
+    if (walk) { r(RED, 11, 3, 3, 7); r(INK, 10, 10, 4, 4); r(RED, 11, 11, 2, 2); } else { r(RED, 8, 3, 12, 2); r(RED, 6, 5, 2, 5); r(RED, 20, 5, 2, 5); r(INK, 5, 10, 3, 4); r(INK, 20, 10, 3, 4); r(RED, 5, 11, 2, 2); r(RED, 21, 11, 2, 2); }
   }
   if (id === 'crown') {
     wipeTop(px, 5);
     for (const x of [8, 13, 18]) r(GOLD, x, 1, 2, 3);
     r(GOLD, 8, 3, 12, 3); r(GOLD_D, 8, 5, 12, 1); r(RED, 13, 3, 2, 2); r('#5bc4f5', 9, 4); r('#5bc4f5', 18, 4);
   }
-  if (id === 'cape' && !walk) { r(GOLD, 9, 17, 10, 1); r(GOLD_D, 13, 17, 2, 2); }
-  if (id === 'cape' && walk) r(GOLD, 9, 17, 9, 1);
 }
-function drawCape(r, walk) {
-  if (walk) { r(RED, 5, 17, 6, 5); r(RED, 3, 20, 6, 5); r(RED, 1, 23, 7, 2); r(RED_D, 3, 24, 5, 1); r(RED_D, 6, 20, 1, 4); } else { r(RED, 6, 17, 16, 5); r(RED, 5, 20, 18, 7); r(RED_D, 5, 26, 18, 1); r(RED_D, 7, 22, 1, 4); r(RED_D, 20, 22, 1, 4); }
+function drawFace(r, id, walk) {
+  if (id === 'glasses') {
+    const lens = (x, w) => { r(RED, x, 10, w, 5); r('#e6f6ff', x + 1, 11, w - 2, 3); };
+    if (walk) { lens(12, 5); lens(17, 4); r(INK, 14, 11, 1, 3); r(INK, 18, 11, 1, 3); r(RED, 9, 11, 3, 1); } else { lens(8, 5); lens(15, 5); r(RED, 13, 11, 2, 1); r(INK, 10, 11, 2, 3); r(INK, 16, 11, 2, 3); r(WHITE, 10, 11); r(WHITE, 16, 11); }
+  }
+  if (id === 'sunglasses') {
+    if (walk) { r(INK, 9, 11, 12, 1); r(INK, 12, 11, 5, 3); r(INK, 18, 11, 3, 3); r('#5bc4f5', 13, 12); r('#5bc4f5', 19, 12); } else { r(INK, 7, 11, 14, 1); r(INK, 8, 11, 5, 3); r(INK, 15, 11, 5, 3); r('#5bc4f5', 9, 12); r('#5bc4f5', 16, 12); }
+  }
+  if (id === 'mask') {
+    const eye = (x, w = 2) => { r(WHITE, x, 11, w, 3); r(INK, x, 12, 1, 2); };
+    if (walk) { r(JEAN, 8, 11, 12, 3); r(JEAN, 11, 10, 9, 1); eye(14); r(WHITE, 18, 11, 1, 3); r(INK, 18, 12, 1, 2); } else { r(JEAN, 7, 11, 14, 3); r(JEAN, 8, 10, 12, 1); r(WHITE, 10, 11, 2, 3); r(INK, 10, 12, 2, 2); r(WHITE, 16, 11, 2, 3); r(INK, 16, 12, 2, 2); }
+  }
+}
+// 등에 메는 것: 몸보다 먼저 뒤를 그리고(drawBack), 몸 위에 끈을 얹는다(drawStrap)
+function drawBack(r, id, walk) {
+  if (id === 'cape' && walk) { r(RED, 5, 17, 6, 5); r(RED, 3, 20, 6, 5); r(RED, 1, 23, 7, 2); r(RED_D, 3, 24, 5, 1); r(RED_D, 6, 20, 1, 4); }
+  if (id === 'cape' && !walk) { r(RED, 6, 17, 16, 5); r(RED, 5, 20, 18, 7); r(RED_D, 5, 26, 18, 1); r(RED_D, 7, 22, 1, 4); r(RED_D, 20, 22, 1, 4); }
+}
+function drawStrap(r, id, walk) {
+  if (id === 'cape') { r(GOLD, 9, 17, walk ? 9 : 10, 1); if (!walk) r(GOLD_D, 13, 17, 2, 2); }
+  if (id === 'bag' && walk) { r(GOLD, 5, 17, 4, 6); r(GOLD_D, 5, 20, 4, 1); r(GOLD_D, 5, 22, 4, 1); r(INK, 9, 17, 1, 5); r('#8b5a2b', 10, 17, 1, 3); }
+  if (id === 'bag' && !walk) { r('#8b5a2b', 10, 17, 1, 5); r('#8b5a2b', 17, 17, 1, 5); r(GOLD, 6, 18, 1, 2); r(GOLD, 21, 18, 1, 2); }
 }
 
 // look과 자세('front' | 'walk')로 SVG 문자열을 만든다
@@ -137,12 +164,14 @@ export function heroSvg(look, pose = 'front') {
   const walk = pose === 'walk'; const b = board(); const { px, r } = b;
   const hc = HAIR_COLORS.find((c) => c.id === look.hairColor) || HAIR_COLORS[0];
   const oc = OUTFIT_COLORS.find((c) => c.id === look.outfitColor) || OUTFIT_COLORS[0];
-  if (look.item === 'cape') drawCape(r, walk);
+  drawBack(r, look.back, walk);
   (walk ? hairBackWalk : hairBackFront)(r, look.hair, hc);
   (walk ? bodyWalk : bodyFront)(r, look.outfit, oc);
+  drawStrap(r, look.back, walk);
   (walk ? faceWalk : faceFront)(r);
   (walk ? hairWalk : hairFront)(r, look.hair, hc);
-  drawItem(b, look.item, walk);
+  drawFace(r, look.face, walk);
+  drawHat(b, look.hat, walk);
   // 바깥 테두리: 빈 점 가운데 색칠한 점과 맞닿은 곳
   const on = (x, y) => px[y]?.[x] != null;
   const edge = [];

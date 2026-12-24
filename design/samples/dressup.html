@@ -8,9 +8,8 @@ import * as L from '../../js/core/look.js'; import { heroSrc } from '../../js/ui
 const o=document.getElementById('o');
 function sec(t,list){const h=document.createElement('h2');h.textContent=t;const g=document.createElement('div');g.className='g';
  for(const [n,look,note] of list){const c=document.createElement('div');c.className='c';for(const p of ['front','walk']){const i=new Image();i.src=heroSrc(look,p);i.alt='';c.append(i);}const b=document.createElement('div');b.textContent=n;c.append(b);if(note){const s=document.createElement('small');s.textContent=note;c.append(s);}g.append(c);}o.append(h,g);}
-const d={...L.defaultLook(),item:'none',hairColor:'brown'};
-sec('이렇게 꾸밀 수 있어',[['지금 용사',L.defaultLook()],['',{hair:'twin',hairColor:'pink',outfit:'dress',outfitColor:'purple',item:'none'}],['',{hair:'spiky',hairColor:'red',outfit:'armor',outfitColor:'sky',item:'cape'}],['',{hair:'curly',hairColor:'brown',outfit:'overall',outfitColor:'green',item:'glasses'}],['',{hair:'long',hairColor:'blue',outfit:'hoodie',outfitColor:'pink',item:'crown'}],['',{hair:'bob',hairColor:'black',outfit:'stripe',outfitColor:'red',item:'ribbon'}]]);
-sec('머리 모양',L.HAIRS.map(x=>[x.name,{...d,hair:x.id}]));sec('머리색',L.HAIR_COLORS.map(x=>[x.name,{...d,hairColor:x.id}]));
-sec('옷',L.OUTFITS.map(x=>[x.name,{...d,outfit:x.id}]));sec('옷 색',L.OUTFIT_COLORS.map(x=>[x.name,{...d,outfitColor:x.id}]));
-sec('모자·소품',L.ITEMS.map(x=>[x.name,{...d,item:x.id},x.level&&`Lv.${x.level} 선물`]));
+const n={hat:'none',face:'none',back:'none'}; const d={...L.defaultLook(),...n,hairColor:'brown'};
+sec('이렇게 꾸밀 수 있어',[['지금 용사',L.defaultLook()],['우리 히어로',{...n,hair:'spiky',hairColor:'black',outfit:'hero',outfitColor:'green',face:'mask',back:'cape'}],['로봇 대장',{...n,hair:'mohawk',hairColor:'blue',outfit:'robot',outfitColor:'orange',face:'sunglasses'}],['공룡 탐험가',{...n,hair:'curly',hairColor:'brown',outfit:'dino',outfitColor:'green',back:'bag'}],['왕 기사',{...n,hair:'short',hairColor:'gold',outfit:'armor',outfitColor:'purple',hat:'crown',back:'cape'}],['축구 스타',{...n,hair:'buzz',hairColor:'black',outfit:'soccer',outfitColor:'red',hat:'headphones',face:'sunglasses'}]]);
+const S=(t,l,k)=>sec(t,l.map(x=>[x.name,{...d,[k]:x.id},x.level&&`Lv.${x.level} 선물`]));
+S('머리 모양',L.HAIRS,'hair');S('머리색',L.HAIR_COLORS,'hairColor');S('옷',L.OUTFITS,'outfit');S('옷 색',L.OUTFIT_COLORS,'outfitColor');S('모자',L.HATS,'hat');S('얼굴',L.FACES,'face');S('등',L.BACKS,'back');
 </script></body></html>
