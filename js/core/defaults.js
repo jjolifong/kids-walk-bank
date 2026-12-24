@@ -45,6 +45,9 @@ export const DEFAULTS = Object.freeze({
     maxCreditGapSec: 10,    // 측정 간격이 이보다 길면 이 시간까지만 거리 인정 (신호 끊김 뒤 몰아주기 방지)
   }),
 
+  // 안내 목소리: 폰의 한국어 음성을 높고 조금 빠르게 해서 어린이 목소리처럼 낸다 (1이 보통, pitch 최대 2)
+  voice: Object.freeze({ pitch: 1.7, rate: 1.15 }),
+
   // 피드백 타이밍 (계획서 3.4)
   feedback: Object.freeze({
     pulseEverySec: 30,        // 목표 속도 유지 중 "띠링" 간격

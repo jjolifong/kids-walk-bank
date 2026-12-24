@@ -125,7 +125,7 @@ export function collectScreen(ctx, root, args = {}) {
               : [h('h2', {}, wasNew ? '새 친구 저장 완료!' : '또 만났네!'), friendImg(ch.id), h('h2', {}, ch.name),
                  h('span', { class: `pill rarity-${ch.rarity}` }, RARITY_LABEL[ch.rarity]),
                  !wasNew && h('div', { class: 'dim' }, `지금 ${ctx.profile.collection[ch.id]}마리 있어`)],
-            !isPouch && item.stars > 0 && h('div', { class: 'banner' }, starRow(item.stars), ' 빠르게 걸어서 귀한 친구가 잘 나오는 칸이었어!')),
+            !isPouch && item.stars > 0 && h('div', { class: 'banner' }, starRow(item.stars), ' 빠르게 걸어서 확률 업된 칸이었어!')),
           footer(),
         );
       }, 500);

@@ -227,7 +227,7 @@ export function missionScreen(ctx, root, args = {}) {
     if (sk !== sayKey) {
       sayKey = sk;
       show(el.say, waiting ? say(ctx, last ? `삐빅! ${last}번 친구 등장. 멈추고 확인!` : '친구가 기다려. 멈추고 확인!', 'cheer')
-        : segStars ? say(ctx, [starRow(segStars, 22), ' 귀한 친구가 더 잘 나와!'], 'cheer')
+        : segStars ? say(ctx, [starRow(segStars, 22), segStars >= 2 ? ' 전설 친구 확률 업!' : ' 희귀 친구 확률 업!'], 'cheer')
           : say(ctx, `시속 ${settings.star1Kmh}km를 넘으면 별이 떠!`));
     }
     pocketPct.textContent = `${Math.floor(pct)}%`;

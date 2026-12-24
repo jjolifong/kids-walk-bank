@@ -71,7 +71,7 @@ export function homeScreen(ctx, root) {
         h('span', { class: 'pill gold' }, simActive ? '연습 모드' : `오늘 ${doneToday}/${s.dailyMissionLimit}번`)),
       h('div', { class: 'goal-txt' }, `${s.distanceM}m 도전! ${s.slotM}m마다 한 마리`),
       h('div', { class: 'dim fine' }, `시속 ${s.minSpeedKmh}km보다 빠르게! 시간 제한은 없어`),
-      h('div', { class: 'dim fine' }, starRow(1), ` 시속 ${s.star1Kmh}km를 넘으면 귀한 친구가 더 잘 나와`)),
+      h('div', { class: 'dim fine' }, starRow(1), ` 시속 ${s.star1Kmh}km를 넘으면 희귀 친구 확률 업!`)),
     startBtn,
     resumable && h('button', { class: 'small', onclick: () => { clearCheckpoint(); ctx.toast('걷던 미션을 끝냈어'); ctx.go('home'); } }, limitReached ? '오늘은 여기서 끝낼래' : '처음부터 새로 할래'),
     resumable && hasPending && h('button', { onclick: () => ctx.go('collect') }, art('star', 24), '기다리는 친구 먼저 만나기'),

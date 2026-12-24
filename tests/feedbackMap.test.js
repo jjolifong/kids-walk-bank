@@ -10,8 +10,8 @@ test('계획서 3.4 표의 문구', () => {
   assert.equal(feedbackFor({ type: 'slow', speak: false }).speak, null);
   assert.equal(feedbackFor({ type: 'slow' }).sound, 'alarm'); assert.equal(feedbackFor({ type: 'slow', repeat: true }).sound, 'beep');
   assert.equal(feedbackFor({ type: 'gpsWeak' }).speak, '위치 찾는 중. 잠깐만!');
-  assert.equal(feedbackFor({ type: 'slot', index: 1, total: 4, stars: 1 }).speak, '삐빅! 1번 친구 등장! 별 하나! 귀한 친구가 더 잘 나와! 멈추고 확인!');
-  assert.equal(feedbackFor({ type: 'slot', index: 3, total: 4, stars: 2 }).speak, '삐빅! 3번 친구 등장! 별 둘! 전설 친구가 더 잘 나와! 멈추고 확인!');
+  assert.equal(feedbackFor({ type: 'slot', index: 1, total: 4, stars: 1 }).speak, '삐빅! 1번 친구 등장! 별 하나! 희귀 친구 확률 업! 멈추고 확인!');
+  assert.equal(feedbackFor({ type: 'slot', index: 3, total: 4, stars: 2 }).speak, '삐빅! 3번 친구 등장! 별 둘! 전설 친구 확률 업! 멈추고 확인!');
   assert.equal(feedbackFor({ type: 'hiddenReturn' }).speak, '화면을 벗어나면 기록이 멈춰!');
   assert.equal(feedbackFor({ type: 'success' }).speak, '목표 클리어! 상점 열림! 멈추고 화면을 봐!');
 });

@@ -1,5 +1,6 @@
 // 효과음(Web Audio) · 진동 · 음성(TTS). 오디오 컨텍스트는 [미션 시작] 터치 시점에 open()으로 연다.
 import { feedbackFor } from '../core/feedbackMap.js';
+import { DEFAULTS } from '../core/defaults.js';
 
 export function createFeedback(getSettings) {
   let ctx = null;
@@ -43,7 +44,7 @@ export function createFeedback(getSettings) {
     if (!s.voiceOn || !text || !('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR';
+    u.lang = 'ko-KR'; u.pitch = DEFAULTS.voice.pitch; u.rate = DEFAULTS.voice.rate;
     const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith('ko'));
     if (v) u.voice = v;
     speechSynthesis.speak(u);
