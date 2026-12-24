@@ -121,6 +121,13 @@ export const DEFAULTS = Object.freeze({
     bundleBonus: Object.freeze({ fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 }),
   }),
 
+  // 자동 백업 (계획서 v2.8)
+  autoBackup: Object.freeze({
+    downloadEveryDays: 7,       // 폴더를 못 쓰는 폰: 이 간격으로 내려받는다
+    askAfterDays: 3,            // 출발할 때는 이만큼 저장하지 못했을 때만 허용 창을 띄운다
+    wipedRatio: 0.5,            // 기록이 지난 백업의 이 비율보다 적으면 지워진 것으로 보고 멈춘다
+  }),
+
   // 은행 (계획서 5.3·5.4). 한 주는 일요일 0시에 시작한다.
   bank: Object.freeze({
     weeklyWithdrawLimit: 5000,  // 한 주에 찾을 수 있는 최대 금액(원)

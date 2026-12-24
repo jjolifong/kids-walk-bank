@@ -57,7 +57,7 @@ export function homeScreen(ctx, root) {
     line = '오늘도 멋졌어!';
     startBtn = h('button', { class: 'primary', disabled: true }, '오늘은 끝! 내일 또 걷자');
   } else {
-    startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission'); } }, '▶ 출발!');
+    startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.autoBackup.run('start'); ctx.go('mission'); } }, '▶ 출발!');
   }
 
   push(root,
@@ -87,6 +87,6 @@ export function homeScreen(ctx, root) {
     !shopOpen && h('div', { class: 'dim center fine' }, '상점 잠김. 끝까지 걸으면 열려!'),
     coopCard(ctx),
     h('div', { class: 'dim center fine' }, '음악은 출발 전에 틀어 줘. 다른 앱으로 가면 기록이 멈춰!'),
-    h('button', { class: 'small', onclick: () => ctx.go('parent') }, art('lock', 20), p.withdrawRequest ? '부모님 · 출금 요청 1건' : '부모님'),
+    h('button', { class: 'small', onclick: () => ctx.go('parent') }, art('lock', 20), p.withdrawRequest ? '부모님 · 출금 요청 1건' : ctx.autoBackup.needsParent() ? '부모님 · 백업 확인' : '부모님'),
   );
 }

@@ -164,6 +164,7 @@ export function bankScreen(ctx, root) {
     try {
       updateProfile((p) => ({ ...p, ledger: deposit(p.ledger, amount, ctx.now(), { sim: isSim() }) }));
     } catch (e) { ctx.toast('저금하지 못했어. 금액을 다시 확인해 줘'); return; }
+    ctx.autoBackup.run('deposit');
     ctx.feedback.play('fanfare'); ctx.feedback.vibrate([60, 40, 160]);
     stamping = amount; digits = ''; render();
     stampTimer = setTimeout(() => {

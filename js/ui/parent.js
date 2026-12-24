@@ -11,6 +11,7 @@ import { addHalf, useHalf, unusedHalves } from '../core/coop.js';
 import { weekStart } from '../core/state.js';
 import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
 import { validateRule, slotCount } from '../core/mission.js';
+import { autoBackupCard } from './autoBackup.js';
 
 // 출금 승인이 있으므로 이 화면에 들어올 때마다 PIN을 묻는다(PIN 직후·화면 새로 그리기·시뮬레이션 모드는 예외)
 export function parentScreen(ctx, root, args = {}) {
@@ -134,7 +135,7 @@ function backupCard(ctx) {
 
   function apply(next, msg) {
     if (!saveBeforeRestore(ctx.state)) { ctx.toast('저장 공간이 모자라 복원하지 않았어요'); return; }
-    ctx.update(() => next); clearCheckpoint();
+    ctx.update(() => next); clearCheckpoint(); ctx.autoBackup.accept();
     ctx.toast(msg); ctx.go('parent', { verified: true });
   }
   function confirmView(title, next, msg) {
@@ -159,7 +160,8 @@ function backupCard(ctx) {
       ...(undo ? [h('button', { class: 'small', onclick: () => confirmView('↩️ 복원하기 전으로 되돌릴까요?', { ...undo, parent: ctx.state.parent }, '되돌렸어요') }, '↩️ 마지막 복원 전으로 되돌리기')] : []));
   }
   main();
-  return box;
+  const auto = autoBackupCard(ctx, { confirmRestore: (f) => { confirmView(`📂 ${clock(f.exportedAt)} 백업으로 복원할까요?`, f.state, '복원했어요'); box.scrollIntoView({ block: 'center' }); } });
+  return [auto, box];
 }
 
 function panel(ctx, root) {

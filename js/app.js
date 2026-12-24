@@ -14,6 +14,7 @@ import { parentScreen } from './ui/parent.js';
 import { shopScreen } from './ui/shop.js';
 import { dressupScreen } from './ui/dressup.js';
 import { finderTryScreen } from './ui/finder.js';
+import { createAutoBackup } from './ui/autoBackup.js';
 
 const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, dressup: dressupScreen, finderTry: finderTryScreen, parent: parentScreen };
 
@@ -51,6 +52,7 @@ function settle() {
 }
 ctx.feedback = createFeedback(() => ctx.state.settings);
 ctx.wake = createWakeLock();
+ctx.autoBackup = createAutoBackup(ctx);
 
 saveState(ctx.state);          // 첫 실행이면 초기 상태 저장
 requestPersist();
