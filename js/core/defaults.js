@@ -84,6 +84,26 @@ export const DEFAULTS = Object.freeze({
   rarityChances: Object.freeze({ common: 0.6, rare: 0.3, legend: 0.1 }),
   collectTapsNeeded: 3,
 
+  // 카메라 돋보기 (계획서 4.3). 각도는 도(°)
+  finder: Object.freeze({
+    hide: Object.freeze({
+      motion: Object.freeze({ yawMin: 28, yawMax: 60, pitch: 12 }),  // 제자리에서 살짝 돌면 닿는 범위
+      drag: Object.freeze({ yawMin: 13, yawMax: 17, pitch: 14 }),    // 화면 안
+    }),
+    viewDeg: 50,          // 화면 너비가 담는 각도
+    flatPitch: -65,       // 카메라가 이보다 아래를 보면 폰을 세우라고 알려 준다
+    lensDeg: 9,           // 이 안에 들어오면 돋보기로 본 것
+    nearDeg: 24,          // 이 안이면 "가까워!"
+    holdMs: 350,          // 돋보기 안에 이만큼 머물러야 찾은 것
+    arrowSec: 5,          // 이 시간이 지나면 멀어도 화살표로 알려 준다
+    helpSec: 15,          // 이 시간이 지나면 친구가 돋보기 쪽으로 온다
+    helpDegPerSec: 25,
+    skipSec: 25,          // 이 시간이 지나면 [바로 만나기]가 나온다(센서가 이상해도 막히지 않게)
+    movingKmh: 2,         // 이 속도 이상이면 걷는 중으로 보고 돋보기를 흐리게 한다
+    motionWaitMs: 800,    // 폰 움직임 값을 이만큼 기다렸다가 없으면 손가락 끌기로 바꾼다
+    buzzMs: 700,          // 가까울 때 진동 간격
+  }),
+
   // 경제 (계획서 5.1)
   economy: Object.freeze({
     // 기본급은 없다. 수입은 ① 상점에서 파는 돈 ② 가끔 줍는 돈 주머니. 상점은 오늘 미션을 성공한 날만 열린다.
@@ -158,6 +178,7 @@ export function defaultSettings() {
     coopSide: 'left',            // 이 폰이 찾는 반쪽: 'left' | 'right'
     ruleRev: RULE_REV,
     dailyMissionLimit: DEFAULTS.dailyMissionLimit,
+    finderOn: false,             // 카메라 돋보기로 친구 찾기 (부모가 켠다)
     simMode: false,
     soundOn: true,
     voiceOn: true,

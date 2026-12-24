@@ -1,4 +1,4 @@
-// ② 잡기 · 목표 달성 · 실패 화면. Phase 3에서 카메라 AR·가방으로 확장.
+// ② 잡기 · 목표 달성 · 실패 화면. 부모가 켜 두면 카메라 돋보기로 숨은 친구를 찾는다(js/ui/finder.js).
 // 칸마다 확보한 보상(친구 또는 💰 돈 주머니)을 차례로 연다. 하나 열 때마다 저장해서 앱이 꺼져도 이어진다.
 // 걷는 중에는 미션 화면 위에 겹쳐 열리고(args.onDone), 미션 뒤에는 홈·미션 화면에서 단독으로 열린다.
 import { h, won, show, push } from './dom.js';
@@ -9,12 +9,14 @@ import { makeEntry, append } from '../core/ledger.js';
 import { takeFirst } from '../core/reward.js';
 import { addHalf } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL } from './half.js';
+import { createFinderStage } from './finder.js';
 import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
 
 const safety = () => h('div', { class: 'banner' }, '멈췄어? 주변 먼저 확인!');
 
 const byId = (id) => CHARACTER_POOL.find((c) => c.id === id);
 
+// 반환값: 화면을 떠날 때 부를 정리 함수(카메라 끄기)
 export function collectScreen(ctx, root, args = {}) {
   const start = ctx.profile.pending;
   const inMission = !!args.onDone;                 // 걷는 중에 연 경우: 끝나면 미션 화면으로 돌아간다
@@ -28,9 +30,29 @@ export function collectScreen(ctx, root, args = {}) {
   if (!pendingItems(start).length) {
     if (start) ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, pending: null })));
     if (args.finished) showWin(); else leave();
-    return;
+    return null;
   }
+  let finder = null; let ready = false;            // ready: [돋보기 켜기]를 눌러 멈춘 것을 확인했다
+  const closeFinder = () => { finder?.stop(); finder = null; };
   showNext();
+  return closeFinder;
+
+  // 친구·주머니·선물이 나오는 무대. 돋보기를 켜 두었으면 먼저 찾아야 누를 수 있다.
+  function showStage({ head, creature, extra = [], after = [], hint, foundText }) {
+    if (!ctx.state.settings.finderOn) { show(root, head, safety(), say(ctx, foundText, 'cheer'), scene('catch', 'stage', creature, extra), after); return; }
+    if (!ready) {
+      show(root, head, safety(), say(ctx, '근처에 누가 숨었어! 멈춰서 찾아보자!', 'cheer'),
+        scene('catch', 'stage', h('div', { class: 'lens idle' }, art('mystery'))),
+        h('button', { class: 'primary', onclick: () => { ready = true; showStage({ head, creature, extra, after, hint, foundText }); } }, '멈췄어! 돋보기 켜기'));
+      return;
+    }
+    const bubble = h('div', {}); const sayTo = (text, pose) => show(bubble, say(ctx, text, pose));
+    closeFinder();
+    finder = createFinderStage(ctx, { creature, sayTo, hint, isMoving: args.isMoving, sim: ctx.state.settings.simMode && ctx.parentUnlocked, onFound: () => sayTo(`찾았다! ${foundText}`, 'jump') });
+    finder.el.append(...extra);
+    show(root, head, safety(), bubble, finder.el, after);
+    sayTo('돋보기를 켜는 중이야!', 'wave'); finder.start();
+  }
 
   // 하나를 연 뒤의 아래쪽: 남았으면 [다음], 다 열었으면 완료 안내
   function footer() {
@@ -58,7 +80,7 @@ export function collectScreen(ctx, root, args = {}) {
   function showHalf(item) {
     const { coopSide, coopName } = ctx.state.settings;
     const btn = h('button', { class: 'creature item', 'aria-label': '선물 상자 열기', onclick: () => {
-      btn.disabled = true;
+      btn.disabled = true; closeFinder();
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         pending: takeFirst(p.pending),
@@ -70,7 +92,7 @@ export function collectScreen(ctx, root, args = {}) {
           h('b', {}, `${SIDE_LABEL[coopSide]} 반쪽`), h('div', { class: 'dim' }, `형제의 반쪽이랑 합치면 ${coopName}! 두 폰을 부모님께 보여 드려.`)),
         footer());
     } }, art('gift'));
-    show(root, safety(), say(ctx, '어? 깜짝 선물이야! 한 번 톡!', 'cheer'), scene('catch', 'stage', btn));
+    showStage({ head: null, creature: btn, hint: '어? 특별한 냄새가 나!', foundText: '깜짝 선물이야! 한 번 톡!' });
   }
 
   function showNext() {
@@ -99,13 +121,12 @@ export function collectScreen(ctx, root, args = {}) {
       if (taps >= need) collected();
     });
 
-    show(root,
-      h('div', { class: 'topbar' }, h('h2', {}, `${number}번 ${isPouch ? '선물' : '친구'}`), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`)),
-      safety(),
-      say(ctx, isPouch ? '어? 돈 주머니야! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아', 'cheer'),
-      scene('catch', 'stage', creature, tok),
-      dots,
-    );
+    showStage({
+      head: h('div', { class: 'topbar' }, h('h2', {}, `${number}번 ${isPouch ? '선물' : '친구'}`), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`)),
+      creature, extra: [tok], after: [dots],
+      hint: isPouch ? '어디서 짤랑 소리가 나!' : '어디 숨었지?',
+      foundText: isPouch ? '돈 주머니야! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아',
+    });
 
     function collected() {
       const wasNew = !isPouch && !(ctx.profile.collection[ch.id] > 0);
@@ -118,6 +139,7 @@ export function collectScreen(ctx, root, args = {}) {
       ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
       creature.classList.add('gone');
       setTimeout(() => {
+        closeFinder();
         show(root,
           h('div', { class: `reveal card center bg-${isPouch ? 'legend' : ch.rarity}` },
             isPouch

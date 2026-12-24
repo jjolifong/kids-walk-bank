@@ -13,8 +13,9 @@ import { bankScreen, collectionScreen } from './ui/bank.js';
 import { parentScreen } from './ui/parent.js';
 import { shopScreen } from './ui/shop.js';
 import { dressupScreen } from './ui/dressup.js';
+import { finderTryScreen } from './ui/finder.js';
 
-const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, dressup: dressupScreen, parent: parentScreen };
+const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, dressup: dressupScreen, finderTry: finderTryScreen, parent: parentScreen };
 
 const loaded = loadState();
 const root = document.getElementById('app');

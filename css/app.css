@@ -199,3 +199,17 @@ button.pick { display: block; padding: 6px 2px; } .pick img { height: 84px; widt
 .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } .swatches button { min-height: 48px; padding: 0; } .swatches .on { outline: 4px solid var(--c-primary); outline-offset: 2px; }
 .pick.lock { background: var(--c-disabled); } .pick.lock img { opacity: .55; } .pick.lock b { display: flex; justify-content: center; gap: 3px; } .pick.lock .ico { width: 18px; height: 18px; margin: 0; opacity: 1; }
 .level-pair { flex: 1; display: flex; align-items: center; justify-content: center; gap: 24px; } .level-pair img { height: 170px; }
+
+/* 카메라 돋보기 */
+.finder, .lens { --lens: min(68vw, 300px); }
+.finder { overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.finder > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; } .finder.cam > video { opacity: 1; filter: brightness(.6); } .finder:not(.cam) > .bg { filter: brightness(.7); }
+.lens { position: relative; width: var(--lens); height: var(--lens); display: grid; place-items: center; }
+.lens-in, .lens.idle { border: 8px solid var(--c-ink); border-radius: 50%; background: var(--c-sky-soft); box-shadow: 0 0 0 5px var(--c-gold), 0 0 0 8px var(--c-ink); }
+.lens-in { position: absolute; inset: 8px; overflow: hidden; display: grid; grid-template: 100% / 100%; place-items: center; }
+.lens-in > * { grid-area: 1 / 1; } .lens-in video, .lens-pic { width: 100%; height: 100%; object-fit: cover; transform: scale(1.7); } .lens-in video { opacity: 0; } .cam .lens-in video { opacity: 1; } .cam .lens-pic { visibility: hidden; }
+.lens .creature { width: 70%; z-index: 1; } .finder:not(.found) .creature { animation: none; pointer-events: none; } .lens .creature.item { width: 58%; }
+.lens-fog { position: absolute; inset: 16px; border-radius: 50%; display: none; place-items: center; background: rgb(255 255 255 / .88); font-size: 24px; font-weight: 900; z-index: 2; } .moving .lens-fog { display: grid; }
+.lens-arrow { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; line-height: 38px; text-align: center; font-size: 26px; background: var(--c-gold); border: var(--line); z-index: 3; }
+.finder .skip { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; z-index: 4; }
+.lens.idle img { width: 60%; } .found .lens { transition: transform .3s steps(6); }

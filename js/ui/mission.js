@@ -32,6 +32,7 @@ export function missionScreen(ctx, root, args = {}) {
   let lastResult = null;
   let gpsError = null;
   let pocketOn = false;
+  let closeFinder = null;     // 친구 잡기에서 켠 카메라를 끄는 함수
   let catching = null;        // 걷는 중 친구 잡기 화면(겹쳐 열림)
   let nextRoute = null;       // 포켓 모드·친구 잡기 중에 미션이 끝나면 닫은 뒤 이동
   let abortArmed = false;
@@ -117,9 +118,10 @@ export function missionScreen(ctx, root, args = {}) {
     if (catching || disposed || !pendingItems(ctx.profile.pending).length) return;
     catching = h('div', { class: 'overlay' });
     document.body.append(catching);
-    collectScreen(ctx, catching, { onDone: closeCatch });
+    closeFinder = collectScreen(ctx, catching, { onDone: closeCatch, isMoving: () => (lastResult?.avgKmh ?? 0) >= DEFAULTS.finder.movingKmh });
   }
   function closeCatch() {
+    closeFinder?.(); closeFinder = null;
     if (catching) { catching.remove(); catching = null; }
     mission = clearSlow(mission);       // 멈춰서 잡은 시간은 "느림"으로 치지 않는다
     if (nextRoute) followRoute(); else if (!disposed) render();
@@ -310,7 +312,7 @@ export function missionScreen(ctx, root, args = {}) {
     disposed = true;
     clearInterval(timer); gps.stop(); ctx.wake.release();
     document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', saveCp); window.removeEventListener('popstate', onPop); clearTimeout(noticeTimer);
-    cancelHold(); pocket.remove(); if (catching) { catching.remove(); catching = null; }
+    cancelHold(); pocket.remove(); closeFinder?.(); if (catching) { catching.remove(); catching = null; }
     ctx.feedback.hush();
   };
 }
