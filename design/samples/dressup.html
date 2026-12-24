@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 캐릭터 꾸미기 시안</title>
+<link rel="stylesheet" href="../../css/tokens.css"><style>
+body{margin:0;padding:16px;background:var(--c-bg);color:var(--c-ink);font:700 16px system-ui,sans-serif}main{max-width:900px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:22px 0 8px}
+.g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}@media(max-width:600px){.g{grid-template-columns:repeat(3,1fr)}}
+.c{background:#fff;border:var(--line);box-shadow:var(--shadow);padding:8px 4px;text-align:center}.c img{height:96px}.c small{display:block;color:var(--c-primary)}</style></head><body><main><h1>내 캐릭터 꾸미기</h1><div>마음에 드는 걸 골라 봐!</div><div id="o"></div></main>
+<script type="module">
+import * as L from '../../js/core/look.js'; import { heroSrc } from '../../js/ui/hero.js';
+const o=document.getElementById('o');
+function sec(t,list){const h=document.createElement('h2');h.textContent=t;const g=document.createElement('div');g.className='g';
+ for(const [n,look,note] of list){const c=document.createElement('div');c.className='c';for(const p of ['front','walk']){const i=new Image();i.src=heroSrc(look,p);i.alt='';c.append(i);}const b=document.createElement('div');b.textContent=n;c.append(b);if(note){const s=document.createElement('small');s.textContent=note;c.append(s);}g.append(c);}o.append(h,g);}
+const d={...L.defaultLook(),item:'none',hairColor:'brown'};
+sec('이렇게 꾸밀 수 있어',[['지금 용사',L.defaultLook()],['',{hair:'twin',hairColor:'pink',outfit:'dress',outfitColor:'purple',item:'none'}],['',{hair:'spiky',hairColor:'red',outfit:'armor',outfitColor:'sky',item:'cape'}],['',{hair:'curly',hairColor:'brown',outfit:'overall',outfitColor:'green',item:'glasses'}],['',{hair:'long',hairColor:'blue',outfit:'hoodie',outfitColor:'pink',item:'crown'}],['',{hair:'bob',hairColor:'black',outfit:'stripe',outfitColor:'red',item:'ribbon'}]]);
+sec('머리 모양',L.HAIRS.map(x=>[x.name,{...d,hair:x.id}]));sec('머리색',L.HAIR_COLORS.map(x=>[x.name,{...d,hairColor:x.id}]));
+sec('옷',L.OUTFITS.map(x=>[x.name,{...d,outfit:x.id}]));sec('옷 색',L.OUTFIT_COLORS.map(x=>[x.name,{...d,outfitColor:x.id}]));
+sec('모자·소품',L.ITEMS.map(x=>[x.name,{...d,item:x.id},x.level&&`Lv.${x.level} 선물`]));
+</script></body></html>
