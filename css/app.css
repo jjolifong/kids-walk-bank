@@ -62,8 +62,8 @@ small, .fine { font-size: var(--fs-small); }
 .home-scene .hero { left: 6%; bottom: 18px; height: 119px; } .home-scene .buddy { left: 38%; bottom: 20px; height: 100px; } .home-scene .friend { right: 6%; bottom: 30px; height: 92px; }
 .goal-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
 .goal-txt { font-size: 21px; font-weight: 900; line-height: 1.3; }
-.nav4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; } .nav4 .ico { width: 30px; height: 30px; }
-.nav4 button { flex-direction: column; gap: 3px; min-height: 76px; padding: 6px 2px; } .nav4 small { color: var(--c-text-dim); }
+.nav3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .nav3 .ico { width: 30px; height: 30px; }
+.nav3 button { flex-direction: column; gap: 3px; min-height: 76px; padding: 6px 2px; } .nav3 small { color: var(--c-text-dim); }
 
 /* 걷기 */
 .walk { background: var(--c-surface); border: var(--line); box-shadow: var(--shadow); }
@@ -192,6 +192,7 @@ button.pick { display: block; padding: 6px 2px; } .pick img { height: 84px; widt
 .topbar .me-tag { min-width: 0; justify-content: flex-start; padding: 4px 10px 4px 5px; min-height: 56px; margin-right: auto; }
 .me-face { flex: none; width: 44px; height: 44px; overflow: hidden; background: var(--c-sky-soft); border: var(--line); } .me-face img { width: 60px; max-width: none; margin: -5px 0 0 -10px; }
 .me-txt { min-width: 0; text-align: left; } .me-txt b, .me-txt small { display: block; } .me-txt b { font-size: 17px; overflow-wrap: anywhere; } .me-txt small { color: var(--c-primary); white-space: nowrap; }
+.me-go { flex: none; font-size: 24px; line-height: 1; color: var(--c-primary); }
 .dress-top { position: sticky; top: 0; z-index: 5; background: var(--c-bg); padding-bottom: 6px; display: flex; flex-direction: column; gap: 10px; }
 .dress-top .names { position: absolute; inset: auto 0 4px; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; } .names b { background: var(--c-surface); border: var(--line); padding: 0 7px; font-size: var(--fs-small); }
 .chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; } .chips button { padding: 4px 0; font-size: 17px; min-height: 48px; }
