@@ -207,11 +207,11 @@ test('평균 속도 → 별: 기본 4.5 이상 ⭐, 5.5 이상 ⭐⭐', () => {
   assert.equal(starsFor(12), 2);
 });
 
-test('평균 속도는 충전된 구간만으로 계산 (느린 구간은 평균에 안 들어감)', () => {
+test('평균 속도에는 천천히 걸은 구간도 들어간다', () => {
   let m = createMission(P, T0);
   m = applyFix(m, ok(5.4, 1.5, 1), 1000).mission;   // 1.5m / 1s = 5.4km/h
-  m = applyFix(m, ok(2.0, 0.5, 1), 2000).mission;   // 느림 → 제외
-  assert.ok(Math.abs(avgEffectiveKmh(m) - 5.4) < 1e-9);
+  m = applyFix(m, ok(1.8, 0.5, 1), 2000).mission;   // (1.5 + 0.5)m / 2s = 3.6km/h
+  assert.ok(Math.abs(avgEffectiveKmh(m) - 3.6) < 1e-9);
 });
 
 // 속도 kmh로 걷는 미션을 끝까지 돌린다 (1초 간격)
@@ -237,13 +237,6 @@ test('4.0km/h 내내 → ⭐ 없음, 5.0 내내 → 전 칸 ⭐, 6.0 내내 → 
 
 test('전체 평균 속도(avgKmh)는 성공 시 기록된다', () => {
   assert.ok(Math.abs(walk(P2K, () => 5.5).avgKmh - 5.5) < 1e-6);
-});
-
-test('느린 구간(최소 속도 미만)은 칸의 평균에 들어가지 않는다', () => {
-  let m = createMission(P2K, T0);
-  m = applyFix(m, ok(5.4, 1.5, 1), 1000).mission;
-  m = applyFix(m, ok(2.0, 0.5, 1), 2000).mission;
-  assert.ok(Math.abs(avgEffectiveKmh(m) - 5.4) < 1e-9);
 });
 
 test('화면 표시용 칸 평균은 충전 20초 이상 쌓인 뒤부터', () => {
@@ -343,4 +336,43 @@ test('쉬었다 이어 걷기: 걸은 거리는 그대로, 안전 상한은 새�
   assert.equal(r.status, 'running'); assert.equal(r.effectiveM, 600); assert.equal(r.slots.length, 1);
   assert.equal(tick(r, later + 3599_000).mission.status, 'running');
   assert.equal(tick(r, later + 3600_000).mission.status, 'failed');
+});
+
+/* ---------- 평균 속도: 천천히 걸은 시간은 넣고 멈춘 시간은 뺀다 ---------- */
+const pace = (m, kmh, sec, from) => {
+  const events = [];
+  for (let i = 1; i <= sec && m.status === 'running'; i++) { const r = applyFix(m, ok(kmh, kmh / 3.6), (from + i) * 1000); m = r.mission; events.push(...r.events); }
+  return { m, events };
+};
+const close = (a, b) => assert.ok(Math.abs(a - b) < 0.02, `${a} ≉ ${b}`);
+
+test('1분 뛰고 2분 천천히 걸으면 평균은 4.7, 게이지는 뛴 거리만', () => {
+  let m = createMission(P2K, T0);
+  m = pace(m, 8, 60, 0).m; m = pace(m, 3, 120, 60).m;
+  close(avgEffectiveKmh(m), 14 / 3); close(segmentAvgKmh(m), 14 / 3);
+  close(m.effectiveM, 8 / 3.6 * 60);
+});
+
+test('멈춰 선 시간은 평균을 깎지 않는다', () => {
+  let m = createMission(P2K, T0);
+  m = pace(m, 5, 60, 0).m; m = pace(m, 0, 120, 60).m; m = pace(m, 0.9, 30, 180).m;
+  close(avgEffectiveKmh(m), 5);
+});
+
+test('뛰다 천천히 쉬기를 반복하면 ⭐ 하나, 계속 뛰면 ⭐⭐. 다음 칸은 새로 잰다', () => {
+  let m = createMission(P2K, T0); let t = 0; const slots = [];
+  while (m.slots.length < 1) { for (const [v, s] of [[8, 60], [3, 120]]) { if (m.slots.length) break; const r = pace(m, v, s, t); m = r.m; t += s; slots.push(...r.events.filter((e) => e.type === 'slot')); } }
+  assert.equal(slots[0].stars, 1); assert.ok(m.segSlowSec === 0);
+  while (m.slots.length < 2) { const r = pace(m, 8, 10, t); m = r.m; t += 10; }
+  assert.equal(m.slots[1].stars, 2);
+});
+
+test('이어 걸어도 천천히 걸은 시간이 남고, 예전 저장본도 이어진다', () => {
+  let m = createMission(P2K, T0);
+  m = pace(m, 8, 60, 0).m; m = pace(m, 3, 120, 60).m;
+  const snap = pauseSnapshot(m, 200000);
+  close(avgEffectiveKmh(restoreMission(snap, 300000)), 14 / 3);
+  const old = structuredClone(snap); for (const k of ['slowM', 'slowSec', 'segSlowM', 'segSlowSec']) delete old.mission[k];
+  let r = restoreMission(old, 300000); close(avgEffectiveKmh(r), 8);
+  r = pace(r, 3, 120, 300).m; close(avgEffectiveKmh(r), 14 / 3);
 });

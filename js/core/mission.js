@@ -42,10 +42,14 @@ export function createMission(params, nowMs, fb = DEFAULTS.feedback, tiers = DEF
     endedAt: null,
     effectiveM: 0,                // 최소 속도 이상으로 걸은 유효 거리
     effectiveSec: 0,              // 그 거리를 걸은 시간(충전 시간)
+    slowM: 0,                     // 최소 속도보다 천천히 걸은 거리·시간. 목표에는 안 들어가고 평균 속도에만 넣는다(멈춘 시간은 뺀다)
+    slowSec: 0,
     slotsTotal,
     slots: [],                    // 끝난 칸: [{ stars, avgKmh }]
     segStartM: 0,                 // 지금 칸이 시작된 유효 거리·충전 시간
     segStartSec: 0,
+    segSlowM: 0,                  // 지금 칸에서 천천히 걸은 거리·시간
+    segSlowSec: 0,
     avgKmh: null,                 // 끝났을 때의 전체 평균 속도
     lastAvgKmh: null,
     lastFixOkAt: nowMs,           // 유효 측정을 마지막으로 받은 시각(시작 시각으로 초기화)
@@ -69,16 +73,17 @@ export function elapsedSec(m, nowMs) {
 // 칸 k(1부터)의 끝 거리. 마지막 칸은 정확히 목표 거리.
 export const slotEndM = (m, k) => (m.distanceM * k) / m.slotsTotal;
 
-// 충전된 전체 구간의 평균 속도(km/h). 아직 없으면 null.
+// 전체 평균 속도(km/h): 천천히 걸은 구간도 넣고 멈춘 시간은 뺀다. 아직 충전이 없으면 null.
+// 예전 버전에서 저장한 이어하기 기록에는 천천히 걸은 값이 없어 0으로 본다.
 export function avgEffectiveKmh(m) {
-  return m.effectiveSec > 0 ? (m.effectiveM / m.effectiveSec) * 3.6 : null;
+  return m.effectiveSec > 0 ? ((m.effectiveM + (m.slowM || 0)) / (m.effectiveSec + (m.slowSec || 0))) * 3.6 : null;
 }
 
-// 지금 걷고 있는 칸의 평균 속도(화면 표시용). 충전 시간이 minSecForStars 미만이면 null.
+// 지금 걷고 있는 칸의 평균 속도(화면 표시용). 걸은 시간이 minSecForStars 미만이면 null.
 export function segmentAvgKmh(m) {
-  const sec = m.effectiveSec - m.segStartSec;
+  const sec = m.effectiveSec - m.segStartSec + (m.segSlowSec || 0);
   if (sec < DEFAULTS.mission.minSecForStars) return null;
-  return ((m.effectiveM - m.segStartM) / sec) * 3.6;
+  return ((m.effectiveM - m.segStartM + (m.segSlowM || 0)) / sec) * 3.6;
 }
 
 // 평균 속도 → ⭐ 개수 (tiers는 높은 등급부터)
@@ -105,9 +110,9 @@ function crossSlots(m, prevM, prevSec) {
     const frac = next.effectiveM > prevM ? Math.min(1, Math.max(0, (end - prevM) / (next.effectiveM - prevM))) : 1;
     const secAt = prevSec + frac * (next.effectiveSec - prevSec);
     const segSec = secAt - next.segStartSec;
-    const avg = segSec > 0 ? ((end - next.segStartM) / segSec) * 3.6 : null;
+    const avg = segSec > 0 ? ((end - next.segStartM + (next.segSlowM || 0)) / (segSec + (next.segSlowSec || 0))) * 3.6 : null;
     const stars = starsFor(avg, next.tiers);
-    next = { ...next, slots: [...next.slots, { stars, avgKmh: avg }], segStartM: end, segStartSec: secAt };
+    next = { ...next, slots: [...next.slots, { stars, avgKmh: avg }], segStartM: end, segStartSec: secAt, segSlowM: 0, segSlowSec: 0 };
     events.push({ type: 'slot', index: k, total: next.slotsTotal, stars, avgKmh: avg });
   }
   return { mission: next, events };
@@ -160,6 +165,11 @@ export function applyFix(m, result, nowMs) {
   } else {
     next.okSince = null;
     if (next.slowSince == null) next.slowSince = nowMs;
+    if (result.avgKmh >= fb.stoppedKmh) {   // 천천히 걷는 중. 신호등 앞처럼 멈춘 시간은 넣지 않는다(재촉 금지)
+      const sec = result.dtSec || 0;
+      next.slowM = (m.slowM || 0) + result.creditedM; next.slowSec = (m.slowSec || 0) + sec;
+      next.segSlowM = (m.segSlowM || 0) + result.creditedM; next.segSlowSec = (m.segSlowSec || 0) + sec;
+    }
   }
 
   const crossed = crossSlots(next, m.effectiveM, m.effectiveSec);

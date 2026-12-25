@@ -201,7 +201,7 @@ function panel(ctx, root) {
       field(`보상 구간 (m, ${L.slotM.min}~${L.slotM.max}) — 이 거리마다 친구 1번`, num('slotM', L.slotM)),
       ruleInfo,
       field(`최소 속도 (km/h, ${L.minSpeedKmh.min}~${L.minSpeedKmh.max}) — 이 속도 이상으로 걸어야 충전`, num('minSpeedKmh', L.minSpeedKmh, 1)),
-      field('⭐ 속도 (km/h) — 한 칸을 평균 이 속도 이상으로 걸으면 ⭐', num('star1Kmh', L.starKmh, 1)),
+      field('⭐ 속도 (km/h) — 한 칸을 평균 이 속도 이상으로 걸으면 ⭐ (천천히 걸은 시간도 넣고, 멈춘 시간은 빼요)', num('star1Kmh', L.starKmh, 1)),
       field('⭐⭐ 속도 (km/h) — 평균 이 속도 이상이면 ⭐⭐', num('star2Kmh', L.starKmh, 1)),
       field('완주 보너스 (원) — 목표 거리를 다 걸으면', num('finishBonus', L.finishBonus)),
       field('빠르기 보너스 (원) — 전체 평균 속도의 ⭐ 하나마다 더', num('starBonus', L.starBonus)),
