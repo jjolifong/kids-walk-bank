@@ -169,6 +169,10 @@ button.pick { display: block; padding: 6px 2px; } .pick img { height: 84px; widt
 @keyframes charge { 50% { background: var(--c-gold); } }
 .coupon { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px; background: var(--c-surface-2); border: 3px dashed var(--c-ink); font-size: var(--fs-title); } .coupon .phone { width: 30px; }
 
+/* 데이터 없이 쓰기 */
+button.update { width: 100%; background: var(--c-gold); }
+.offline-state { font-weight: 900; padding: 8px 10px; background: var(--c-disabled); } .offline-state.ready { background: var(--c-ok-soft); color: var(--c-ok); }
+
 /* 부모 화면 */
 .field { display: flex; flex-direction: column; gap: 4px; } .field .dim { font-size: var(--fs-small); }
 .sim-bar { background: var(--c-sim); border: var(--line); padding: 10px; }

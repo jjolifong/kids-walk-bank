@@ -6,6 +6,7 @@ import { isResumable } from '../core/mission.js';
 import { loadCheckpoint, clearCheckpoint } from '../device/storage.js';
 import { unusedCoupons } from '../core/phoneTime.js';
 import { batteryRow } from './battery.js';
+import { updateNotice } from './offline.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { companionOf } from '../core/companions.js';
 import { levelOf } from '../core/level.js';
@@ -66,7 +67,9 @@ export function homeScreen(ctx, root) {
     startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.autoBackup.run('start'); ctx.go('mission'); } }, '▶ 출발!');
   }
 
+  const notice = updateNotice(ctx);
   push(root,
+    notice.el,
     h('div', { class: 'topbar' },
       h('button', { class: 'me-tag', 'aria-label': `${p.name}, 레벨 ${lv.level} ${lv.title}. 나와 동행 친구 꾸미기`, onclick: dress('me') },
         h('span', { class: 'me-face' }, heroImg(ctx, 'front')), h('span', { class: 'me-txt' }, h('b', {}, p.name), h('small', {}, `Lv.${lv.level} ${lv.title}`)), h('span', { class: 'me-go' }, '›')),
@@ -95,4 +98,5 @@ export function homeScreen(ctx, root) {
     h('div', { class: 'dim center fine' }, '음악은 출발 전에 틀어 줘. 다른 앱으로 가면 기록이 멈춰!'),
     h('button', { class: 'small', onclick: () => ctx.go('parent') }, art('lock', 20), p.withdrawRequest ? '부모님 · 출금 요청 1건' : ctx.autoBackup.needsParent() ? '부모님 · 백업 확인' : '부모님'),
   );
+  return notice.stop;
 }

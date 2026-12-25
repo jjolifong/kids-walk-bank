@@ -122,6 +122,13 @@ export const DEFAULTS = Object.freeze({
     bundleBonus: Object.freeze({ fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 }),
   }),
 
+  // 데이터 없이 쓰기 (계획서 v2.11)
+  offline: Object.freeze({
+    checkEverySec: 600,         // 와이파이에서 새 버전을 확인하는 간격
+    parallel: 8,                // 한꺼번에 받는 파일 수
+    imageRetrySec: Object.freeze([2, 5, 15]),   // 그림을 못 받았을 때 다시 받기까지 기다리는 시간
+  }),
+
   // 자동 백업 (계획서 v2.8)
   autoBackup: Object.freeze({
     downloadEveryDays: 7,       // 폴더를 못 쓰는 폰: 이 간격으로 내려받는다

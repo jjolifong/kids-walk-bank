@@ -15,6 +15,7 @@ import { shopScreen } from './ui/shop.js';
 import { dressupScreen } from './ui/dressup.js';
 import { finderTryScreen } from './ui/finder.js';
 import { createAutoBackup } from './ui/autoBackup.js';
+import { createOffline, retryImages } from './device/offline.js';
 
 const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, dressup: dressupScreen, finderTry: finderTryScreen, parent: parentScreen };
 
@@ -30,7 +31,9 @@ export const ctx = {
   now: () => Date.now(),
   get profile() { return activeProfile(this.state); },
   update(fn) { this.state = fn(this.state); if (!saveState(this.state)) this.toast('저장 실패! 저장 공간을 확인해 주세요'); },
+  screen: null,                    // 지금 화면 이름
   go(name, args) {
+    this.screen = name;
     if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
     root.replaceChildren();
     settle();
@@ -53,8 +56,11 @@ function settle() {
 ctx.feedback = createFeedback(() => ctx.state.settings);
 ctx.wake = createWakeLock();
 ctx.autoBackup = createAutoBackup(ctx);
+ctx.offline = createOffline({ isWalking: () => ctx.screen === 'mission' });
 
 saveState(ctx.state);          // 첫 실행이면 초기 상태 저장
 requestPersist();
+retryImages();
 ctx.go('home');
+ctx.offline.start();
 if (loaded.warning) ctx.toast(loaded.warning);

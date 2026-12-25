@@ -11,6 +11,7 @@ import { addCell, unusedCoupons, useCoupon } from '../core/phoneTime.js';
 import { batteryRow } from './battery.js';
 import { validateRule, slotCount } from '../core/mission.js';
 import { autoBackupCard } from './autoBackup.js';
+import { offlineCard } from './offline.js';
 
 // 출금 승인이 있으므로 이 화면에 들어올 때마다 PIN을 묻는다(PIN 직후·화면 새로 그리기·시뮬레이션 모드는 예외)
 export function parentScreen(ctx, root, args = {}) {
@@ -187,6 +188,7 @@ function panel(ctx, root) {
   const ruleInfo = h('div', { class: 'dim', style: { whiteSpace: 'pre-line' } }, '');
   const L = DEFAULTS.limits;
 
+  const offline = offlineCard(ctx);
   push(root, 
     h('div', { class: 'topbar' }, h('button', { onclick: () => ctx.go('home') }, '← 홈'), h('h2', {}, '🔓 부모 모드')),
     withdrawCard(ctx),
@@ -215,6 +217,7 @@ function panel(ctx, root) {
       toggle('카메라 돋보기로 찾기', 'finderOn'),
       h('button', { onclick: () => ctx.go('finderTry') }, '돋보기 연습하기')),
     phoneCard(ctx, { num, toggle, field }),
+    offline.el,
     backupCard(ctx),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),
@@ -235,4 +238,5 @@ function panel(ctx, root) {
     h('button', { onclick: () => { ctx.parentUnlocked = false; ctx.toast('잠갔어요'); ctx.go('home'); } }, '🔒 잠그고 나가기'),
   );
   refresh();
+  return offline.stop;
 }
