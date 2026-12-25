@@ -101,4 +101,5 @@ HTML 시안:
 - 쉬었다 이어 걷기(계획서 v2.9, 배포됨): [그만하기]·안전 상한으로 멈춰도 그날 안에는 남은 거리를 잇는다. `pauseSnapshot`·`isResumable`(`js/core/mission.js`), 진행 상황은 기기의 임시 저장에만 있고 백업에는 안 들어간다.
 - 폰 시간 배터리(계획서 v2.10, 아직 배포 안 함): 협동 반쪽(치킨)을 없애고 완주한 날마다 1칸(하루 최대 1칸), 5칸 = 폰 시간 쿠폰. 규칙 `js/core/phoneTime.js`, 그림 `js/ui/battery.js`·`assets/ui/phone.svg`.
 - 데이터 없이 쓰기(계획서 v2.11, 아직 배포 안 함): `sw.js`(꺼내 주기만), `js/device/offline.js`(받기), `js/core/appVersion.js`(와이파이에서만 받고 바꿈), `js/ui/offline.js`. **앱 파일을 고치면 커밋 전에 `node tools/make-version.mjs`를 실행**한다(안 하면 `tests/offline.test.js`가 실패하고 폰이 새 버전을 받지 못한다).
+- 완주 보너스와 일주일 상한(계획서 v2.12, 아직 배포 안 함): 7일 완주하면 최저 3,010원, 한 주 최대 5,000원(이자 별도). 규칙 `js/core/earnings.js`, 장부 종류 `finish`.
 - 아직 안 한 것: Phase 3의 나머지(드래곤볼·커스텀 캐릭터), Phase 5의 나머지(2주 실전 튜닝).

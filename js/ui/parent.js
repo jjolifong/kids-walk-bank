@@ -7,6 +7,7 @@ import { balance } from '../core/ledger.js';
 import { updateActiveProfile, clearSimData } from '../core/state.js';
 import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } from '../core/bank.js';
 import { recordStats, monthlyBudget } from '../core/budget.js';
+import { minWeekly, earnedThisWeek } from '../core/earnings.js';
 import { addCell, unusedCoupons, useCoupon } from '../core/phoneTime.js';
 import { batteryRow } from './battery.js';
 import { validateRule, slotCount } from '../core/mission.js';
@@ -109,13 +110,15 @@ function budgetRows(ctx) {
     row('아이 1명', about(b.perChild)),
     row('· 미션 수입', about(b.earn)),
     row('· 이자 (지금 은행 잔고 기준)', about(b.interest)),
+    row('7일 다 걸으면 (아이 1명)', `최저 ${won(minWeekly(s, slotCount(s.distanceM, s.slotM)))}`),
+    row('이번 주 번 돈', `${won(earnedThisWeek(p.ledger, ctx.now()))} / ${won(s.weeklyEarnLimit)}`),
     row('미션 1번 평균', about(b.perMission)),
     s.phoneOn && row('📱 폰 시간 (아이 1명)', `월 약 ${b.phoneCoupons.toFixed(1)}장 · ${Math.round(b.phoneCoupons * s.phoneMinutes)}분`),
     h('div', { class: 'dim', style: { fontSize: '15px', whiteSpace: 'pre-line' } },
       `${stats.fromRecord ? `성공률 ${Math.round(stats.successRate * 100)}% (최근 ${stats.days}일 기록)` : `성공률 ${Math.round(stats.successRate * 100)}%로 가정 (기록이 ${DEFAULTS.budget.minDays}일 쌓이면 실제 값 사용)`}\n`
       + `미션 1번: ⭐ 없음 ${about(b.byStars[0])} · ⭐ ${about(b.byStars[1])} · ⭐⭐ ${about(b.byStars[2])}\n`
       + `이자는 많아도 한 명당 월 ${about(b.interestMax)}, 출금은 모두 합쳐 월 ${about(b.withdrawMax)}까지예요.\n`
-      + '친구를 그날 모두 판다고 보고 계산했어요. 다른 폰의 기록은 알 수 없어서 이 폰의 값을 아이 수만큼 곱해요.'),
+      + '친구를 그날 모두 판다고 보고 계산했어요. 최저는 가장 싼 친구만 나온 경우예요. 다른 폰의 기록은 알 수 없어서 이 폰의 값을 아이 수만큼 곱해요.'),
   ];
 }
 
@@ -200,6 +203,9 @@ function panel(ctx, root) {
       field(`최소 속도 (km/h, ${L.minSpeedKmh.min}~${L.minSpeedKmh.max}) — 이 속도 이상으로 걸어야 충전`, num('minSpeedKmh', L.minSpeedKmh, 1)),
       field('⭐ 속도 (km/h) — 한 칸을 평균 이 속도 이상으로 걸으면 ⭐', num('star1Kmh', L.starKmh, 1)),
       field('⭐⭐ 속도 (km/h) — 평균 이 속도 이상이면 ⭐⭐', num('star2Kmh', L.starKmh, 1)),
+      field('완주 보너스 (원) — 목표 거리를 다 걸으면', num('finishBonus', L.finishBonus)),
+      field('빠르기 보너스 (원) — 전체 평균 속도의 ⭐ 하나마다 더', num('starBonus', L.starBonus)),
+      field('한 주에 벌 수 있는 돈 (원) — 이자는 따로, 일요일에 새로 시작', num('weeklyEarnLimit', L.weeklyEarnLimit)),
       toggle('💰 돈 주머니 (칸마다 가끔 친구 대신 돈이 나와요)', 'pouchOn'),
       field('돈 주머니 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
       field('하루 미션 횟수 상한 (목표 거리를 다 걸으면 1번, 쉬었다 이어 걸어도 같은 1번)', num('dailyMissionLimit', { min: 1, max: 10 })),

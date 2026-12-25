@@ -10,6 +10,7 @@ import { takeFirst } from '../core/reward.js';
 import { isResumable } from '../core/mission.js';
 import { loadCheckpoint } from '../device/storage.js';
 import { chargeFrom } from '../core/phoneTime.js';
+import { earnLeft } from '../core/earnings.js';
 import { batteryRow } from './battery.js';
 import { createFinderStage } from './finder.js';
 import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
@@ -64,6 +65,15 @@ export function collectScreen(ctx, root, args = {}) {
     return [say(ctx, isResumable(loadCheckpoint(), ctx.now()) ? '남은 길은 오늘 안에 이어 걷자! 다 걸으면 상점이 열려.' : '여기까지 만난 친구는 다 네 친구! 상점은 끝까지 걸은 날 열려.'), h('button', { class: 'primary', onclick: leave }, '홈으로')];
   }
 
+  // 완주 보너스. 이번 주 상한까지 다 벌었으면 그것도 알린다.
+  function bonusCard() {
+    const { weeklyEarnLimit } = ctx.state.settings;
+    const bonus = ctx.profile.missions.findLast((m) => m.status === 'success')?.bonus ?? 0;
+    const full = earnLeft(ctx.profile.ledger, ctx.now(), weeklyEarnLimit, sim) === 0;
+    if (!bonus && !full) return null;
+    return h('div', { class: 'card center list' }, bonus > 0 && h('b', {}, `완주 보너스 +${won(bonus)}`), full && h('div', {}, `이번 주 ${won(weeklyEarnLimit)} 다 벌었어! 최고!`));
+  }
+
   // 방금 걸은 미션이 채운 폰 배터리. 가득 찼으면 쿠폰을 알린다.
   function chargeCard() {
     const run = ctx.profile.missions.findLast((m) => m.status === 'success')?.runId;
@@ -83,6 +93,7 @@ export function collectScreen(ctx, root, args = {}) {
       h('div', { class: 'card win center' }, h('span', { class: 'pill green' }, '오늘 목표 완료!'), h('h2', {}, `${total}칸 클리어! 상점 열림!`)),
       scene('win', 'win-scene', heroImg(ctx, 'front', 'who hero'), buddyImg(ctx, 'jump', 'who buddy bounce'),
         h('div', { class: 'crew' }, crew.map((c) => friendImg(c.id)))),
+      bonusCard(),
       chargeCard(),
       say(ctx, `${avg}끝까지 걸었어. 최고야!`, 'jump'),
       h('button', { class: 'primary', onclick: () => ctx.go('shop') }, art('shop', 28), '상점 가기'),
@@ -122,12 +133,14 @@ export function collectScreen(ctx, root, args = {}) {
     });
 
     function collected() {
+      // 돈 주머니도 이번 주에 남은 금액까지만
+      const found = isPouch ? Math.min(item.amount, earnLeft(ctx.profile.ledger, ctx.now(), ctx.state.settings.weeklyEarnLimit, sim)) : 0;
       const wasNew = !isPouch && !(ctx.profile.collection[ch.id] > 0);
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         pending: takeFirst(p.pending),
         collection: isPouch ? p.collection : { ...p.collection, [ch.id]: (p.collection[ch.id] || 0) + 1 },
-        ledger: isPouch ? append(p.ledger, makeEntry({ type: 'find', amount: item.amount, ts: ctx.now(), note: '돈 주머니', sim, account: 'wallet' })) : p.ledger,
+        ledger: found > 0 ? append(p.ledger, makeEntry({ type: 'find', amount: found, ts: ctx.now(), note: '돈 주머니', sim, account: 'wallet' })) : p.ledger,
       })));
       ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
       creature.classList.add('gone');
@@ -136,7 +149,7 @@ export function collectScreen(ctx, root, args = {}) {
         show(root,
           h('div', { class: `reveal card center bg-${isPouch ? 'legend' : ch.rarity}` },
             isPouch
-              ? [h('h2', {}, '돈 주머니 발견!'), art('pouch'), h('div', { class: 'big-money' }, `+${won(item.amount)}`), h('div', { class: 'dim' }, '지갑에 쏙 넣었어')]
+              ? [h('h2', {}, '돈 주머니 발견!'), art('pouch'), h('div', { class: 'big-money' }, `+${won(found)}`), h('div', { class: 'dim' }, found < item.amount ? '이번 주에 벌 수 있는 돈을 다 벌었어!' : '지갑에 쏙 넣었어')]
               : [h('h2', {}, wasNew ? '새 친구 저장 완료!' : '또 만났네!'), friendImg(ch.id), h('h2', {}, ch.name),
                  h('span', { class: `pill rarity-${ch.rarity}` }, RARITY_LABEL[ch.rarity]),
                  !wasNew && h('div', { class: 'dim' }, `지금 ${ctx.profile.collection[ch.id]}마리 있어`)],

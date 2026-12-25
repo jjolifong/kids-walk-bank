@@ -4,6 +4,7 @@ import { chancesForStars } from './spawn.js';
 import { quoteSale } from './shop.js';
 import { interestFor } from './bank.js';
 import { dateKey } from './state.js';
+import { finishBonusFor } from './earnings.js';
 
 const pouchAverage = (table) => table.reduce((s, t) => s + t.amount * t.weight, 0) / table.reduce((s, t) => s + t.weight, 0);
 const factorial = (n) => (n <= 1 ? 1 : n * factorial(n - 1));
@@ -62,13 +63,14 @@ function mixedChances(starShare) {
 // 한 달 예상. slots = 칸 수, bankBalance = 지금 은행 잔고(이자 예상용)
 export function monthlyBudget({ settings, slots, stats, bankBalance, children, cfg = DEFAULTS.budget }) {
   const base = { slots, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct };
-  const perMission = missionExpectation({ ...base, chances: mixedChances(stats.starShare) });
+  const bonus = [0, 1, 2].map((s) => finishBonusFor(s, settings));
+  const perMission = missionExpectation({ ...base, chances: mixedChances(stats.starShare) }) + bonus.reduce((sum, b, s) => sum + b * stats.starShare[s], 0);
   const missions = settings.dailyMissionLimit * stats.successRate * cfg.monthDays;
   const weeks = cfg.monthDays / 7;
-  const earn = perMission * missions;
+  const earn = Math.min(perMission * missions, settings.weeklyEarnLimit * weeks);   // 한 주 상한을 넘지 않는다
   const interest = interestFor(Math.max(0, bankBalance), settings.interestRatePct, settings.interestCap) * weeks;
   return {
-    perMission, byStars: [0, 1, 2].map((s) => missionExpectation({ ...base, chances: chancesForStars(s) })),
+    perMission, byStars: [0, 1, 2].map((s) => missionExpectation({ ...base, chances: chancesForStars(s) }) + bonus[s]),
     missions, earn, interest, interestMax: settings.interestCap * weeks,
     perChild: earn + interest, total: (earn + interest) * children,
     phoneCoupons: settings.phoneOn ? missions / DEFAULTS.phone.cells : 0,   // 아이 한 명이 한 달에 받을 폰 시간 쿠폰 수

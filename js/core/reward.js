@@ -2,6 +2,8 @@
 // 기록 status: 'partial'(칸은 채웠지만 목표 전) → 'success'(목표 달성). 상점·폰 배터리는 success만 센다.
 import { pendingItems } from './state.js';
 import { addCell } from './phoneTime.js';
+import { earnLeft } from './earnings.js';
+import { makeEntry, append } from './ledger.js';
 
 const recordOf = (profile, runId) => profile.missions.find((m) => m.runId === runId);
 
@@ -34,12 +36,17 @@ export function grantSlots(profile, mission, { nowMs, sim, roll }) {
   };
 }
 
-// 목표 달성: 기록을 성공으로 바꾸고, 폰 배터리를 한 칸 채운다(phoneMinutes가 없으면 꺼 둔 것).
-export function completeMission(profile, mission, { nowMs, sim, phoneMinutes = null }) {
+// 목표 달성: 기록을 성공으로 바꾸고, 완주 보너스를 이번 주 상한 안에서 지갑에 넣고(같은 미션은 한 번만), 폰 배터리를 한 칸 채운다(phoneMinutes가 없으면 꺼 둔 것).
+export function completeMission(profile, mission, { nowMs, sim, phoneMinutes = null, bonus = 0, weeklyEarnLimit = Infinity }) {
   const items = pendingItems(profile.pending);
+  const before = recordOf(profile, mission.runId);
+  const paid = before?.status === 'success' ? 0 : Math.min(bonus, earnLeft(profile.ledger, nowMs, weeklyEarnLimit, sim));
+  const missions = putRecord(profile, mission, { nowMs, sim, status: 'success' })
+    .map((m) => (m.runId === mission.runId ? { ...m, bonus: before?.bonus ?? paid } : m));
   return {
     ...profile,
-    missions: putRecord(profile, mission, { nowMs, sim, status: 'success' }),
+    missions,
+    ledger: paid > 0 ? append(profile.ledger, makeEntry({ type: 'finish', amount: paid, ts: nowMs, note: '완주 보너스', sim, account: 'wallet' })) : profile.ledger,
     phone: phoneMinutes ? addCell(profile.phone, { runId: mission.runId, ts: nowMs, sim }, phoneMinutes) : profile.phone,
     pending: items.length ? { items, total: mission.slotsTotal, sim, complete: true, avgKmh: mission.avgKmh } : null,
   };

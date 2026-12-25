@@ -1,7 +1,7 @@
 // 장부(ledger) — 모든 돈의 움직임은 한 줄. 잔고는 합계로만 계산한다. (순수 함수)
 // 계정(account): 'wallet'(지갑) 또는 'bank'(은행). 지갑→은행 입금은 같은 시각의 두 줄(지갑 -, 은행 +).
 
-export const LEDGER_TYPES = Object.freeze(['wage', 'sell', 'find', 'interest', 'shenron', 'withdraw', 'adjust', 'deposit']);
+export const LEDGER_TYPES = Object.freeze(['wage', 'finish', 'sell', 'find', 'interest', 'shenron', 'withdraw', 'adjust', 'deposit']);
 export const ACCOUNTS = Object.freeze(['wallet', 'bank']);
 
 // 종류별 기본 계정: 이자·출금은 은행, 나머지는 지갑
@@ -53,5 +53,5 @@ export function withoutSim(ledger, ts = 0) {
 }
 
 export const TYPE_LABEL = Object.freeze({
-  wage: '미션 보상', find: '돈 주머니 발견', sell: '친구 판매', interest: '이자', shenron: '신룡 보너스', withdraw: '출금', adjust: '조정', deposit: '저금',
+  wage: '미션 보상', finish: '완주 보너스', find: '돈 주머니 발견', sell: '친구 판매', interest: '이자', shenron: '신룡 보너스', withdraw: '출금', adjust: '조정', deposit: '저금',
 });

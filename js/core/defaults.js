@@ -35,6 +35,9 @@ export const DEFAULTS = Object.freeze({
     slotM: Object.freeze({ min: 50, max: 1000, step: 50 }),
     starKmh: Object.freeze({ min: 2, max: 12, step: 0.5 }),   // ⭐ 기준 속도 (탈것 상한 15km/h보다 낮게)
     weeklyWithdrawLimit: Object.freeze({ min: 0, max: 100000, step: 500 }),
+    finishBonus: Object.freeze({ min: 0, max: 2000, step: 10 }),
+    starBonus: Object.freeze({ min: 0, max: 500, step: 10 }),
+    weeklyEarnLimit: Object.freeze({ min: 500, max: 50000, step: 500 }),
     interestRatePct: Object.freeze({ min: 0, max: 10, step: 0.5 }),
     interestCap: Object.freeze({ min: 0, max: 10000, step: 100 }),
     phoneMinutes: Object.freeze({ min: 10, max: 120, step: 10 }),
@@ -107,7 +110,11 @@ export const DEFAULTS = Object.freeze({
 
   // 경제 (계획서 5.1)
   economy: Object.freeze({
-    // 기본급은 없다. 수입은 ① 상점에서 파는 돈 ② 가끔 줍는 돈 주머니. 상점은 오늘 미션을 성공한 날만 열린다.
+    // 수입은 ① 완주 보너스 ② 상점에서 파는 돈 ③ 가끔 줍는 돈 주머니. 7일 모두 걸으면 최저 3,000원이 넘게 맞춘 값이다.
+    finishBonus: 230,           // 목표 거리를 다 걸으면 운과 상관없이 받는 돈
+    starBonus: 50,              // 전체 평균 속도의 ⭐ 하나마다 더 받는 돈
+    weeklyEarnLimit: 5000,      // 한 주에 벌 수 있는 최대 금액(이자는 따로)
+    // 상점은 오늘 미션을 성공한 날만 열린다.
     sellPrice: Object.freeze({ common: 50, rare: 100, legend: 300 }), // 상점 판매가
     // 돈 주머니: 칸마다 이 확률로 친구 대신 나온다. 금액은 weight 비율로 뽑는다(가장 큰 주머니도 전설 판매가 이하).
     pouch: Object.freeze({
@@ -180,6 +187,9 @@ export function defaultSettings() {
     slotM: DEFAULTS.mission.slotM,
     star1Kmh: DEFAULTS.speedTiers.find((t) => t.stars === 1).minKmh,
     star2Kmh: DEFAULTS.speedTiers.find((t) => t.stars === 2).minKmh,
+    finishBonus: DEFAULTS.economy.finishBonus,
+    starBonus: DEFAULTS.economy.starBonus,
+    weeklyEarnLimit: DEFAULTS.economy.weeklyEarnLimit,
     pouchOn: true,
     pouchChancePct: DEFAULTS.economy.pouch.chancePct,
     weeklyWithdrawLimit: DEFAULTS.bank.weeklyWithdrawLimit,

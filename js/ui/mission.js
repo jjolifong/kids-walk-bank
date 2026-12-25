@@ -7,6 +7,7 @@ import { createTracker, addFix } from '../core/speed.js';
 import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, slotEndM, forceCharge, abort, buildTiers, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
 import { grantSlots, completeMission } from '../core/reward.js';
+import { earnLeft, finishBonusFor } from '../core/earnings.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { companionOf, withName } from '../core/companions.js';
 import { updateActiveProfile, missionsUsedToday, pendingItems } from '../core/state.js';
@@ -162,7 +163,9 @@ export function missionScreen(ctx, root, args = {}) {
 
   // 새로 채운 칸의 보상을 바로 뽑아 저장한다. 임시 저장도 함께 남겨 이어하기에서 두 번 받지 않게 한다.
   function awardSlots() {
-    const roll = (stars) => rollSlotReward(Math.random, stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct });
+    // 이번 주에 다 벌었으면 돈 주머니 대신 친구만 나온다
+    const pouchOn = settings.pouchOn && earnLeft(ctx.profile.ledger, ctx.now(), settings.weeklyEarnLimit, isSimRun()) > 0;
+    const roll = (stars) => rollSlotReward(Math.random, stars, { pool: CHARACTER_POOL, pouchOn, pouchChancePct: settings.pouchChancePct });
     const r = grantSlots(ctx.profile, mission, { nowMs: ctx.now(), sim: isSimRun(), roll });
     mission = r.mission;
     if (r.profile !== ctx.profile) ctx.update((st) => updateActiveProfile(st, () => r.profile));
@@ -245,8 +248,9 @@ export function missionScreen(ctx, root, args = {}) {
     const sim = isSimRun();
     let route;
     if (status === 'success') {
-      // 칸 보상은 걷는 동안 이미 줬다. 목표를 다 걸었을 때만 폰 배터리를 한 칸 채운다.
-      ctx.update((st) => updateActiveProfile(st, (p) => completeMission(p, mission, { nowMs: now, sim, phoneMinutes: settings.phoneOn ? settings.phoneMinutes : null })));
+      // 칸 보상은 걷는 동안 이미 줬다. 목표를 다 걸었을 때만 완주 보너스를 주고 폰 배터리를 한 칸 채운다.
+      ctx.update((st) => updateActiveProfile(st, (p) => completeMission(p, mission, { nowMs: now, sim, phoneMinutes: settings.phoneOn ? settings.phoneMinutes : null,
+        bonus: finishBonusFor(starsFor(mission.avgKmh, tiers), settings), weeklyEarnLimit: settings.weeklyEarnLimit })));
       ctx.feedback.handle({ type: 'success', distanceM: mission.distanceM });
       route = { name: 'collect', args: { finished: { total: mission.slotsTotal, avgKmh: mission.avgKmh } } };
     } else {
