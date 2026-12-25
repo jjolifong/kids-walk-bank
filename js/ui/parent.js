@@ -89,7 +89,7 @@ function phoneCard(ctx, { num, toggle, field }) {
     mine.length === 0 && h('div', { class: 'dim' }, '아직 쓰지 않은 쿠폰이 없어요'),
     mine.map((c) => h('div', { class: 'entry' }, h('b', {}, `폰 ${c.minutes}분${c.sim ? ' 🧪' : ''}`), h('small', {}, clock(c.ts)),
       h('button', { onclick: () => save((x) => useCoupon(x, c.id, ctx.now()), '사용했다고 표시했어요') }, '사용함'))),
-    h('div', { class: 'dim', style: { fontSize: '15px' } }, `목표 거리를 다 걸을 때마다 한 칸, ${DEFAULTS.phone.cells}칸이 차면 쿠폰 1장이에요. 주가 바뀌어도 사라지지 않아요. 폰 사용 시간은 앱이 늘리지 못하니 직접 늘려 주고 [사용함]을 눌러 주세요.`),
+    h('div', { class: 'dim', style: { fontSize: '15px' } }, `목표 거리를 다 걸은 날마다 한 칸(하루 한 칸), ${DEFAULTS.phone.cells}칸이 차면 쿠폰 1장이에요. 주가 바뀌어도 이어져서 주말에 걸은 것도 다음 쿠폰에 들어가요. 폰 사용 시간은 앱이 늘리지 못하니 직접 늘려 주고 [사용함]을 눌러 주세요.`),
     toggle('폰 시간 보상 켜기', 'phoneOn'),
     field(`쿠폰 1장의 시간 (분, ${L.min}~${L.max}) — 이미 받은 쿠폰은 그대로`, num('phoneMinutes', L)),
     s.simMode && h('button', { onclick: () => save((x) => addCell(x, { runId: ctx.now(), ts: ctx.now(), sim: true }, s.phoneMinutes), '🧪 한 칸 채웠어요') }, '🧪 시험용으로 한 칸 채우기'));

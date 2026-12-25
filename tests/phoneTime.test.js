@@ -5,7 +5,8 @@ import { createInitialState, createProfile, migrate, serialize, clearSimData } f
 import { createMission, forceCharge } from '../js/core/mission.js';
 import { completeMission } from '../js/core/reward.js';
 
-const fill = (phone, ids, sim = false, min = 30) => ids.reduce((p, id) => addCell(p, { runId: id, ts: id, sim }, min), phone);
+const DAY = 86400000;
+const fill = (phone, ids, sim = false, min = 30) => ids.reduce((p, id) => addCell(p, { runId: id, ts: id * DAY, sim }, min), phone);   // 하루에 하나씩
 
 test('다섯 칸이 차면 쿠폰 한 장, 배터리는 다시 빈다', () => {
   let p = fill(emptyPhone(), [1, 2, 3, 4]);
@@ -18,6 +19,16 @@ test('다섯 칸이 차면 쿠폰 한 장, 배터리는 다시 빈다', () => {
 test('같은 미션은 두 번 채우지 않는다(쿠폰이 된 뒤에도)', () => {
   let p = fill(emptyPhone(), [1, 1]); assert.equal(p.cells.length, 1);
   p = fill(p, [2, 3, 4, 5]); assert.equal(fill(p, [5, 3]), p);
+});
+
+test('하루에 두 번 완주해도 한 칸, 쿠폰이 된 날도 마찬가지. 시뮬레이션은 진짜 칸을 막지 않는다', () => {
+  const noon = new Date(2026, 11, 25, 12).getTime(); const at = (runId, ts, sim) => ({ runId, ts, sim });
+  let p = addCell(emptyPhone(), at(1, noon), 30);
+  assert.equal(addCell(p, at(2, noon + 3600_000), 30), p);
+  assert.equal(addCell(p, at(2, noon + DAY), 30).cells.length, 2);
+  p = addCell(emptyPhone(), at(1, noon, true), 30); p = addCell(p, at(2, noon, true), 30); assert.equal(p.cells.length, 2);
+  assert.equal(addCell(p, at(3, noon), 30).cells.length, 3);
+  const full = fill(emptyPhone(), [1, 2, 3, 4, 5]); assert.equal(addCell(full, at(99, 5 * DAY + 1000), 30), full);
 });
 
 test('그 미션이 채운 칸과 완성한 쿠폰을 찾는다', () => {

@@ -19,7 +19,7 @@ function phoneCard(ctx) {
   return h('div', { class: 'card center list' },
     coupons.map((c) => h('div', { class: 'coupon' }, art('phone', 0, 'phone'), h('b', {}, `폰 ${c.minutes}분 쿠폰${c.sim ? ' 🧪' : ''}`))),
     coupons.length > 0 && h('div', { class: 'dim' }, '부모님께 보여 드리고 써!'),
-    s.phoneOn && [batteryRow(cells.length), h('div', {}, `${DEFAULTS.phone.cells - cells.length}칸 더 채우면 폰 ${s.phoneMinutes}분!`), h('div', { class: 'dim fine' }, `${s.distanceM}m 다 걸으면 한 칸 충전`)]);
+    s.phoneOn && [batteryRow(cells.length), h('div', {}, `${DEFAULTS.phone.cells - cells.length}칸 더 채우면 폰 ${s.phoneMinutes}분!`), h('div', { class: 'dim fine' }, `하루 ${s.distanceM}m 다 걸으면 한 칸 충전`)]);
 }
 
 // 걷던 거리를 버리고 새로 시작. 잘못 눌러 잃지 않게 두 번 눌러야 한다.

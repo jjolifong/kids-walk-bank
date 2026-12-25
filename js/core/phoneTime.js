@@ -1,7 +1,8 @@
-// 폰 시간 보상: 목표를 다 걸을 때마다 배터리가 한 칸 차고, 가득 차면 쿠폰 한 장이 된다 (순수 함수, 계획서 5.7)
+// 폰 시간 보상: 목표를 다 걸은 날마다 배터리가 한 칸 차고, 가득 차면 쿠폰 한 장이 된다 (순수 함수, 계획서 5.7)
 // phone: { cells: [{ runId, ts, sim? }], coupons: [{ id, ts, minutes, usedAt, cells, sim? }] }
 // 앱은 폰 사용 시간을 재거나 늘리지 못한다. 쿠폰을 보고 부모가 직접 시간을 준다.
 import { DEFAULTS } from './defaults.js';
+import { dateKey } from './state.js';
 
 const SIZE = DEFAULTS.phone.cells;
 export const emptyPhone = () => ({ cells: [], coupons: [] });
@@ -17,9 +18,12 @@ function mint(phone, minutes) {
   return { cells, coupons };
 }
 
-// 미션 한 번 = 한 칸. 같은 미션(runId)은 두 번 채우지 않는다.
+const allCells = (phone) => [...phone.coupons.flatMap((c) => c.cells), ...phone.cells];
+
+// 하루에 한 칸. 하루 미션 횟수를 늘려도, 같은 미션(runId)이 다시 와도 더 채우지 않는다. 시뮬레이션은 시험할 수 있게 여러 칸을 채운다.
 export function addCell(phone, { runId, ts, sim = false }, minutes) {
   if (chargeFrom(phone, runId)) return phone;
+  if (!sim && allCells(phone).some((c) => !c.sim && dateKey(c.ts) === dateKey(ts))) return phone;
   return mint({ ...phone, cells: [...phone.cells, { runId, ts, ...(sim ? { sim: true } : {}) }] }, minutes);
 }
 
