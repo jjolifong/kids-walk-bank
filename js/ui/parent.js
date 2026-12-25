@@ -7,9 +7,8 @@ import { balance } from '../core/ledger.js';
 import { updateActiveProfile, clearSimData } from '../core/state.js';
 import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } from '../core/bank.js';
 import { recordStats, monthlyBudget } from '../core/budget.js';
-import { addHalf, useHalf, unusedHalves } from '../core/coop.js';
-import { weekStart } from '../core/state.js';
-import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
+import { addCell, unusedCoupons, useCoupon } from '../core/phoneTime.js';
+import { batteryRow } from './battery.js';
 import { validateRule, slotCount } from '../core/mission.js';
 import { autoBackupCard } from './autoBackup.js';
 
@@ -80,27 +79,20 @@ function withdrawCard(ctx) {
       h('button', { disabled: !check.ok, onclick: act((x) => approveWithdraw(x, ctx.now(), limit), `승인했어요. ${won(req.amount)}을 건네주세요`) }, '✅ 승인')));
 }
 
-// 협동 보상 반쪽: 쿠폰 확인과 이름·쪽 설정
-function coopCard(ctx, { setSetting, toggle, field }) {
-  const s = ctx.state.settings; const mine = unusedHalves(ctx.profile.coopHalves);
-  const saveHalves = (fn, msg) => { ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, coopHalves: fn(p.coopHalves) }))); ctx.toast(msg); ctx.go('parent', { verified: true }); };
-  const name = h('input', { type: 'text', maxLength: DEFAULTS.coop.nameMax, value: s.coopName, onchange: () => {
-    const v = name.value.trim();
-    if (!v) { name.value = ctx.state.settings.coopName; ctx.toast('보상 이름을 적어 주세요'); return; }
-    setSetting({ coopName: v });
-  } });
-  const side = h('select', { onchange: () => setSetting({ coopSide: side.value }) }, Object.entries(SIDE_LABEL).map(([v, label]) => h('option', { value: v }, `${label} 반쪽`)));
-  side.value = s.coopSide;
+// 폰 시간 보상: 쿠폰 확인([사용함])과 시간 설정
+function phoneCard(ctx, { num, toggle, field }) {
+  const s = ctx.state.settings; const { phone } = ctx.profile; const L = DEFAULTS.limits.phoneMinutes; const mine = unusedCoupons(phone);
+  const save = (fn, msg) => { ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, phone: fn(p.phone) }))); ctx.toast(msg); ctx.go('parent', { verified: true }); };
   return h('div', { class: 'card list' },
-    h('h3', {}, '🍗 형제 협동 보상'),
-    mine.length === 0 && h('div', { class: 'dim' }, '이 폰에는 아직 쓰지 않은 반쪽이 없어요'),
-    mine.map((x) => h('div', { class: 'entry coop-row' }, halfIcon(s.coopSide), h('b', {}, `${weekLabel(x.weekStart)}${x.sim ? ' 🧪' : ''}`),
-      h('button', { onclick: () => saveHalves((all) => useHalf(all, x.id, ctx.now()), '사용했다고 표시했어요') }, '사용함'))),
-    h('div', { class: 'dim', style: { fontSize: '15px' } }, `두 폰에 왼쪽·오른쪽 반쪽이 다 있으면 보상을 주고, 두 폰에서 각각 [사용함]을 눌러 주세요. 폰마다 매주 1개, 칸당 ${DEFAULTS.coop.chancePct}%이고 그 주 ${DEFAULTS.coop.guaranteeAt}번째 성공에는 꼭 나와요.`),
-    toggle('협동 보상 켜기', 'coopOn'),
-    field(`보상 이름 (${DEFAULTS.coop.nameMax}글자까지)`, name),
-    field('이 폰의 반쪽 — 두 폰을 서로 다르게', side),
-    s.simMode && h('button', { onclick: () => saveHalves((all) => addHalf(all, weekStart(ctx.now()), ctx.now(), true), '🧪 반쪽을 하나 넣었어요') }, '🧪 시험용 반쪽 넣기'));
+    h('h3', {}, '📱 폰 시간 보상'),
+    batteryRow(phone.cells.length),
+    mine.length === 0 && h('div', { class: 'dim' }, '아직 쓰지 않은 쿠폰이 없어요'),
+    mine.map((c) => h('div', { class: 'entry' }, h('b', {}, `폰 ${c.minutes}분${c.sim ? ' 🧪' : ''}`), h('small', {}, clock(c.ts)),
+      h('button', { onclick: () => save((x) => useCoupon(x, c.id, ctx.now()), '사용했다고 표시했어요') }, '사용함'))),
+    h('div', { class: 'dim', style: { fontSize: '15px' } }, `목표 거리를 다 걸을 때마다 한 칸, ${DEFAULTS.phone.cells}칸이 차면 쿠폰 1장이에요. 주가 바뀌어도 사라지지 않아요. 폰 사용 시간은 앱이 늘리지 못하니 직접 늘려 주고 [사용함]을 눌러 주세요.`),
+    toggle('폰 시간 보상 켜기', 'phoneOn'),
+    field(`쿠폰 1장의 시간 (분, ${L.min}~${L.max}) — 이미 받은 쿠폰은 그대로`, num('phoneMinutes', L)),
+    s.simMode && h('button', { onclick: () => save((x) => addCell(x, { runId: ctx.now(), ts: ctx.now(), sim: true }, s.phoneMinutes), '🧪 한 칸 채웠어요') }, '🧪 시험용으로 한 칸 채우기'));
 }
 
 // 지금 설정과 이 폰의 기록으로 계산한 한 달 예상 용돈
@@ -117,7 +109,7 @@ function budgetRows(ctx) {
     row('· 미션 수입', about(b.earn)),
     row('· 이자 (지금 은행 잔고 기준)', about(b.interest)),
     row('미션 1번 평균', about(b.perMission)),
-    s.coopOn && s.budgetChildren >= 2 && row(`🍗 ${s.coopName} (값은 따로)`, `월 약 ${b.coopPerMonth.toFixed(1)}번`),
+    s.phoneOn && row('📱 폰 시간 (아이 1명)', `월 약 ${b.phoneCoupons.toFixed(1)}장 · ${Math.round(b.phoneCoupons * s.phoneMinutes)}분`),
     h('div', { class: 'dim', style: { fontSize: '15px', whiteSpace: 'pre-line' } },
       `${stats.fromRecord ? `성공률 ${Math.round(stats.successRate * 100)}% (최근 ${stats.days}일 기록)` : `성공률 ${Math.round(stats.successRate * 100)}%로 가정 (기록이 ${DEFAULTS.budget.minDays}일 쌓이면 실제 값 사용)`}\n`
       + `미션 1번: ⭐ 없음 ${about(b.byStars[0])} · ⭐ ${about(b.byStars[1])} · ⭐⭐ ${about(b.byStars[2])}\n`
@@ -219,10 +211,10 @@ function panel(ctx, root) {
       field('아이 수 (명)', num('budgetChildren', { min: 1, max: 6 }))),
     h('div', { class: 'card list' },
       h('h3', {}, '🔍 카메라 돋보기'),
-      h('div', { class: 'dim' }, '켜면 친구·돈 주머니·반쪽을 카메라로 주변을 비추며 찾아요. 화면은 찍거나 저장하지 않아요. 먼저 연습으로 카메라 허용을 눌러 주세요.'),
+      h('div', { class: 'dim' }, '켜면 친구·돈 주머니를 카메라로 주변을 비추며 찾아요. 화면은 찍거나 저장하지 않아요. 먼저 연습으로 카메라 허용을 눌러 주세요.'),
       toggle('카메라 돋보기로 찾기', 'finderOn'),
       h('button', { onclick: () => ctx.go('finderTry') }, '돋보기 연습하기')),
-    coopCard(ctx, { setSetting, toggle, field }),
+    phoneCard(ctx, { num, toggle, field }),
     backupCard(ctx),
     h('div', { class: 'card list' },
       h('h3', {}, '🧪 테스트 도구'),

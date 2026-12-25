@@ -4,28 +4,22 @@ import { moneyBar } from './moneybar.js';
 import { missionsUsedToday, isShopOpen, pendingItems } from '../core/state.js';
 import { isResumable } from '../core/mission.js';
 import { loadCheckpoint, clearCheckpoint } from '../device/storage.js';
-import { halfThisWeek, unusedHalves, successesThisWeek } from '../core/coop.js';
-import { halfIcon, SIDE_LABEL, weekLabel } from './half.js';
+import { unusedCoupons } from '../core/phoneTime.js';
+import { batteryRow } from './battery.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { companionOf } from '../core/companions.js';
 import { levelOf } from '../core/level.js';
 import { art, buddyImg, heroImg, friendImg, scene, starRow } from './art.js';
 
-// 협동 보상: 찾은 반쪽(부모가 '사용함'을 누를 때까지 남음)과 이번 주 상황
-function coopCard(ctx) {
-  const s = ctx.state.settings; const p = ctx.profile;
-  if (!s.coopOn) return null;
-  const mine = unusedHalves(p.coopHalves);
-  const { guaranteeAt } = DEFAULTS.coop;
-  const wins = successesThisWeek(p.missions, ctx.now());
-  const hunting = !halfThisWeek(p.coopHalves, ctx.now(), s.simMode && ctx.parentUnlocked);
+// 폰 시간 배터리와, 부모가 [사용함]을 누를 때까지 남아 있는 쿠폰
+function phoneCard(ctx) {
+  const s = ctx.state.settings; const { cells } = ctx.profile.phone;
+  const coupons = unusedCoupons(ctx.profile.phone);
+  if (!s.phoneOn && !coupons.length) return null;
   return h('div', { class: 'card center list' },
-    mine.map((x) => h('div', { class: 'coop-row' }, halfIcon(s.coopSide),
-      h('div', {}, h('b', {}, `${s.coopName} ${SIDE_LABEL[s.coopSide]} 반쪽${x.sim ? ' 🧪' : ''}`), h('div', { class: 'dim' }, `${weekLabel(x.weekStart)}에 찾았어`)))),
-    mine.length > 0 && h('div', { class: 'dim' }, '형제의 반쪽이랑 같이 부모님께 보여 드려!'),
-    hunting && h('div', { class: 'coop-row' }, art('chicken', 40), h('div', {}, h('div', {}, `이번 주 ${s.coopName} 반쪽 찾는 중!`),
-      h('div', { class: 'dim fine' }, `목표를 ${guaranteeAt}번 깨면 꼭 나와 (${Math.min(wins, guaranteeAt)}/${guaranteeAt})`))),
-    !hunting && !mine.length && h('div', { class: 'dim' }, `이번 주 ${s.coopName} 반쪽은 이미 썼어. 일요일에 다시 찾자!`));
+    coupons.map((c) => h('div', { class: 'coupon' }, art('phone', 0, 'phone'), h('b', {}, `폰 ${c.minutes}분 쿠폰${c.sim ? ' 🧪' : ''}`))),
+    coupons.length > 0 && h('div', { class: 'dim' }, '부모님께 보여 드리고 써!'),
+    s.phoneOn && [batteryRow(cells.length), h('div', {}, `${DEFAULTS.phone.cells - cells.length}칸 더 채우면 폰 ${s.phoneMinutes}분!`), h('div', { class: 'dim fine' }, `${s.distanceM}m 다 걸으면 한 칸 충전`)]);
 }
 
 // 걷던 거리를 버리고 새로 시작. 잘못 눌러 잃지 않게 두 번 눌러야 한다.
@@ -97,7 +91,7 @@ export function homeScreen(ctx, root) {
       h('button', { onclick: () => ctx.go('bank') }, art('bank', 30), '은행', h('small', {}, '저금')),
       h('button', { onclick: () => ctx.go('collection') }, art('book', 30), '친구들', h('small', {}, '도감'))),
     !shopOpen && h('div', { class: 'dim center fine' }, '상점 잠김. 끝까지 걸으면 열려!'),
-    coopCard(ctx),
+    phoneCard(ctx),
     h('div', { class: 'dim center fine' }, '음악은 출발 전에 틀어 줘. 다른 앱으로 가면 기록이 멈춰!'),
     h('button', { class: 'small', onclick: () => ctx.go('parent') }, art('lock', 20), p.withdrawRequest ? '부모님 · 출금 요청 1건' : ctx.autoBackup.needsParent() ? '부모님 · 백업 확인' : '부모님'),
   );

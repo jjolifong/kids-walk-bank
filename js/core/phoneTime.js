@@ -1,0 +1,44 @@
+// 폰 시간 보상: 목표를 다 걸을 때마다 배터리가 한 칸 차고, 가득 차면 쿠폰 한 장이 된다 (순수 함수, 계획서 5.7)
+// phone: { cells: [{ runId, ts, sim? }], coupons: [{ id, ts, minutes, usedAt, cells, sim? }] }
+// 앱은 폰 사용 시간을 재거나 늘리지 못한다. 쿠폰을 보고 부모가 직접 시간을 준다.
+import { DEFAULTS } from './defaults.js';
+
+const SIZE = DEFAULTS.phone.cells;
+export const emptyPhone = () => ({ cells: [], coupons: [] });
+
+// 다 찬 칸은 쿠폰으로 바꾼다. 시간(분)은 채운 순간의 설정으로 정해져 나중에 바뀌지 않는다.
+function mint(phone, minutes) {
+  let { cells, coupons } = phone;
+  while (cells.length >= SIZE) {
+    const used = cells.slice(0, SIZE); const last = used.at(-1);
+    coupons = [...coupons, { id: `p${last.runId}`, ts: last.ts, minutes, usedAt: null, cells: used, ...(used.some((c) => c.sim) ? { sim: true } : {}) }];
+    cells = cells.slice(SIZE);
+  }
+  return { cells, coupons };
+}
+
+// 미션 한 번 = 한 칸. 같은 미션(runId)은 두 번 채우지 않는다.
+export function addCell(phone, { runId, ts, sim = false }, minutes) {
+  if (chargeFrom(phone, runId)) return phone;
+  return mint({ ...phone, cells: [...phone.cells, { runId, ts, ...(sim ? { sim: true } : {}) }] }, minutes);
+}
+
+// 그 미션으로 채운 결과: { count: 몇 번째 칸, coupon: 그때 완성된 쿠폰 | null }. 채운 적이 없으면 null.
+export function chargeFrom(phone, runId) {
+  const i = phone.cells.findIndex((c) => c.runId === runId);
+  if (i >= 0) return { count: i + 1, coupon: null };
+  for (const coupon of phone.coupons) {
+    const k = coupon.cells.findIndex((c) => c.runId === runId);
+    if (k >= 0) return { count: k + 1, coupon: k === SIZE - 1 ? coupon : null };
+  }
+  return null;
+}
+
+export const unusedCoupons = (phone) => phone.coupons.filter((c) => !c.usedAt);
+export const useCoupon = (phone, id, nowMs) => ({ ...phone, coupons: phone.coupons.map((c) => (c.id === id && !c.usedAt ? { ...c, usedAt: nowMs } : c)) });
+
+// 시뮬레이션 칸을 지운다. 시험으로 완성된 쿠폰에 섞인 진짜 칸은 배터리로 돌려준다.
+export function clearSimPhone(phone, minutes = DEFAULTS.phone.minutes) {
+  const back = phone.coupons.filter((c) => c.sim).flatMap((c) => c.cells);
+  return mint({ cells: [...back, ...phone.cells].filter((c) => !c.sim), coupons: phone.coupons.filter((c) => !c.sim) }, minutes);
+}

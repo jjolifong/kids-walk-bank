@@ -65,7 +65,7 @@ test('v4 → v5: 돈·도감·동행 이름은 그대로, 모습 칸만 생긴�
   Object.assign(p, { ledger: saved(7000), collection: { [Object.keys({ x: 1 })[0]]: 2 }, companion: { id: 'dog', names: { dog: '초코' } } });
   const v4 = structuredClone({ ...s, schemaVersion: 4, parent: { pinHash: 'abc' } });
   const out = migrate(v4, 9); const { look, ...rest } = activeProfile(out);
-  assert.equal(out.schemaVersion, 5); assert.deepEqual(look, defaultLook()); assert.deepEqual(rest, v4.profiles[0]); assert.equal(out.parent.pinHash, 'abc');
+  assert.equal(out.schemaVersion, 6); assert.deepEqual(look, defaultLook()); assert.deepEqual(rest, v4.profiles[0]); assert.equal(out.parent.pinHash, 'abc');
 });
 
 test('백업했다가 되돌려도 이름과 모습이 남는다', () => {

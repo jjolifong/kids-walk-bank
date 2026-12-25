@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { grantSlots, completeMission, takeFirst } from '../js/core/reward.js';
 import { createProfile, isShopOpen, missionsToday, missionsUsedToday } from '../js/core/state.js';
 import { createMission, forceCharge, pauseSnapshot, abort, snapshotMission, restoreMission } from '../js/core/mission.js';
-import { halfItem, successesThisWeek } from '../js/core/coop.js';
 
 const NOW = new Date(2026, 11, 23, 12).getTime();
 const roll = (stars) => ({ kind: 'char', charId: 'c01', stars });
@@ -22,7 +21,7 @@ test('칸을 채울 때마다 바로 보상이 생긴다', () => {
 test('목표 전에는 상점이 닫혀 있고 하루 횟수만 쓴다. 다 걸으면 열린다', () => {
   let s = walk(start(), 75);
   assert.equal(isShopOpen(s.profile, NOW), false); assert.equal(missionsToday(s.profile, NOW), 0);
-  assert.equal(missionsUsedToday(s.profile, NOW), 1); assert.equal(successesThisWeek(s.profile.missions, NOW), 0);
+  assert.equal(missionsUsedToday(s.profile, NOW), 1);
   s = walk(s, 100);
   const done = completeMission(s.profile, s.mission, { nowMs: NOW, sim: false });
   assert.equal(isShopOpen(done, NOW), true); assert.equal(missionsUsedToday(done, NOW), 1);
@@ -40,10 +39,9 @@ test('같은 칸은 두 번 주지 않는다(이어하기·기록 초기화·옛
   assert.equal(grantSlots(s.profile, { ...back, awarded: 0 }, opt).profile.pending.items.length, 2);
 });
 
-test('중간에 모두 잡고 끝내면 대기 보상이 없고, 반쪽이 나오면 반쪽만 남는다', () => {
+test('중간에 모두 잡고 끝내면 대기 보상이 없다', () => {
   const s = walk(start(), 100); const caught = { ...s.profile, pending: null };
   assert.equal(completeMission(caught, s.mission, { nowMs: NOW, sim: false }).pending, null);
-  assert.deepEqual(completeMission(caught, s.mission, { nowMs: NOW, sim: false, half: halfItem(NOW) }).pending.items.map((x) => x.kind), ['half']);
 });
 
 test('하나를 여는 동안 새 칸이 채워져도 새 보상이 사라지지 않는다', () => {
@@ -66,5 +64,4 @@ test('쉬었다 이어 걸어도 하루 칸 수와 횟수는 한 번치다', () 
   assert.deepEqual(s.profile.pending.items.map((x) => x.slot), [2, 3, 4]);
   const done = completeMission(s.profile, s.mission, { nowMs: later, sim: false });
   assert.equal(done.missions.length, 1); assert.equal(done.missions[0].status, 'success');
-  assert.equal(successesThisWeek(done.missions, later), 1);
 });

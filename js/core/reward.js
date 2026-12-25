@@ -1,6 +1,7 @@
 // 미션 보상 지급 (순수 함수). 칸을 채울 때마다 보상 1개를 바로 확보하고, 목표를 다 걸으면 '성공'으로 바꾼다.
-// 기록 status: 'partial'(칸은 채웠지만 목표 전) → 'success'(목표 달성). 상점·치킨 보장은 success만 센다.
+// 기록 status: 'partial'(칸은 채웠지만 목표 전) → 'success'(목표 달성). 상점·폰 배터리는 success만 센다.
 import { pendingItems } from './state.js';
+import { addCell } from './phoneTime.js';
 
 const recordOf = (profile, runId) => profile.missions.find((m) => m.runId === runId);
 
@@ -33,12 +34,13 @@ export function grantSlots(profile, mission, { nowMs, sim, roll }) {
   };
 }
 
-// 목표 달성: 기록을 성공으로 바꾸고, 협동 반쪽이 나왔으면(half) 대기 목록 끝에 넣는다.
-export function completeMission(profile, mission, { nowMs, sim, half = null }) {
-  const items = [...pendingItems(profile.pending), ...(half ? [half] : [])];
+// 목표 달성: 기록을 성공으로 바꾸고, 폰 배터리를 한 칸 채운다(phoneMinutes가 없으면 꺼 둔 것).
+export function completeMission(profile, mission, { nowMs, sim, phoneMinutes = null }) {
+  const items = pendingItems(profile.pending);
   return {
     ...profile,
     missions: putRecord(profile, mission, { nowMs, sim, status: 'success' }),
+    phone: phoneMinutes ? addCell(profile.phone, { runId: mission.runId, ts: nowMs, sim }, phoneMinutes) : profile.phone,
     pending: items.length ? { items, total: mission.slotsTotal, sim, complete: true, avgKmh: mission.avgKmh } : null,
   };
 }

@@ -1,7 +1,7 @@
 // 모든 수치(속도 기준, 확률, 보상액)는 이 파일 한 곳에서만 정한다. (계획서 3·5장)
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
 export const RULE_REV = 3;
 
@@ -37,6 +37,7 @@ export const DEFAULTS = Object.freeze({
     weeklyWithdrawLimit: Object.freeze({ min: 0, max: 100000, step: 500 }),
     interestRatePct: Object.freeze({ min: 0, max: 10, step: 0.5 }),
     interestCap: Object.freeze({ min: 0, max: 10000, step: 100 }),
+    phoneMinutes: Object.freeze({ min: 10, max: 120, step: 10 }),
     goalAmount: Object.freeze({ min: 100, max: 1000000, step: 100 }),
   }),
   // 속도 보너스: 각 500m 칸을 걸은 평균 속도가 이 값 이상이면 더 좋은 친구가 잘 나온다(높은 등급부터 검사)
@@ -136,12 +137,10 @@ export const DEFAULTS = Object.freeze({
     goalNameMax: 20,            // 목표 이름 글자 수
   }),
 
-  // 형제 협동 보상 "반쪽": 폰마다 매주 1개. 두 폰의 반쪽을 부모가 확인하고 진짜 보상을 준다
-  coop: Object.freeze({
-    chancePct: 5,               // 칸마다 나올 확률(%)
-    guaranteeAt: 5,             // 그 주 이 번째 성공 미션에서는 꼭 나온다
-    rewardName: '치킨',         // 기본 보상 이름(부모가 바꿈)
-    nameMax: 12,
+  // 폰 시간 보상 (계획서 5.7): 목표를 다 걸을 때마다 한 칸, 가득 차면 쿠폰 한 장
+  phone: Object.freeze({
+    cells: 5,
+    minutes: 30,                // 쿠폰 한 장의 기본 시간(분) — 부모가 바꿈
   }),
 
   // 예산 시뮬레이터 (계획서 5.5)
@@ -180,9 +179,8 @@ export function defaultSettings() {
     interestRatePct: DEFAULTS.bank.interestRatePct,
     interestCap: DEFAULTS.bank.interestCap,
     budgetChildren: DEFAULTS.budget.children,
-    coopOn: true,
-    coopName: DEFAULTS.coop.rewardName,
-    coopSide: 'left',            // 이 폰이 찾는 반쪽: 'left' | 'right'
+    phoneOn: true,               // 폰 시간 보상(배터리) 켜기
+    phoneMinutes: DEFAULTS.phone.minutes,
     ruleRev: RULE_REV,
     dailyMissionLimit: DEFAULTS.dailyMissionLimit,
     finderOn: false,             // 카메라 돋보기로 친구 찾기 (부모가 켠다)

@@ -21,9 +21,12 @@ const posInt = (n) => Number.isInteger(n) && n > 0;
 
 function validItem(x) {
   if (!isObj(x)) return false;
-  if (x.kind === 'half') return Number.isFinite(x.weekStart);
   return x.kind === 'pouch' ? posInt(x.amount) : x.kind === 'char' && knownChar(x.charId);
 }
+
+const validCells = (list) => Array.isArray(list) && list.every((c) => isObj(c) && Number.isFinite(c.runId));
+const validPhone = (x) => isObj(x) && validCells(x.cells) && Array.isArray(x.coupons)
+  && x.coupons.every((c) => isObj(c) && typeof c.id === 'string' && posInt(c.minutes) && validCells(c.cells));
 
 function validProfile(p) {
   return isObj(p) && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.avatar === 'string'
@@ -35,7 +38,8 @@ function validProfile(p) {
     && (p.withdrawResult === null || (isObj(p.withdrawResult) && posInt(p.withdrawResult.amount)))
     && (p.goal === null || (isObj(p.goal) && typeof p.goal.name === 'string' && posInt(p.goal.amount)))
     && (p.interestSettledAt === null || Number.isFinite(p.interestSettledAt))
-    && Array.isArray(p.coopHalves) && p.coopHalves.every((x) => isObj(x) && Number.isFinite(x.weekStart));
+    && Array.isArray(p.coopHalves) && p.coopHalves.every((x) => isObj(x) && Number.isFinite(x.weekStart))
+    && validPhone(p.phone);
 }
 
 /**

@@ -1,8 +1,9 @@
 // 상태 구조·마이그레이션·직렬화 (순수 함수 — 저장소 접근은 js/device/storage.js)
-import { SCHEMA_VERSION, RULE_REV, defaultSettings } from './defaults.js';
+import { DEFAULTS, SCHEMA_VERSION, RULE_REV, defaultSettings } from './defaults.js';
 import { withoutSim } from './ledger.js';
 import { emptyCompanion } from './companions.js';
 import { defaultLook } from './look.js';
+import { emptyPhone, addCell, clearSimPhone } from './phoneTime.js';
 
 // v3에서 추가된 은행 칸의 빈 값
 const emptyBankFields = () => ({
@@ -10,11 +11,11 @@ const emptyBankFields = () => ({
   withdrawResult: null,         // 마지막 승인/거절 결과(아이에게 한 번 보여 줌) { status, amount, ts }
   goal: null,                   // 목표 저축 { name, amount, createdAt }
   interestSettledAt: null,      // 이자를 정산한 마지막 일요일 0시(ms). null이면 첫 실행 때 이번 주로 정한다
-  coopHalves: [],               // 협동 보상 반쪽 [{ id, weekStart, foundAt, usedAt, sim? }]
+  coopHalves: [],               // 없어진 협동 보상(v2.10)의 옛 기록. 화면에는 나오지 않고 보관만 한다
 });
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -58,7 +59,24 @@ const MIGRATIONS = {
     schemaVersion: 5,
     profiles: (s.profiles || []).map((p) => ({ look: defaultLook(), ...p })),
   }),
+  // v5 → v6: 협동 반쪽(치킨)을 폰 시간 배터리로 바꿈. 이번 주에 목표를 다 걸은 만큼 칸을 이어받는다. 장부·도감·기록은 그대로.
+  5: (s, nowMs) => ({
+    ...s,
+    schemaVersion: 6,
+    profiles: (s.profiles || []).map((p) => ({ phone: weekCells(p.missions || [], nowMs), ...p, pending: withoutHalf(p.pending) })),
+  }),
 };
+
+const weekCells = (missions, nowMs) => missions
+  .filter((m) => !m.sim && m.status === 'success' && m.endedAt >= weekStart(nowMs) && m.endedAt <= nowMs)
+  .reduce((ph, m) => addCell(ph, { runId: m.runId ?? m.endedAt, ts: m.endedAt }, DEFAULTS.phone.minutes), emptyPhone());
+
+// 아직 열지 않은 반쪽을 수집 대기에서 뺀다
+function withoutHalf(pending) {
+  if (!Array.isArray(pending?.items)) return pending ?? null;
+  const items = pending.items.filter((x) => x.kind !== 'half');
+  return items.length ? { ...pending, items } : null;
+}
 
 export function migrate(raw, nowMs) {
   if (!raw || typeof raw !== 'object') return createInitialState(nowMs);
@@ -68,14 +86,14 @@ export function migrate(raw, nowMs) {
   while (s.schemaVersion < SCHEMA_VERSION) {
     const step = MIGRATIONS[s.schemaVersion];
     if (!step) throw new Error('no migration from ' + s.schemaVersion);
-    s = step(s);
+    s = step(s, nowMs);
   }
   // 누락 필드 보정 (기존 데이터는 그대로 유지)
   return {
     ...s,
     settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), ...p })),
   };
 }
 
@@ -89,6 +107,7 @@ function fixSettings(saved) {
   if (rev < 3 && merged.minSpeedKmh === 4) merged.minSpeedKmh = base.minSpeedKmh;                           // 최저 속도 3.5 개정(바꾼 값은 유지)
   merged.ruleRev = RULE_REV;
   delete merged.wage; delete merged.preset;
+  delete merged.coopOn; delete merged.coopName; delete merged.coopSide;
   return merged;
 }
 
@@ -142,6 +161,7 @@ export function clearSimData(profile, nowMs) {
     missions: profile.missions.filter((m) => !m.sim),
     withdrawRequest: profile.withdrawRequest?.sim ? null : profile.withdrawRequest,
     coopHalves: profile.coopHalves.filter((x) => !x.sim),
+    phone: clearSimPhone(profile.phone),
   };
 }
 

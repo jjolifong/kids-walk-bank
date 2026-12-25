@@ -6,7 +6,6 @@ import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
 import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, slotEndM, forceCharge, abort, buildTiers, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
-import { rollHalfSlot, halfItem } from '../core/coop.js';
 import { grantSlots, completeMission } from '../core/reward.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { companionOf, withName } from '../core/companions.js';
@@ -246,10 +245,8 @@ export function missionScreen(ctx, root, args = {}) {
     const sim = isSimRun();
     let route;
     if (status === 'success') {
-      // 칸 보상은 걷는 동안 이미 줬다. 목표를 다 걸었을 때만 이번 주 협동 반쪽을 추첨한다.
-      const others = ctx.profile.missions.filter((m) => m.runId !== mission.runId);
-      const gotHalf = settings.coopOn && rollHalfSlot(Math.random, mission.slotsTotal, { missions: others, halves: ctx.profile.coopHalves, nowMs: now, sim }) >= 0;
-      ctx.update((st) => updateActiveProfile(st, (p) => completeMission(p, mission, { nowMs: now, sim, half: gotHalf ? halfItem(now) : null })));
+      // 칸 보상은 걷는 동안 이미 줬다. 목표를 다 걸었을 때만 폰 배터리를 한 칸 채운다.
+      ctx.update((st) => updateActiveProfile(st, (p) => completeMission(p, mission, { nowMs: now, sim, phoneMinutes: settings.phoneOn ? settings.phoneMinutes : null })));
       ctx.feedback.handle({ type: 'success', distanceM: mission.distanceM });
       route = { name: 'collect', args: { finished: { total: mission.slotsTotal, avgKmh: mission.avgKmh } } };
     } else {

@@ -159,12 +159,15 @@ button.pick { display: block; padding: 6px 2px; } .pick img { height: 84px; widt
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .pin-pad button { min-height: 60px; font-size: 25px; }
 .pin-dots { text-align: center; font-size: 36px; letter-spacing: 12px; min-height: 48px; }
 
-/* 협동 보상 반쪽: 찾은 절반은 그대로, 나머지 절반은 그림자 */
-.half { display: inline-grid; flex: none; width: 60px; }
-.half img { grid-area: 1 / 1; width: 100%; clip-path: inset(0 50% 0 0); } .half.right img { clip-path: inset(0 0 0 50%); }
-.half .ghost { filter: brightness(0) opacity(.3); clip-path: inset(0 0 0 50%); } .half.right .ghost { clip-path: inset(0 50% 0 0); }
-.half.big { display: grid; width: 180px; margin: 0 auto; }
-.coop-row { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; } .entry.coop-row { justify-content: space-between; }
+/* 폰 시간 배터리: 왼쪽 휴대폰, 오른쪽 5칸 */
+.battery-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.battery-row .phone { width: 36px; } .battery-row.big .phone { width: 60px; }
+.battery { position: relative; display: flex; gap: 4px; flex: 1; max-width: 200px; height: 44px; padding: 4px; margin-right: 8px; background: var(--c-surface); border: 4px solid var(--c-ink); }
+.battery::after { content: ''; position: absolute; right: -12px; top: 9px; bottom: 9px; width: 8px; background: var(--c-ink); }
+.battery i { flex: 1; background: var(--c-disabled); } .battery i.on { background: var(--c-grass); box-shadow: inset 0 -6px 0 var(--c-ok); }
+.battery i.fresh { animation: charge .5s steps(2) 5; } .battery-row.big .battery { height: 60px; }
+@keyframes charge { 50% { background: var(--c-gold); } }
+.coupon { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px; background: var(--c-surface-2); border: 3px dashed var(--c-ink); font-size: var(--fs-title); } .coupon .phone { width: 26px; }
 
 /* 부모 화면 */
 .field { display: flex; flex-direction: column; gap: 4px; } .field .dim { font-size: var(--fs-small); }
@@ -185,7 +188,7 @@ button.pick { display: block; padding: 6px 2px; } .pick img { height: 84px; widt
 
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--c-ink); color: #fff; border: 2px solid var(--c-gold); padding: 10px 16px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 80; width: max-content; max-width: 90vw; text-align: center; }
 #toast.show { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .bounce, .creature, button.catch { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bounce, .creature, button.catch, .battery i.fresh { animation: none; } }
 
 /* 꾸미기와 레벨 */
 .scene > button.who { padding: 0; min-height: 0; border: 0; box-shadow: none; background: none; } .scene > button.who:active { box-shadow: none; } .scene > button.who img { height: 100%; }

@@ -9,8 +9,8 @@ import { makeEntry, append } from '../core/ledger.js';
 import { takeFirst } from '../core/reward.js';
 import { isResumable } from '../core/mission.js';
 import { loadCheckpoint } from '../device/storage.js';
-import { addHalf } from '../core/coop.js';
-import { halfIcon, SIDE_LABEL } from './half.js';
+import { chargeFrom } from '../core/phoneTime.js';
+import { batteryRow } from './battery.js';
 import { createFinderStage } from './finder.js';
 import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
 
@@ -23,8 +23,7 @@ export function collectScreen(ctx, root, args = {}) {
   const start = ctx.profile.pending;
   const inMission = !!args.onDone;                 // 걷는 중에 연 경우: 끝나면 미션 화면으로 돌아간다
   const leave = args.onDone || (() => ctx.go('home'));
-  const slotsIn = (list) => list.filter((x) => x.kind !== 'half').length;   // 협동 반쪽은 칸 수에 넣지 않는다
-  const total = args.finished?.total ?? start?.total ?? slotsIn(pendingItems(start));
+  const total = args.finished?.total ?? start?.total ?? pendingItems(start).length;
   const sim = !!start?.sim;
   const avgKmh = args.finished?.avgKmh ?? start?.avgKmh ?? null;
   // 목표를 다 걸었나. 표시가 없는 예전 저장본은 성공한 미션에서만 만들어졌다.
@@ -65,6 +64,17 @@ export function collectScreen(ctx, root, args = {}) {
     return [say(ctx, isResumable(loadCheckpoint(), ctx.now()) ? '남은 길은 오늘 안에 이어 걷자! 다 걸으면 상점이 열려.' : '여기까지 만난 친구는 다 네 친구! 상점은 끝까지 걸은 날 열려.'), h('button', { class: 'primary', onclick: leave }, '홈으로')];
   }
 
+  // 방금 걸은 미션이 채운 폰 배터리. 가득 찼으면 쿠폰을 알린다.
+  function chargeCard() {
+    const run = ctx.profile.missions.findLast((m) => m.status === 'success')?.runId;
+    const got = ctx.state.settings.phoneOn && chargeFrom(ctx.profile.phone, run);
+    if (!got) return null;
+    const left = DEFAULTS.phone.cells - got.count;
+    return h('div', { class: `card center list${got.coupon ? ' bg-legend' : ''}` }, batteryRow(got.count, { big: true, fresh: true }),
+      h('b', {}, got.coupon ? `배터리 가득! 폰 ${got.coupon.minutes}분 쿠폰 획득!` : `폰 배터리 한 칸 충전! ${left}칸 남았어`),
+      got.coupon && h('div', { class: 'dim' }, '홈에서 부모님께 쿠폰을 보여 드려!'));
+  }
+
   // 목표 달성: 활짝 열린 상점 앞에서 친구들과 함께 축하한다
   function showWin() {
     const crew = CHARACTER_POOL.filter((c) => ctx.profile.collection[c.id] > 0).slice(-4);
@@ -73,36 +83,17 @@ export function collectScreen(ctx, root, args = {}) {
       h('div', { class: 'card win center' }, h('span', { class: 'pill green' }, '오늘 목표 완료!'), h('h2', {}, `${total}칸 클리어! 상점 열림!`)),
       scene('win', 'win-scene', heroImg(ctx, 'front', 'who hero'), buddyImg(ctx, 'jump', 'who buddy bounce'),
         h('div', { class: 'crew' }, crew.map((c) => friendImg(c.id)))),
+      chargeCard(),
       say(ctx, `${avg}끝까지 걸었어. 최고야!`, 'jump'),
       h('button', { class: 'primary', onclick: () => ctx.go('shop') }, art('shop', 28), '상점 가기'),
       h('button', { class: 'quiet', onclick: () => ctx.go('home') }, '홈으로'));
-  }
-
-  // 협동 보상 반쪽: 한 번 터치해서 연다
-  function showHalf(item) {
-    const { coopSide, coopName } = ctx.state.settings;
-    const btn = h('button', { class: 'creature item', 'aria-label': '선물 상자 열기', onclick: () => {
-      btn.disabled = true; closeFinder();
-      ctx.update((st) => updateActiveProfile(st, (p) => ({
-        ...p,
-        pending: takeFirst(p.pending),
-        coopHalves: addHalf(p.coopHalves, item.weekStart, ctx.now(), sim),
-      })));
-      ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
-      show(root,
-        h('div', { class: 'reveal card center bg-legend' }, h('h2', {}, `${coopName} 반쪽 발견!`), halfIcon(coopSide, { big: true }),
-          h('b', {}, `${SIDE_LABEL[coopSide]} 반쪽`), h('div', { class: 'dim' }, `형제의 반쪽이랑 합치면 ${coopName}! 두 폰을 부모님께 보여 드려.`)),
-        footer());
-    } }, art('gift'));
-    showStage({ head: null, creature: btn, hint: '어? 특별한 냄새가 나!', foundText: '깜짝 선물이야! 한 번 톡!' });
   }
 
   function showNext() {
     const items = pendingItems(ctx.profile.pending);
     if (!items.length) { leave(); return; }
     const item = items[0];
-    if (item.kind === 'half') { showHalf(item); return; }
-    const number = item.slot ?? total - slotsIn(items) + 1;
+    const number = item.slot ?? total - items.length + 1;
     const isPouch = item.kind === 'pouch';
     const ch = isPouch ? null : byId(item.charId);
     const need = isPouch ? 1 : DEFAULTS.collectTapsNeeded;
