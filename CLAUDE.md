@@ -98,5 +98,5 @@ HTML 시안:
 - 칸을 채우면 바로 친구를 잡고, 상점은 목표를 끝까지 걸은 날만 열림. 아이마다 폰이 따로라 프로필 선택 화면은 만들지 않음.
 - 카메라 돋보기(계획서 v2.7, 배포됨). 설정 `finderOn` 기본 꺼짐(부모 모드에서 켬, 구조 버전은 그대로 5). 계산 `js/core/finder.js`, 카메라 `js/device/camera.js`, 움직임 `js/device/motion.js`, 화면 `js/ui/finder.js`(부모용 연습 화면 포함). 실제 폰에서 잘 되는 것을 사용자가 확인함.
 - 자동 백업(계획서 v2.8, 배포됨): 규칙 `js/core/autoBackup.js`, 폴더 `js/device/backupFolder.js`, 연결과 부모 화면 `js/ui/autoBackup.js`. 갤럭시 크롬에서 폴더 고르기와 허용 창 빈도는 확인 전.
-- 쉬었다 이어 걷기(계획서 v2.9, 아직 배포 안 함): [그만하기]·안전 상한으로 멈춰도 그날 안에는 남은 거리를 잇는다. `pauseSnapshot`·`isResumable`(`js/core/mission.js`), 진행 상황은 기기의 임시 저장에만 있고 백업에는 안 들어간다.
+- 쉬었다 이어 걷기(계획서 v2.9, 배포됨): [그만하기]·안전 상한으로 멈춰도 그날 안에는 남은 거리를 잇는다. `pauseSnapshot`·`isResumable`(`js/core/mission.js`), 진행 상황은 기기의 임시 저장에만 있고 백업에는 안 들어간다.
 - 아직 안 한 것: Phase 3의 나머지(드래곤볼·커스텀 캐릭터), Phase 5(PWA).
