@@ -28,6 +28,17 @@ function coopCard(ctx) {
     !hunting && !mine.length && h('div', { class: 'dim' }, `이번 주 ${s.coopName} 반쪽은 이미 썼어. 일요일에 다시 찾자!`));
 }
 
+// 걷던 거리를 버리고 새로 시작. 잘못 눌러 잃지 않게 두 번 눌러야 한다.
+function restartBtn(ctx) {
+  let armed = false;
+  const btn = h('button', { class: 'small', onclick: () => {
+    if (armed) { clearCheckpoint(); ctx.go('home'); return; }
+    armed = true; btn.textContent = '걸은 거리가 사라져! 한 번 더 누르면 새로 시작';
+    setTimeout(() => { armed = false; btn.textContent = '처음부터 새로 할래'; }, 3000);
+  } }, '처음부터 새로 할래');
+  return btn;
+}
+
 export function homeScreen(ctx, root) {
   const s = ctx.state.settings;
   const p = ctx.profile;
@@ -40,7 +51,8 @@ export function homeScreen(ctx, root) {
   const hasPending = pendingItems(p.pending).length > 0;
   const shopOpen = isShopOpen(p, ctx.now(), ctx.parentUnlocked);
   const cp = loadCheckpoint();
-  const resumable = isResumable(cp, ctx.now());
+  const resumable = !simActive && isResumable(cp, ctx.now());
+  const walkedM = resumable ? Math.floor(cp.mission.effectiveM) : 0;
   const owned = Object.keys(p.collection).length;
 
   const lastFriend = CHARACTER_POOL.findLast((c) => p.collection[c.id] > 0);   // 가진 친구 중 가장 귀한 친구
@@ -49,7 +61,7 @@ export function homeScreen(ctx, root) {
   if (resumable) {
     const m = cp.mission; line = '이어서 갈까?';
     startBtn = h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission', { resume: true }); } },
-      `이어서 걷기 (${m.slots.length}/${m.slotsTotal}칸)`);
+      `▶ 이어서 걷기 (${m.distanceM - walkedM}m 남음)`);
   } else if (hasPending) {
     line = '친구가 기다려!';
     startBtn = h('button', { class: 'primary', onclick: () => ctx.go('collect') }, art('star', 26), '친구 만나러 가기');
@@ -73,12 +85,12 @@ export function homeScreen(ctx, root) {
       h('div', { class: 'bubble' }, `${buddy.name}: ${line}`)),
     h('div', { class: 'card' },
       h('div', { class: 'goal-top' }, h('span', { class: 'pill sky' }, '오늘 목표'),
-        h('span', { class: 'pill gold' }, simActive ? '연습 모드' : `오늘 ${doneToday}/${s.dailyMissionLimit}번`)),
+        h('span', { class: 'pill gold' }, simActive ? '연습 모드' : resumable ? `${walkedM}m 걸었어` : `오늘 ${doneToday}/${s.dailyMissionLimit}번`)),
       h('div', { class: 'goal-txt' }, `${s.distanceM}m 도전! ${s.slotM}m마다 한 마리`),
       h('div', { class: 'dim fine' }, `시속 ${s.minSpeedKmh}km보다 빠르게! 시간 제한은 없어`),
       h('div', { class: 'dim fine' }, starRow(1), ` 시속 ${s.star1Kmh}km를 넘으면 희귀 친구 확률 업!`)),
     startBtn,
-    resumable && h('button', { class: 'small', onclick: () => { clearCheckpoint(); ctx.toast('걷던 미션을 끝냈어'); ctx.go('home'); } }, limitReached ? '오늘은 여기서 끝낼래' : '처음부터 새로 할래'),
+    resumable && !limitReached && restartBtn(ctx),
     resumable && hasPending && h('button', { onclick: () => ctx.go('collect') }, art('star', 24), '기다리는 친구 먼저 만나기'),
     h('div', { class: 'nav3' },
       h('button', { class: shopOpen ? '' : 'locked', onclick: () => ctx.go('shop') }, art(shopOpen ? 'shop' : 'lock', 30), '상점', h('small', {}, shopOpen ? '열림' : '잠김')),

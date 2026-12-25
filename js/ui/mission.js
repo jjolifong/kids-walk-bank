@@ -4,7 +4,7 @@ import { art, buddyImg, heroImg, friendImg, say, starRow } from './art.js';
 import { collectScreen } from './collect.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
-import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, slotEndM, forceCharge, abort, buildTiers, snapshotMission, isResumable, restoreMission } from '../core/mission.js';
+import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, slotEndM, forceCharge, abort, buildTiers, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../core/mission.js';
 import { rollSlotReward } from '../core/spawn.js';
 import { rollHalfSlot, halfItem } from '../core/coop.js';
 import { grantSlots, completeMission } from '../core/reward.js';
@@ -27,7 +27,8 @@ export function missionScreen(ctx, root, args = {}) {
   let mission = resumed ? restoreMission(snap, ctx.now(), DEFAULTS.feedback, tiers) : createMission(params, ctx.now(), DEFAULTS.feedback, tiers);
   // runId: 이 미션의 번호. 칸 보상을 두 번 주지 않도록 기록과 짝을 맞춘다(이어해도 유지)
   mission = { ...mission, runId: mission.runId ?? ctx.now() };
-  if (!resumed) clearCheckpoint();
+  usedTestTool = !!mission.testTool;                       // 강제 충전을 쓴 미션은 쉬었다 이어도 테스트로 남는다
+  if (!resumed && !useSim) clearCheckpoint();              // 시뮬레이션은 아이가 걷던 기록을 건드리지 않는다
   let tracker = createTracker();
   let lastResult = null;
   let gpsError = null;
@@ -144,7 +145,7 @@ export function missionScreen(ctx, root, args = {}) {
       h('button', { onclick: () => testCharge(100) }, '⚡ 100% (성공)')));
     return bar;
   }
-  function testCharge(pct) { usedTestTool = true; advance(forceCharge(mission, pct, ctx.now())); }
+  function testCharge(pct) { usedTestTool = true; mission = { ...mission, testTool: true }; advance(forceCharge(mission, pct, ctx.now())); }
 
   /* ---------- 진행 ---------- */
   function advance({ mission: m, events }) {
@@ -239,8 +240,9 @@ export function missionScreen(ctx, root, args = {}) {
   function finish(status) {
     if (disposed || done) return;
     done = true;
-    gps.stop(); ctx.wake.release(); clearInterval(timer); clearCheckpoint();
+    gps.stop(); ctx.wake.release(); clearInterval(timer);
     const now = ctx.now();
+    keepRest(status === 'success' ? null : pauseSnapshot(mission, now));
     const sim = isSimRun();
     let route;
     if (status === 'success') {
@@ -262,16 +264,21 @@ export function missionScreen(ctx, root, args = {}) {
     render();
     nextRoute = route; followRoute();
   }
+  // 남은 거리를 오늘 안에 이어 걸을 수 있게 남기거나(snap), 다 걸었으면 지운다
+  function keepRest(snap) {
+    if (useSim) return;
+    if (snap) saveCheckpoint(snap); else clearCheckpoint();
+  }
   function navigate(r) { disposed = true; ctx.go(r.name, r.args); }
 
   function onAbort() {
     if (!abortArmed) {
-      abortArmed = true; abortBtn.classList.add('armed'); abortBtn.textContent = mission.slots.length ? '끝낼래? 오늘 상점은 못 열어' : '끝낼래? 한 번 더 누르면 끝!';
+      abortArmed = true; abortBtn.classList.add('armed'); abortBtn.textContent = useSim ? '끝낼래? 한 번 더 누르면 끝!' : '쉴래? 오늘 이어 걸을 수 있어!';
       setTimeout(() => { abortArmed = false; abortBtn.classList.remove('armed'); abortBtn.textContent = '그만하기'; }, 3000);
       return;
     }
-    mission = abort(mission, ctx.now()); clearCheckpoint();
-    // 채운 칸이 있으면 그 보상은 갖고 오늘 횟수 1번을 쓴다. 한 칸도 못 채웠으면 기록도 횟수도 없다.
+    // 채운 칸의 보상은 갖고, 남은 거리는 오늘 안에 이어 걷는다. 새 미션이 아니라서 하루 칸 수는 늘지 않는다.
+    keepRest(pauseSnapshot(mission, ctx.now())); mission = abort(mission, ctx.now());
     disposed = true; ctx.go(pendingItems(ctx.profile.pending).length ? 'collect' : 'home');
   }
 

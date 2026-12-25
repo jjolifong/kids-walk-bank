@@ -7,6 +7,8 @@ import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { updateActiveProfile, pendingItems } from '../core/state.js';
 import { makeEntry, append } from '../core/ledger.js';
 import { takeFirst } from '../core/reward.js';
+import { isResumable } from '../core/mission.js';
+import { loadCheckpoint } from '../device/storage.js';
 import { addHalf } from '../core/coop.js';
 import { halfIcon, SIDE_LABEL } from './half.js';
 import { createFinderStage } from './finder.js';
@@ -60,7 +62,7 @@ export function collectScreen(ctx, root, args = {}) {
     if (left) return h('button', { class: 'primary', onclick: showNext }, `다음 친구 만나기 (${left}번 남음)`);
     if (inMission) return h('button', { class: 'primary', onclick: leave }, '▶ 이어서 걷기');
     if (complete) return h('button', { class: 'primary', onclick: showWin }, art('star', 26), '오늘 목표 완료!');
-    return [say(ctx, '여기까지 만난 친구는 다 네 친구! 상점은 끝까지 걸은 날 열려.'), h('button', { class: 'primary', onclick: leave }, '홈으로')];
+    return [say(ctx, isResumable(loadCheckpoint(), ctx.now()) ? '남은 길은 오늘 안에 이어 걷자! 다 걸으면 상점이 열려.' : '여기까지 만난 친구는 다 네 친구! 상점은 끝까지 걸은 날 열려.'), h('button', { class: 'primary', onclick: leave }, '홈으로')];
   }
 
   // 목표 달성: 활짝 열린 상점 앞에서 친구들과 함께 축하한다
@@ -155,15 +157,16 @@ export function collectScreen(ctx, root, args = {}) {
   }
 }
 
-// 안전 상한(오래 켜 둠)으로 끝났을 때. 보상은 없다.
+// 안전 상한(오래 켜 둠)으로 멈췄을 때. 걸은 거리가 있으면 오늘 안에 이어 걷는다.
 export function failScreen(ctx, root, args = {}) {
-  const canRetry = (ctx.state.settings.simMode && ctx.parentUnlocked) || args.remainingToday > 0;
+  const resume = !(ctx.state.settings.simMode && ctx.parentUnlocked) && isResumable(loadCheckpoint(), ctx.now());
+  const canRetry = resume || (ctx.state.settings.simMode && ctx.parentUnlocked) || args.remainingToday > 0;
   push(root,
     h('div', { class: 'card center' },
       h('h2', {}, '시간이 다 됐어!'),
       h('div', { class: 'dim' }, args.slots > 0 ? '너무 오래 걸려서 멈췄어. 채운 칸의 친구는 만날 수 있어!' : '너무 오래 걸려서 멈췄어. 이번엔 만난 친구가 없네.')),
     pendingItems(ctx.profile.pending).length > 0 ? h('button', { class: 'primary', onclick: () => ctx.go('collect') }, art('star', 26), '친구 만나러 가기')
-      : canRetry ? h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission'); } }, '▶ 다시 도전!')
+      : canRetry ? h('button', { class: 'primary', onclick: () => { ctx.feedback.open(); ctx.go('mission', { resume }); } }, resume ? '▶ 이어서 걷기' : '▶ 다시 도전!')
              : h('div', { class: 'card dim center' }, '오늘은 끝! 내일 또 걷자'),
     h('button', { onclick: () => ctx.go('home') }, '홈으로'),
   );

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { grantSlots, completeMission, takeFirst } from '../js/core/reward.js';
 import { createProfile, isShopOpen, missionsToday, missionsUsedToday } from '../js/core/state.js';
-import { createMission, forceCharge, snapshotMission, restoreMission } from '../js/core/mission.js';
+import { createMission, forceCharge, pauseSnapshot, abort, snapshotMission, restoreMission } from '../js/core/mission.js';
 import { halfItem, successesThisWeek } from '../js/core/coop.js';
 
 const NOW = new Date(2026, 11, 23, 12).getTime();
@@ -55,4 +55,16 @@ test('하나를 여는 동안 새 칸이 채워져도 새 보상이 사라지지
 test('시뮬레이션 미션은 하루 횟수를 쓰지 않는다', () => {
   const a = start(); const r = grantSlots(a.profile, forceCharge(a.mission, 50, NOW).mission, { ...opt, sim: true });
   assert.equal(missionsUsedToday(r.profile, NOW), 0); assert.equal(r.profile.pending.sim, true);
+});
+
+test('쉬었다 이어 걸어도 하루 칸 수와 횟수는 한 번치다', () => {
+  let s = walk(start(), 30);                                       // 한 칸 채우고 쉼
+  const later = NOW + 5 * 3600_000;
+  const caught = { ...s.profile, pending: null };
+  const back = restoreMission(pauseSnapshot(abort(s.mission, NOW), NOW), later);
+  s = walk({ profile: caught, mission: back }, 100);
+  assert.deepEqual(s.profile.pending.items.map((x) => x.slot), [2, 3, 4]);
+  const done = completeMission(s.profile, s.mission, { nowMs: later, sim: false });
+  assert.equal(done.missions.length, 1); assert.equal(done.missions[0].status, 'success');
+  assert.equal(successesThisWeek(done.missions, later), 1);
 });

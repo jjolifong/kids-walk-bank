@@ -2,6 +2,7 @@
 // 제한 시간은 없다. 목표 거리를 최소 속도 이상으로 걸으면 성공, 안전 상한(maxDurationSec)을 넘기면 보상 없이 종료.
 // 목표 거리를 slotM(기본 500m)마다 나눈 "칸"을 걸을 때마다 신호 포착 — 칸의 평균 속도가 그 칸의 ⭐를 정한다.
 import { DEFAULTS } from './defaults.js';
+import { dateKey } from './state.js';
 
 // 칸 수 = 목표 거리 ÷ 보상 구간 (반올림, 1~maxSlots)
 export function slotCount(distanceM, slotM = DEFAULTS.mission.slotM, maxSlots = DEFAULTS.mission.maxSlots) {
@@ -216,7 +217,7 @@ export function abort(m, nowMs) {
   return m.status === 'running' ? finish(m, 'failed', nowMs) : m;
 }
 
-/* ---------- 이어하기: 진행 상황 저장·복원 (앱이 닫혔다 다시 열려도 걷던 미션을 잇는다) ---------- */
+/* ---------- 이어하기: 진행 상황 저장·복원 (쉬었다가, 또는 앱이 닫혔다 열려도 그날 안에는 남은 거리를 잇는다) ---------- */
 
 // 저장용 스냅샷. 설정에서 오는 fb·tiers는 복원할 때 현재 값으로 다시 붙인다.
 export function snapshotMission(m, nowMs) {
@@ -224,14 +225,20 @@ export function snapshotMission(m, nowMs) {
   return { v: 1, savedAt: nowMs, mission: rest };
 }
 
-// 이어할 수 있는 저장본인가: 진행 중이던 미션이고, 너무 오래되지 않았을 것
+// 쉬기: 그만하기·안전 상한으로 멈춘 미션을 이어 걸을 수 있는 저장본으로 만든다. 걸은 거리가 없으면 null.
+export function pauseSnapshot(m, nowMs) {
+  return m.effectiveM > 0 && m.status !== 'success' ? snapshotMission({ ...m, status: 'running', endedAt: null }, nowMs) : null;
+}
+
+// 이어할 수 있는 저장본인가: 진행 중이던 미션이고, 같은 날이거나 maxAgeSec 안에 저장한 것
 export function isResumable(snap, nowMs, maxAgeSec = DEFAULTS.mission.resumeMaxAgeSec) {
   return !!snap && snap.v === 1 && !!snap.mission && snap.mission.status === 'running'
-    && Number.isFinite(snap.savedAt) && nowMs >= snap.savedAt && (nowMs - snap.savedAt) <= maxAgeSec * 1000;
+    && Number.isFinite(snap.savedAt) && nowMs >= snap.savedAt 
+    && (dateKey(snap.savedAt) === dateKey(nowMs) || nowMs - snap.savedAt <= maxAgeSec * 1000);
 }
 
 // 복원: 닫혀 있던 시간은 걸은 시간에 넣지 않는다(안전 상한 계산용 시작 시각을 그만큼 밀어 줌).
-// 신호·경고 타이머는 지금부터 다시 센다.
+// 신호·경고 타이머와 안전 상한은 지금부터 다시 센다.
 export function restoreMission(snap, nowMs, fb = DEFAULTS.feedback, tiers = DEFAULTS.speedTiers) {
   const m = snap.mission;
   const elapsedMs = snap.savedAt - m.startedAt;
@@ -239,6 +246,7 @@ export function restoreMission(snap, nowMs, fb = DEFAULTS.feedback, tiers = DEFA
     ...m, fb, tiers,
     status: 'running', endedAt: null,
     startedAt: nowMs - elapsedMs,
+    maxDurationSec: elapsedMs / 1000 + DEFAULTS.mission.maxDurationSec,
     lastFixOkAt: nowMs, lastPulseAt: nowMs,
     ...NOT_SLOW, lastTooFastAt: null, gpsWeakFired: false,
   };

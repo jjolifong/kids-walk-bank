@@ -208,7 +208,7 @@ function panel(ctx, root) {
       field('⭐⭐ 속도 (km/h) — 평균 이 속도 이상이면 ⭐⭐', num('star2Kmh', L.starKmh, 1)),
       toggle('💰 돈 주머니 (칸마다 가끔 친구 대신 돈이 나와요)', 'pouchOn'),
       field('돈 주머니 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
-      field('하루 미션 횟수 상한 (한 칸이라도 채우면 1번)', num('dailyMissionLimit', { min: 1, max: 10 })),
+      field('하루 미션 횟수 상한 (목표 거리를 다 걸으면 1번, 쉬었다 이어 걸어도 같은 1번)', num('dailyMissionLimit', { min: 1, max: 10 })),
       field('한 주 출금 한도 (원) — 일요일에 새로 시작', num('weeklyWithdrawLimit', L.weeklyWithdrawLimit)),
       field(`주간 이자 (%, ${L.interestRatePct.min}~${L.interestRatePct.max}) — 한 주 최저 은행 잔고 기준`, num('interestRatePct', L.interestRatePct, 1)),
       field('이자 1회 상한 (원)', num('interestCap', L.interestCap)),
@@ -237,7 +237,7 @@ function panel(ctx, root) {
       } }, '🧪 시뮬레이션 거래·기록 지우기'),
       h('button', { onclick: () => {
         const today = new Date(); today.setHours(0, 0, 0, 0);
-        ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, missions: p.missions.filter((m) => m.endedAt < today.getTime()) })));
+        ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, missions: p.missions.filter((m) => m.endedAt < today.getTime()) }))); clearCheckpoint();
         ctx.toast('오늘 미션 횟수를 0으로 되돌렸어요');
       } }, '오늘 미션 횟수 초기화')),
     h('button', { onclick: () => { ctx.parentUnlocked = false; ctx.toast('잠갔어요'); ctx.go('home'); } }, '🔒 잠그고 나가기'),

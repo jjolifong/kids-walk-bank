@@ -12,9 +12,9 @@ export const DEFAULTS = Object.freeze({
     slotM: 500,               // 이 거리마다 "신호 포착" 한 칸 — 칸마다 친구 한 마리(또는 돈 주머니)
     minSpeedKmh: 3.5,         // 이 속도 이상으로 걸어야 충전 (아이 걸음 기준 중강도의 아래쪽 경계)
     maxSlots: 10,             // 칸 수 상한 (칸이 너무 많으면 보상이 지나치게 늘어남)
-    resumeMaxAgeSec: 600,     // 이 시간 안에 다시 열면 걷던 미션을 이어서 할 수 있음
+    resumeMaxAgeSec: 600,     // 걷던 미션은 그날 안에 이어 걷는다. 자정을 막 넘겼어도 이 시간 안이면 이어짐
     checkpointEverySec: 5,    // 진행 상황 임시 저장 간격
-    maxDurationSec: 3600,     // 켜 둔 채 잊는 경우를 막는 안전 상한 — 넘으면 보상 없이 끝남
+    maxDurationSec: 3600,     // 켜 둔 채 잊는 경우를 막는 안전 상한 — 넘으면 멈춘다(이어 걸으면 다시 센다)
     minSecForStars: 20,       // 화면에 ⭐를 미리 보여 주기 시작하는 구간 충전 시간(처음 몇 초의 튐 방지)
   }),
   companionNameMax: 8,        // 내 이름·동행 친구 이름 최대 글자 수

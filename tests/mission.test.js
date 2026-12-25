@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMission, applyFix, tick, gaugePct, elapsedSec, forceCharge, abort, avgEffectiveKmh, starsFor, segmentAvgKmh, slotEndM, slotCount, buildTiers, validateRule, snapshotMission, isResumable, restoreMission } from '../js/core/mission.js';
+import { createMission, applyFix, tick, gaugePct, elapsedSec, forceCharge, abort, avgEffectiveKmh, starsFor, segmentAvgKmh, slotEndM, slotCount, buildTiers, validateRule, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../js/core/mission.js';
 import { DEFAULTS } from '../js/core/defaults.js';
 
 const P = { distanceM: 400, minSpeedKmh: 4.0 };       // 400m → 1칸
@@ -317,12 +317,30 @@ test('복원: 닫혀 있던 시간은 걸은 시간에 넣지 않고, 경고 타
   assert.equal(r.slowSince, null); assert.equal(r.lastTooFastAt, null); assert.equal(r.gpsWeakFired, false);
 });
 
-test('이어하기 조건: 진행 중 + 10분 이내 (끝난 미션·오래된 저장·없음은 불가)', () => {
+test('이어하기 조건: 진행 중 + 같은 날 또는 10분 이내 (끝난 미션·지난날 저장·없음은 불가)', () => {
   const m = createMission(P2K, 0);
+  const at = (d, hh, mm) => new Date(2026, 11, d, hh, mm).getTime();
+  const morning = snapshotMission(m, at(25, 8, 0));
+  assert.equal(isResumable(morning, at(25, 23, 59)), true);
+  assert.equal(isResumable(morning, at(26, 0, 1)), false);
+  const late = snapshotMission(m, at(25, 23, 55));
+  assert.equal(isResumable(late, at(26, 0, 4)), true);           // 걷다가 자정을 막 넘긴 경우
+  assert.equal(isResumable(late, at(26, 0, 6)), false);
   const snap = snapshotMission(m, 1000);
-  assert.equal(isResumable(snap, 1000 + 599_000), true);
-  assert.equal(isResumable(snap, 1000 + 601_000), false);
   assert.equal(isResumable(snapshotMission({ ...m, status: 'success' }, 1000), 2000), false);
   assert.equal(isResumable(null, 2000), false);
   assert.equal(isResumable(snap, 500), false);                   // 시계가 되돌려진 경우
+});
+
+test('쉬었다 이어 걷기: 걸은 거리는 그대로, 안전 상한은 새로 센다', () => {
+  assert.equal(pauseSnapshot(abort(createMission(P2K, 0), 1000), 1000), null);          // 걸은 거리가 없으면 남기지 않는다
+  assert.equal(pauseSnapshot(forceCharge(createMission(P2K, 0), 100, 1000).mission, 1000), null);
+  let m = forceCharge(createMission(P2K, 0), 30, 1000).mission;
+  const over = tick(m, DEFAULTS.mission.maxDurationSec * 1000).mission;                  // 안전 상한으로 멈춤
+  assert.equal(over.status, 'failed');
+  const later = 8 * 3600_000;
+  const r = restoreMission(pauseSnapshot(over, DEFAULTS.mission.maxDurationSec * 1000), later);
+  assert.equal(r.status, 'running'); assert.equal(r.effectiveM, 600); assert.equal(r.slots.length, 1);
+  assert.equal(tick(r, later + 3599_000).mission.status, 'running');
+  assert.equal(tick(r, later + 3600_000).mission.status, 'failed');
 });
