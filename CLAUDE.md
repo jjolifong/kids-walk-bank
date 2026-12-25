@@ -97,5 +97,5 @@ HTML 시안:
 - 내 캐릭터 꾸미기·이름 짓기·레벨. 조각 목록 `js/core/look.js`, 레벨 `js/core/level.js`, 그림은 파일이 아니라 `js/ui/hero.js`가 점판에 그린다(조각을 더하면 `tests/hero.test.js`가 모든 조합의 테두리를 검사). 화면은 `js/ui/dressup.js`(나·동행 친구 탭)이고 홈 위쪽 레벨 상자로 들어간다.
 - 칸을 채우면 바로 친구를 잡고, 상점은 목표를 끝까지 걸은 날만 열림. 아이마다 폰이 따로라 프로필 선택 화면은 만들지 않음.
 - 카메라 돋보기(계획서 v2.7, 배포됨). 설정 `finderOn` 기본 꺼짐(부모 모드에서 켬, 구조 버전은 그대로 5). 계산 `js/core/finder.js`, 카메라 `js/device/camera.js`, 움직임 `js/device/motion.js`, 화면 `js/ui/finder.js`(부모용 연습 화면 포함). 실제 폰에서 잘 되는 것을 사용자가 확인함.
-- 자동 백업(계획서 v2.8, 브랜치 `feature-auto-backup`): 규칙 `js/core/autoBackup.js`, 폴더 `js/device/backupFolder.js`, 연결과 부모 화면 `js/ui/autoBackup.js`. 갤럭시 크롬에서 폴더 고르기와 허용 창 빈도는 확인 전.
+- 자동 백업(계획서 v2.8, 배포됨): 규칙 `js/core/autoBackup.js`, 폴더 `js/device/backupFolder.js`, 연결과 부모 화면 `js/ui/autoBackup.js`. 갤럭시 크롬에서 폴더 고르기와 허용 창 빈도는 확인 전.
 - 아직 안 한 것: Phase 3의 나머지(드래곤볼·커스텀 캐릭터), Phase 5(PWA).
