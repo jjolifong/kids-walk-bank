@@ -17,7 +17,7 @@ export const DEFAULTS = Object.freeze({
     maxDurationSec: 3600,     // 켜 둔 채 잊는 경우를 막는 안전 상한 — 넘으면 멈춘다(이어 걸으면 다시 센다)
     minSecForStars: 20,       // 화면에 ⭐를 미리 보여 주기 시작하는 구간 충전 시간(처음 몇 초의 튐 방지)
   }),
-  companionNameMax: 8,        // 내 이름·동행 친구 이름 최대 글자 수
+  companionNameMax: 8,        // 내 이름·짝꿍 이름 최대 글자 수
   // 레벨: 은행에 가장 많이 모았던 금액(원)이 need 이상이면 그 칭호
   levels: Object.freeze([
     Object.freeze({ title: '새싹 용사', need: 0 }),

@@ -25,6 +25,9 @@
   --c-common: #4a5c6e;   --c-common-soft: #e9f8e4;
   --c-rare: #1668a8;     --c-rare-soft: #ddf3ff;
   --c-legend: #8a5200;   --c-legend-soft: #fff0b8;
+  --c-lamp: #ffeb99;         /* 새어 나오는 빛 */
+  --c-navy: #283c52; --c-navy-2: #36516d; --c-navy-3: #48698a; --c-navy-4: #6f93b8;   /* 상자 열기 무대 */
+  --c-dot: #e3cf98; --c-steel: #d5dee8; --c-steel-lo: #93a5b8;
   --line: 2px solid var(--c-ink);
   --shadow: 3px 3px 0 var(--c-ink);
   --tap: 56px;

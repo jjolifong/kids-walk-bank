@@ -48,7 +48,7 @@ const MIGRATIONS = {
     schemaVersion: 3,
     profiles: (s.profiles || []).map((p) => ({ ...emptyBankFields(), ...p })),
   }),
-  // v3 → v4: 동행 친구(고른 친구·지어 준 이름) 칸 추가. 처음에는 지금처럼 비피.
+  // v3 → v4: 짝꿍(고른 친구·지어 준 이름) 칸 추가. 처음에는 지금처럼 비피.
   3: (s) => ({
     ...s,
     schemaVersion: 4,

@@ -1,4 +1,4 @@
-// 동행 친구: 용사와 함께 걷는 친구 (순수 함수). 그림은 bipi가 assets/ui/, 나머지는 assets/companions/{id}-{동작}.svg
+// 짝꿍: 용사와 함께 걷는 친구 (순수 함수). 그림은 bipi가 assets/ui/, 나머지는 assets/companions/{id}-{동작}.svg
 import { DEFAULTS } from './defaults.js';
 
 export const COMPANIONS = Object.freeze([

@@ -12,6 +12,7 @@ import { loadCheckpoint } from '../device/storage.js';
 import { chargeFrom } from '../core/phoneTime.js';
 import { earnLeft } from '../core/earnings.js';
 import { addKey } from '../core/claw.js';
+import { markMet } from '../core/route.js';
 import { batteryRow } from './battery.js';
 import { createFinderStage } from './finder.js';
 import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
@@ -140,6 +141,7 @@ export function collectScreen(ctx, root, args = {}) {
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         pending: takeFirst(p.pending),
+        missions: markMet(p.missions, item.slot, isPouch ? 'chest' : ch.id),
         claw: item.key ? addKey(p.claw, { id: `k${ctx.now()}-${items.length}`, ts: ctx.now(), sim }) : p.claw,
         collection: isPouch ? p.collection : { ...p.collection, [ch.id]: (p.collection[ch.id] || 0) + 1 },
         ledger: found > 0 ? append(p.ledger, makeEntry({ type: 'find', amount: found, ts: ctx.now(), note: '보물 상자', sim, account: 'wallet' })) : p.ledger,

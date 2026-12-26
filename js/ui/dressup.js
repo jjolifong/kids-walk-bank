@@ -1,4 +1,4 @@
-// 꾸미기: [나]는 이름·머리·옷·소품, [동행 친구]는 함께 걸을 친구와 이름. 인형뽑기 상품은 뽑아야 열리고, 나머지는 모두 공짜다. 언제든 바꿀 수 있다.
+// 꾸미기: [나]는 이름·머리·옷·소품, [짝꿍]은 함께 걸을 짝꿍과 이름. 인형뽑기 상품은 뽑아야 열리고, 나머지는 모두 공짜다. 언제든 바꿀 수 있다.
 import { h, won, show } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { COMPANIONS, companionOf, chooseCompanion, renameCompanion } from '../core/companions.js';
@@ -23,7 +23,7 @@ export function dressupScreen(ctx, root, args = {}) {
   const save = (fn) => ctx.update((st) => updateActiveProfile(st, fn));
   const pop = () => { ctx.feedback.play('pop'); ctx.feedback.vibrate(40); };
 
-  // 이름 짓기 칸 (나·동행 친구 공용)
+  // 이름 짓기 칸 (나·짝꿍 공용)
   function nameCard(label, value, isDefault, rename) {
     const input = h('input', { type: 'text', maxLength: DEFAULTS.companionNameMax, value, 'aria-label': label });
     const done = () => { rename(input.value); render(); };
@@ -68,9 +68,9 @@ export function dressupScreen(ctx, root, args = {}) {
       h('div', { class: 'grid' }, COMPANIONS.map((c) => {
         const mine = companionOf(ctx.profile, c.id); const on = c.id === now.id;
         return h('button', { class: `cell pick${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick: () => { save((p) => chooseCompanion(p, c.id)); pop(); render(); } },
-          buddyImg(ctx, 'wave', '', c.id), h('b', {}, mine.name), h('small', {}, on ? '같이 걷는 중' : '고르기'));
+          buddyImg(ctx, 'wave', '', c.id), h('b', {}, mine.name), h('small', {}, on ? '내 짝꿍!' : '고르기'));
       })),
-      nameCard('친구 이름 지어 주기', now.name, now.name === now.defaultName, (text) => { save((p) => renameCompanion(p, now.id, text)); ctx.toast(`이제 ${companionOf(ctx.profile).name}!`); }),
+      nameCard('짝꿍 이름 지어 주기', now.name, now.name === now.defaultName, (text) => { save((p) => renameCompanion(p, now.id, text)); ctx.toast(`이제 ${companionOf(ctx.profile).name}!`); }),
     ];
   }
 
@@ -81,7 +81,7 @@ export function dressupScreen(ctx, root, args = {}) {
       h('div', { class: 'dress-top' },
         scene('walk', 'buddy-scene', heroImg(ctx, 'front', 'who hero'), buddyImg(ctx, 'wave', 'who buddy bounce'),
           h('div', { class: 'names' }, h('b', {}, ctx.profile.name), h('b', {}, companionOf(ctx.profile).name))),
-        h('div', { class: 'row' }, tab('me', '나'), tab('buddy', '동행 친구'))),
+        h('div', { class: 'row' }, tab('me', '나'), tab('buddy', '짝꿍'))),
       who === 'me' ? me() : buddy(),
       h('button', { class: 'primary', onclick: () => ctx.go('home') }, '다 꾸몄어!'));
   }

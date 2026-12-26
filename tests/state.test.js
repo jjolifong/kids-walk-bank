@@ -152,7 +152,7 @@ test('시뮬레이션 정리: 요청·반쪽·미션도 함께 지우고 진짜 
   assert.deepEqual(clearSimData({ ...base, withdrawRequest: { amount: 1, ts: 1 } }, 9).withdrawRequest, { amount: 1, ts: 1 });
 });
 
-test('v3 → v4: 동행 친구 칸만 생기고 장부·도감·목표·반쪽·설정은 그대로', () => {
+test('v3 → v4: 짝꿍 칸만 생기고 장부·도감·목표·반쪽·설정은 그대로', () => {
   const v3 = JSON.parse(serialize(createInitialState(1)));
   v3.schemaVersion = 3; v3.parent.pinHash = 'abc'; v3.settings.distanceM = 1500;
   const p3 = v3.profiles[0]; delete p3.companion;

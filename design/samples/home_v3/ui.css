@@ -1,0 +1,6 @@
+/* 시안 공통: 계단 모서리 틀과 두께 있는 단추 */
+*{box-sizing:border-box}html{background:#5bc4f5}body{margin:0;font-family:system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:800;color:var(--c-ink);word-break:keep-all}
+img{image-rendering:pixelated;display:block}i{font-style:normal}button{font:inherit;color:inherit;background:none;padding:0;margin:0;cursor:pointer}button:focus-visible{outline:3px solid var(--c-secondary)}
+#v{max-width:430px;margin:0 auto;overflow:hidden;min-height:100vh;background:#fff2c6}
+.nine{border:12px solid transparent;border-image:url(ui-cream.svg) 6 fill/12px;color:var(--c-ink)}.nine>*{margin:-7px -3px;position:relative}.nine.gold{border-image-source:url(ui-gold.svg);color:var(--c-ink)}.nine.navy{border-image-source:url(ui-navy.svg);color:#fff9e8}
+.key,.go-btn{border:12px solid transparent;border-bottom-width:20px;border-image:url(btn-key.svg) 6 6 10 fill/12px 12px 20px}.key.off{border-image-source:url(btn-off.svg)}.go-btn{border-image-source:url(btn-go.svg);color:#fff;text-shadow:0 2px 0 #7a2503}.key:active,.go-btn:active{transform:translateY(3px);filter:brightness(.96)}

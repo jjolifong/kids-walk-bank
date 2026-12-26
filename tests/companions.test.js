@@ -33,6 +33,6 @@ test('받침에 맞는 말: 랑 / 이랑', () => {
   assert.equal(withName('비피'), '비피랑'); assert.equal(withName('펭귄'), '펭귄이랑'); assert.equal(withName('Max'), 'Max랑');
 });
 
-test('모든 동행 친구의 세 동작 그림이 저장소에 있다', () => {
+test('모든 짝꿍의 세 동작 그림이 저장소에 있다', () => {
   for (const c of COMPANIONS.filter((x) => x.id !== 'bipi')) for (const pose of ['stand', 'walk', 'cheer']) assert.ok(existsSync(`assets/companions/${c.id}-${pose}.svg`), `${c.id}-${pose}`);
 });
