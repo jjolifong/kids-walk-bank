@@ -18,7 +18,7 @@ test('4칸 기대값은 실제 추첨을 10만 번 돌린 평균과 같다(묶�
   for (const stars of [0, 1, 2]) {
     const rng = mulberry32(7 + stars); const N = 100000; let sum = 0;
     for (let i = 0; i < N; i++) {
-      const items = Array.from({ length: 4 }, () => rollSlotReward(rng, stars, { pool: CHARACTER_POOL }));
+      const items = Array.from({ length: 4 }, () => rollSlotReward(rng, stars, { pool: CHARACTER_POOL, pouchChancePct: 10 }));
       sum += items.reduce((s, x) => s + (x.amount || 0), 0) + quoteSale(items.filter((x) => x.charId).map((x) => CHARACTER_POOL.find((c) => c.id === x.charId))).total;
     }
     near(missionExpectation({ slots: 4, chances: chancesForStars(stars), pouchOn: true, pouchChancePct: 10 }), sum / N, 4);

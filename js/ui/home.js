@@ -12,6 +12,14 @@ import { companionOf } from '../core/companions.js';
 import { levelOf } from '../core/level.js';
 import { art, buddyImg, heroImg, friendImg, scene, starRow } from './art.js';
 
+// 황금열쇠로 하는 인형뽑기
+function clawButton(ctx) {
+  const { claw } = ctx.profile; const n = claw.keys.length;
+  if (!ctx.state.settings.clawOn && !n && !claw.prize) return null;
+  return h('button', { class: 'claw-go', onclick: () => ctx.go('claw') }, art('claw', 30), '인형뽑기',
+    h('span', { class: `pill${n || claw.prize ? ' gold' : ''}` }, claw.prize ? '상자가 기다려!' : [art('key', 20), `${n}개`]));
+}
+
 // 폰 시간 배터리와, 부모가 [사용함]을 누를 때까지 남아 있는 쿠폰
 function phoneCard(ctx) {
   const s = ctx.state.settings; const { cells } = ctx.profile.phone;
@@ -94,6 +102,7 @@ export function homeScreen(ctx, root) {
       h('button', { onclick: () => ctx.go('bank') }, art('bank', 30), '은행', h('small', {}, '저금')),
       h('button', { onclick: () => ctx.go('collection') }, art('book', 30), '친구들', h('small', {}, '도감'))),
     !shopOpen && h('div', { class: 'dim center fine' }, '상점 잠김. 끝까지 걸으면 열려!'),
+    clawButton(ctx),
     phoneCard(ctx),
     h('div', { class: 'dim center fine' }, '음악은 출발 전에 틀어 줘. 다른 앱으로 가면 기록이 멈춰!'),
     h('button', { class: 'small', onclick: () => ctx.go('parent') }, art('lock', 20), p.withdrawRequest ? '부모님 · 출금 요청 1건' : ctx.autoBackup.needsParent() ? '부모님 · 백업 확인' : '부모님'),

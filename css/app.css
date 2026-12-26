@@ -220,3 +220,39 @@ button.update { width: 100%; background: var(--c-gold); }
 .lens-arrow { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; line-height: 38px; text-align: center; font-size: 26px; background: var(--c-gold); border: var(--line); z-index: 3; }
 .finder .skip { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; z-index: 4; }
 .lens.idle img { width: 60%; } .found .lens { transition: transform .3s steps(6); }
+
+/* 인형뽑기 */
+.claw-top { display: flex; justify-content: space-between; align-items: center; }
+.magnet { display: flex; align-items: center; gap: 5px; font-weight: 900; font-size: var(--fs-small); } .magnet i { width: 26px; height: 18px; border: var(--line); background: var(--c-surface); } .magnet i.on { background: var(--c-gold); }
+.claw-board { position: relative; aspect-ratio: 1; border: 10px solid var(--c-primary); outline: 3px solid var(--c-ink); box-shadow: inset 0 0 0 3px var(--c-ink); overflow: hidden; margin: 3px;
+  background: repeating-conic-gradient(var(--c-ok-soft) 0 25%, var(--c-rare-soft) 0 50%) 0 0 / 25% 25%; }
+.claw-board > * { position: absolute; pointer-events: none; }
+.claw-board > [hidden] { display: none; }
+.claw-box { width: 11.8%; transform: translate(-50%, -50%); } .claw-box.held { z-index: 3; } .claw-box.giggle { animation: giggle .3s steps(3) 3; }
+.claw-hand { transform: translate(-50%, -50%); z-index: 4; }
+.claw-shadow { width: 11%; aspect-ratio: 1; border-radius: 50%; background: var(--c-ink); opacity: .45; z-index: 2; }
+.claw-hole { left: 1%; bottom: 1%; width: 25%; height: 25%; background: var(--c-ink); display: grid; place-items: center; } .claw-hole img { width: 46%; opacity: .55; }
+.claw-guide { background: repeating-linear-gradient(var(--dir, 180deg), var(--c-primary) 0 8px, transparent 8px 16px); z-index: 1; } .claw-guide.v { top: 0; bottom: 0; width: 4px; margin-left: -2px; } .claw-guide.h { --dir: 90deg; left: 0; right: 0; height: 4px; margin-top: -2px; }
+.claw-mark { background: var(--c-gold); border: 2px solid var(--c-ink); z-index: 1; } .claw-mark.x { bottom: 0; width: 12px; height: 9px; margin-left: -6px; } .claw-mark.y { left: 0; width: 9px; height: 12px; margin-top: -6px; }
+.claw-board.bump { animation: bump .2s steps(2); }
+.claw-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .claw-pad .wide { grid-column: 1 / -1; }
+.hold { min-height: 76px; font-size: 22px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.prize-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; } .prize-list > div { border: 2px dashed var(--c-text-dim); padding: 4px 1px; } .prize-list img { width: 78%; height: 76px; object-fit: contain; object-position: bottom; margin: 0 auto; } .prize-list small { display: block; font-size: 13px; line-height: 1.2; word-break: keep-all; }
+.prize-list .mine { border: var(--line); background: var(--c-surface-2); }
+.open-stage { position: relative; aspect-ratio: 1; max-height: 56vh; width: 100%; overflow: hidden; display: grid; place-items: center; border: var(--line); box-shadow: var(--shadow); background: var(--c-sky-soft); }
+.open-stage[data-light="1"] { background: #fffbe6; } .open-stage[data-light="2"] { background: #fff5c2; } .open-stage[data-light="3"] { background: #ffeb99; }
+.open-box { position: relative; width: 52%; padding: 0; border: 0; background: none; box-shadow: none; } .open-box:active { transform: none; box-shadow: none; } .open-box img { width: 100%; }
+.open-box.hit { animation: squash .3s steps(4); }
+.open-stage[data-light="3"] .open-box { animation: squash .3s steps(4), swell .7s steps(6) forwards; }
+.rays { position: absolute; inset: -30%; opacity: 0; background: repeating-conic-gradient(var(--c-gold) 0 15deg, var(--c-sand) 0 30deg); } .rays.on { opacity: 1; animation: turn 24s linear infinite; }
+.open-stage .prize-pic { position: relative; height: 78%; animation: morph 1.5s steps(12) both; }
+.bit { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; background: var(--c-primary-hi); border: 2px solid var(--c-ink); animation: fly .9s steps(9) .5s both; } .bit:nth-child(3n) { background: var(--c-grass); } .bit:nth-child(3n+1) { background: var(--c-sky); }
+.key-find { display: flex; align-items: center; justify-content: center; gap: 10px; }
+@keyframes giggle { 25% { margin-left: -5px; } 75% { margin-left: 5px; } }
+@keyframes bump { 50% { transform: translateY(4px); } }
+@keyframes swell { to { transform: scale(1.18); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes morph { 0% { transform: scale(.45); filter: brightness(0); } 45% { transform: scale(1.08); filter: brightness(0); } 60% { transform: scale(1); filter: brightness(0); } 100% { filter: none; } }
+@keyframes fly { from { transform: rotate(var(--a)) translateY(0); opacity: 1; } to { transform: rotate(var(--a)) translateY(-190px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rays.on, .claw-board.bump, .claw-box.giggle, .open-stage .open-box, .open-stage .prize-pic { animation: none !important; } .bit { display: none; } }
+.claw-go { justify-content: center; gap: 10px; }

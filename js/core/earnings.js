@@ -18,6 +18,6 @@ export const finishBonusFor = (stars, { finishBonus, starBonus }) => finishBonus
 
 // 7일 모두 목표를 채우고 잡은 친구를 다 팔았을 때의 최저 금액: 칸마다 가장 싼 것이 나오고 묶음 보너스도 없는 경우
 export function minWeekly(settings, slots, econ = DEFAULTS.economy) {
-  const cheapest = Math.min(...Object.values(econ.sellPrice), ...(settings.pouchOn ? econ.pouch.amounts.map((x) => x.amount) : []));
+  const cheapest = Math.min(...Object.values(econ.sellPrice), ...(settings.pouchOn ? [...econ.pouch.amounts.map((x) => x.amount), ...(settings.clawOn ? [econ.pouch.keyCoins] : [])] : []));
   return Math.min(settings.weeklyEarnLimit, 7 * settings.dailyMissionLimit * (finishBonusFor(0, settings) + slots * cheapest));
 }

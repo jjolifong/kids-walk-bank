@@ -1,15 +1,15 @@
 // 모든 수치(속도 기준, 확률, 보상액)는 이 파일 한 곳에서만 정한다. (계획서 3·5장)
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
-export const RULE_REV = 3;
+export const RULE_REV = 4;
 
 export const DEFAULTS = Object.freeze({
   // 미션 규칙 (계획서 3.1): 거리와 최소 속도는 부모가 직접 정한다. 제한 시간은 없고 안전 상한만 둔다.
   mission: Object.freeze({
     distanceM: 2000,          // 하루 목표 약 2km (4.5km/h로 약 27분)
-    slotM: 500,               // 이 거리마다 "신호 포착" 한 칸 — 칸마다 친구 한 마리(또는 돈 주머니)
+    slotM: 500,               // 이 거리마다 "신호 포착" 한 칸 — 칸마다 친구 한 마리(또는 보물 상자)
     minSpeedKmh: 3.5,         // 이 속도 이상으로 걸어야 충전 (아이 걸음 기준 중강도의 아래쪽 경계)
     maxSlots: 10,             // 칸 수 상한 (칸이 너무 많으면 보상이 지나치게 늘어남)
     resumeMaxAgeSec: 600,     // 걷던 미션은 그날 안에 이어 걷는다. 자정을 막 넘겼어도 이 시간 안이면 이어짐
@@ -110,15 +110,18 @@ export const DEFAULTS = Object.freeze({
 
   // 경제 (계획서 5.1)
   economy: Object.freeze({
-    // 수입은 ① 완주 보너스 ② 상점에서 파는 돈 ③ 가끔 줍는 돈 주머니. 7일 모두 걸으면 최저 3,000원이 넘게 맞춘 값이다.
+    // 수입은 ① 완주 보너스 ② 상점에서 파는 돈 ③ 가끔 만나는 보물 상자. 7일 모두 걸으면 최저 3,000원이 넘게 맞춘 값이다.
     finishBonus: 230,           // 목표 거리를 다 걸으면 운과 상관없이 받는 돈
     starBonus: 50,              // 전체 평균 속도의 ⭐ 하나마다 더 받는 돈
     weeklyEarnLimit: 5000,      // 한 주에 벌 수 있는 최대 금액(이자는 따로)
     // 상점은 오늘 미션을 성공한 날만 열린다.
     sellPrice: Object.freeze({ common: 50, rare: 100, legend: 300 }), // 상점 판매가
-    // 돈 주머니: 칸마다 이 확률로 친구 대신 나온다. 금액은 weight 비율로 뽑는다(가장 큰 주머니도 전설 판매가 이하).
+    // 보물 상자(기록의 이름은 예전 그대로 pouch): 칸마다 이 확률로 친구 대신 나온다. 돈이 들었거나, 황금열쇠와 동전이 들었다.
+    // 돈은 weight 비율로 뽑는다(가장 큰 금액도 전설 판매가 이하). keyCoins는 7일 최저 금액을 지키려고 가장 싼 친구 값과 같게 둔다.
     pouch: Object.freeze({
-      chancePct: 10,
+      chancePct: 15,
+      keyShare: 0.5,            // 상자 가운데 황금열쇠가 든 비율
+      keyCoins: 50,             // 황금열쇠와 함께 든 돈
       amounts: Object.freeze([
         Object.freeze({ amount: 100, weight: 60 }),
         Object.freeze({ amount: 200, weight: 30 }),
@@ -155,6 +158,20 @@ export const DEFAULTS = Object.freeze({
   phone: Object.freeze({
     cells: 5,
     minutes: 30,                // 쿠폰 한 장의 기본 시간(분) — 부모가 바꿈
+  }),
+
+  // 인형뽑기 (계획서 4.3). 위에서 내려다본 320×320 판의 좌표로 센다.
+  claw: Object.freeze({
+    size: 320,
+    home: Object.freeze({ x: 48, y: 272 }),                               // 집게의 출발점이자 상품 구멍
+    max: Object.freeze({ x: 280, y: 40 }),                                // 집게가 갈 수 있는 끝
+    area: Object.freeze({ minX: 106, maxX: 274, minY: 46, maxY: 212 }),   // 상자가 놓이는 곳
+    boxes: 7, boxGap: 50,
+    speed: 115,                 // 집게가 1초에 가는 거리
+    catchRadius: 14,            // 상자 한가운데에서 이만큼 안이면 잡힌다(크면 쉬움)
+    minMove: 5,                 // 이보다 짧게 스친 누름은 세지 않는다
+    guideAfter: 1, magnetAfter: 2,   // 연속 꽝이 이만큼이면 안내선 / 꼭 잡는 자석
+    taps: 3,                    // 뽑은 상자를 두드리는 횟수
   }),
 
   // 예산 시뮬레이터 (계획서 5.5)
@@ -196,6 +213,7 @@ export function defaultSettings() {
     interestRatePct: DEFAULTS.bank.interestRatePct,
     interestCap: DEFAULTS.bank.interestCap,
     budgetChildren: DEFAULTS.budget.children,
+    clawOn: true,                // 황금열쇠와 인형뽑기 켜기
     phoneOn: true,               // 폰 시간 보상(배터리) 켜기
     phoneMinutes: DEFAULTS.phone.minutes,
     ruleRev: RULE_REV,

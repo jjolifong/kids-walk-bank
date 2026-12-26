@@ -2,6 +2,7 @@
 import { migrate, activeProfile, dateKey } from './state.js';
 import { LEDGER_TYPES, ACCOUNTS, balance } from './ledger.js';
 import { CHARACTER_POOL } from './characters.js';
+import { PRIZES } from './look.js';
 
 const APP_ID = 'dragon-radar-bank';
 
@@ -28,6 +29,10 @@ const validCells = (list) => Array.isArray(list) && list.every((c) => isObj(c) &
 const validPhone = (x) => isObj(x) && validCells(x.cells) && Array.isArray(x.coupons)
   && x.coupons.every((c) => isObj(c) && typeof c.id === 'string' && posInt(c.minutes) && validCells(c.cells));
 
+const validIds = (list) => Array.isArray(list) && list.every((x) => isObj(x) && typeof x.id === 'string');
+const validClaw = (x) => isObj(x) && validIds(x.keys) && validIds(x.items) && x.items.every((i) => PRIZES.some((p) => p.id === i.id)) && Number.isInteger(x.misses) && x.misses >= 0
+  && (x.prize === null || (isObj(x.prize) && (x.prize.kind === 'item' ? PRIZES.some((p) => p.id === x.prize.id) : x.prize.kind === 'char' && knownChar(x.prize.charId))));
+
 function validProfile(p) {
   return isObj(p) && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.avatar === 'string'
     && Array.isArray(p.ledger) && p.ledger.every((e) => isObj(e) && LEDGER_TYPES.includes(e.type) && ACCOUNTS.includes(e.account) && Number.isInteger(e.amount) && Number.isFinite(e.ts))
@@ -39,7 +44,7 @@ function validProfile(p) {
     && (p.goal === null || (isObj(p.goal) && typeof p.goal.name === 'string' && posInt(p.goal.amount)))
     && (p.interestSettledAt === null || Number.isFinite(p.interestSettledAt))
     && Array.isArray(p.coopHalves) && p.coopHalves.every((x) => isObj(x) && Number.isFinite(x.weekStart))
-    && validPhone(p.phone);
+    && validPhone(p.phone) && validClaw(p.claw);
 }
 
 /**

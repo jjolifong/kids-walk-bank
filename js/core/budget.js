@@ -11,12 +11,13 @@ const factorial = (n) => (n <= 1 ? 1 : n * factorial(n - 1));
 
 /**
  * 미션 한 번의 기대 수입(원). 그날 얻은 친구를 한꺼번에 모두 판다고 보고 묶음 보너스까지
- * 모든 경우(흔함·희귀·전설·돈 주머니 개수 조합)를 더해 정확히 계산한다.
+ * 모든 경우(흔함·희귀·전설·보물 상자 개수 조합)를 더해 정확히 계산한다.
  */
-export function missionExpectation({ slots, chances, pouchOn, pouchChancePct, econ = DEFAULTS.economy }) {
+export function missionExpectation({ slots, chances, pouchOn, pouchChancePct, keysOn = false, econ = DEFAULTS.economy }) {
   const pouch = pouchOn ? pouchChancePct / 100 : 0;
   const pr = { common: (1 - pouch) * chances.common, rare: (1 - pouch) * chances.rare, legend: (1 - pouch) * chances.legend };
-  let sum = slots * pouch * pouchAverage(econ.pouch.amounts);
+  const share = keysOn ? econ.pouch.keyShare : 0;   // 열쇠가 든 상자는 돈이 적다
+  let sum = slots * pouch * (share * econ.pouch.keyCoins + (1 - share) * pouchAverage(econ.pouch.amounts));
   for (let c = 0; c <= slots; c++) for (let r = 0; c + r <= slots; r++) for (let l = 0; c + r + l <= slots; l++) {
     const p = slots - c - r - l;
     const ways = factorial(slots) / (factorial(c) * factorial(r) * factorial(l) * factorial(p));
@@ -62,7 +63,7 @@ function mixedChances(starShare) {
 
 // 한 달 예상. slots = 칸 수, bankBalance = 지금 은행 잔고(이자 예상용)
 export function monthlyBudget({ settings, slots, stats, bankBalance, children, cfg = DEFAULTS.budget }) {
-  const base = { slots, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct };
+  const base = { slots, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct, keysOn: settings.clawOn };
   const bonus = [0, 1, 2].map((s) => finishBonusFor(s, settings));
   const perMission = missionExpectation({ ...base, chances: mixedChances(stats.starShare) }) + bonus.reduce((sum, b, s) => sum + b * stats.starShare[s], 0);
   const missions = settings.dailyMissionLimit * stats.successRate * cfg.monthDays;

@@ -32,6 +32,12 @@ export function createFeedback(getSettings) {
     radar: () => { for (let i = 0; i < 3; i++) tone(1000, i * 0.28, 0.16, 'square', 0.22); },
     tick:  () => { for (let i = 0; i < 4; i++) tone(900, i * 0.25, 0.05, 'square', 0.15); },
     pop:   () => { tone(520, 0, 0.08, 'triangle', 0.35); },
+    gear:  () => { tone(190, 0, 0.05, 'square', 0.1); },                        // 뽑기 집게가 움직이는 소리
+    clunk: () => { tone(150, 0, 0.1, 'square', 0.3); tone(95, 0.05, 0.12, 'square', 0.3); },
+    boing: () => { [300, 420, 340, 460].forEach((f, i) => tone(f, i * 0.09, 0.1, 'triangle', 0.3)); },
+    crack1: () => { tone(440, 0, 0.12, 'square', 0.25); },                       // 상자를 두드릴 때마다 높아진다
+    crack2: () => { tone(554, 0, 0.12, 'square', 0.28); tone(660, 0.07, 0.12, 'triangle', 0.25); },
+    crack3: () => { [659, 784, 988, 1175].forEach((f, i) => tone(f, i * 0.12, 0.16, 'triangle', 0.28)); },
     fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.3, 'triangle', 0.3)); },
   };
 

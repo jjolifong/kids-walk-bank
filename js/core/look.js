@@ -23,12 +23,15 @@ export const OUTFIT_COLORS = Object.freeze([
 ]);
 export const HATS = Object.freeze([
   { id: 'none', name: '없음' }, { id: 'cap', name: '탐험 모자' }, { id: 'headphones', name: '헤드폰' }, { id: 'crown', name: '왕관', level: 6 },
+  { id: 'dinohood', name: '공룡 모자', prize: true }, { id: 'spacehelm', name: '우주 헬멧', prize: true }, { id: 'hornhelm', name: '뿔 투구', prize: true },
 ]);
 export const FACES = Object.freeze([
   { id: 'none', name: '없음' }, { id: 'sunglasses', name: '선글라스' }, { id: 'glasses', name: '안경' }, { id: 'mask', name: '히어로 가면' },
+  { id: 'scarf', name: '질주 스카프', prize: true }, { id: 'gum', name: '왕풍선껌', prize: true },
 ]);
 export const BACKS = Object.freeze([
   { id: 'none', name: '없음' }, { id: 'bag', name: '탐험 배낭' }, { id: 'cape', name: '망토', level: 4 },
+  { id: 'jetpack', name: '제트팩', prize: true }, { id: 'wings', name: '아기 용 날개', prize: true }, { id: 'board', name: '스케이트보드', prize: true },
 ]);
 
 // 처음 모습은 지금까지의 용사와 같다
@@ -39,20 +42,23 @@ export const PARTS = Object.freeze({ hair: HAIRS, hairColor: HAIR_COLORS, outfit
 
 const DEFAULT_NAME = '용사';
 const find = (part, id) => PARTS[part].find((o) => o.id === id);
-export const isLocked = (option, level) => (option.level || 1) > level;
+// 레벨이 모자란 선물이거나, 아직 인형뽑기에서 못 뽑은 상품이면 잠긴다
+export const isLocked = (option, level, items = []) => (option.level || 1) > level || (!!option.prize && !items.some((x) => x.id === option.id));
+// 인형뽑기 상품: 어느 칸(part)에 입는지도 함께
+export const PRIZES = Object.freeze(Object.entries(PARTS).flatMap(([part, list]) => list.filter((o) => o.prize).map((o) => ({ ...o, part }))));
 
-// 지금 모습. 모르는 값은 기본 모습으로, 레벨이 모자란 선물은 '없음'으로 보여 준다.
+// 지금 모습. 모르는 값은 기본 모습으로, 잠긴 것은 '없음'으로 보여 준다.
 export function lookOf(profile) {
   const base = defaultLook(); const { level } = levelOf(profile.ledger);
   return Object.fromEntries(Object.keys(PARTS).map((part) => {
     const o = find(part, profile.look?.[part]);
-    return [part, !o ? base[part] : isLocked(o, level) ? 'none' : o.id];
+    return [part, !o ? base[part] : isLocked(o, level, profile.claw?.items) ? 'none' : o.id];
   }));
 }
 
 export function choosePart(profile, part, id) {
   const o = PARTS[part] && find(part, id);
-  if (!o || isLocked(o, levelOf(profile.ledger).level)) return profile;
+  if (!o || isLocked(o, levelOf(profile.ledger).level, profile.claw?.items)) return profile;
   return { ...profile, look: { ...lookOf(profile), [part]: id } };
 }
 

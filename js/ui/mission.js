@@ -163,9 +163,9 @@ export function missionScreen(ctx, root, args = {}) {
 
   // 새로 채운 칸의 보상을 바로 뽑아 저장한다. 임시 저장도 함께 남겨 이어하기에서 두 번 받지 않게 한다.
   function awardSlots() {
-    // 이번 주에 다 벌었으면 돈 주머니 대신 친구만 나온다
-    const pouchOn = settings.pouchOn && earnLeft(ctx.profile.ledger, ctx.now(), settings.weeklyEarnLimit, isSimRun()) > 0;
-    const roll = (stars) => rollSlotReward(Math.random, stars, { pool: CHARACTER_POOL, pouchOn, pouchChancePct: settings.pouchChancePct });
+    // 이번 주에 다 벌었으면 돈이 든 상자는 나오지 않고 황금열쇠 상자만 나온다
+    const moneyOn = earnLeft(ctx.profile.ledger, ctx.now(), settings.weeklyEarnLimit, isSimRun()) > 0;
+    const roll = (stars) => rollSlotReward(Math.random, stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, moneyOn, keysOn: settings.clawOn, pouchChancePct: settings.pouchChancePct });
     const r = grantSlots(ctx.profile, mission, { nowMs: ctx.now(), sim: isSimRun(), roll });
     mission = r.mission;
     if (r.profile !== ctx.profile) ctx.update((st) => updateActiveProfile(st, () => r.profile));
@@ -200,7 +200,7 @@ export function missionScreen(ctx, root, args = {}) {
     show(el.slots, Array.from({ length: mission.slotsTotal }, (_, i) => {
       const n = i + 1; const filled = n <= mission.slots.length; const face = faces[n];
       if (filled && waiting.has(n)) return h('div', { class: 'slot now' }, h('em', {}, n), art('mystery'), h('u', {}, '!'));
-      if (filled) return h('div', { class: 'slot met' }, h('em', {}, n), face?.charId ? friendImg(face.charId) : art(face ? 'pouch' : 'star'), h('u', {}, '✓'));
+      if (filled) return h('div', { class: 'slot met' }, h('em', {}, n), face?.charId ? friendImg(face.charId) : art(face ? 'chest' : 'star'), h('u', {}, '✓'));
       return h('div', { class: 'slot' }, h('em', {}, n), art('mystery'));
     }));
   }

@@ -34,7 +34,7 @@ test('예전 구조(v2) 백업도 복원된다', () => {
   const p = { id: 'p1', name: 'a', avatar: 'x', collection: {}, missions: [], pending: null, ledger: [{ id: 'a', type: 'wage', amount: 300, ts: 1, note: '', account: 'bank' }] };
   const text = JSON.stringify({ app: 'dragon-radar-bank', kind: 'backup', exportedAt: 1, state: { schemaVersion: 2, activeProfileId: 'p1', profiles: [p] } });
   const { state } = readBackup(text, createInitialState(1), NOW);
-  assert.equal(state.schemaVersion, 6); assert.equal(summarize(state).bank, 300);
+  assert.equal(state.schemaVersion, 7); assert.equal(summarize(state).bank, 300);
 });
 
 test('다른 파일·새 버전·망가진 백업은 거부한다', () => {

@@ -1,4 +1,4 @@
-// 꾸미기: [나]는 이름·머리·옷·소품, [동행 친구]는 함께 걸을 친구와 이름. 모두 공짜이고 언제든 바꿀 수 있다.
+// 꾸미기: [나]는 이름·머리·옷·소품, [동행 친구]는 함께 걸을 친구와 이름. 인형뽑기 상품은 뽑아야 열리고, 나머지는 모두 공짜다. 언제든 바꿀 수 있다.
 import { h, won, show } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { COMPANIONS, companionOf, chooseCompanion, renameCompanion } from '../core/companions.js';
@@ -19,7 +19,7 @@ const GROUPS = [
 export function dressupScreen(ctx, root, args = {}) {
   let who = args.tab === 'buddy' ? 'buddy' : 'me';
   const named = (p) => p.name !== renameProfile(p, '').name;
-  let group = GROUPS[named(ctx.profile) ? 1 : 0];   // 아직 이름을 안 지었으면 이름부터
+  let group = GROUPS.find((g) => g.part && g.part === args.part) || GROUPS[named(ctx.profile) ? 1 : 0];   // 아직 이름을 안 지었으면 이름부터
   const save = (fn) => ctx.update((st) => updateActiveProfile(st, fn));
   const pop = () => { ctx.feedback.play('pop'); ctx.feedback.vibrate(40); };
 
@@ -36,7 +36,11 @@ export function dressupScreen(ctx, root, args = {}) {
 
   function optionCell(o, look, level) {
     const { part } = group; const on = look[part] === o.id;
-    if (isLocked(o, level)) {
+    if (o.prize && isLocked(o, level, ctx.profile.claw.items)) {
+      return h('button', { class: 'cell pick lock', onclick: () => ctx.toast('인형뽑기에서 뽑으면 입을 수 있어!') },
+        h('img', { src: heroSrc({ ...look, [part]: o.id }), alt: '' }), h('b', {}, art('lock', 18), o.name), h('small', {}, '뽑기 상품'));
+    }
+    if (isLocked(o, level, ctx.profile.claw.items)) {
       return h('button', { class: 'cell pick lock', onclick: () => ctx.toast(`은행에 ${won(DEFAULTS.levels[o.level - 1].need)} 모으면 열려!`) },
         h('img', { src: heroSrc({ ...look, [part]: o.id }), alt: '' }), h('b', {}, art('lock', 18), o.name), h('small', {}, `Lv.${o.level} 선물`));
     }
@@ -52,7 +56,7 @@ export function dressupScreen(ctx, root, args = {}) {
         const on = look[group.color] === c.id;
         return h('button', { class: on ? 'on' : '', style: { background: c.main }, 'aria-label': `${group.label} 색 ${c.name}`, 'aria-pressed': String(on), onclick: () => { save((x) => choosePart(x, group.color, c.id)); pop(); render(); } });
       })),
-      group.part && h('div', { class: 'grid' }, PARTS[group.part].map((o) => optionCell(o, look, level))),
+      group.part && h('div', { class: 'grid' }, PARTS[group.part].filter((o) => !o.prize || ctx.state.settings.clawOn || ctx.profile.claw.items.some((x) => x.id === o.id)).map((o) => optionCell(o, look, level))),
       !group.part && nameCard('내 이름 짓기', p.name, !named(p), (text) => { save((x) => renameProfile(x, text)); ctx.toast(`이제 ${ctx.profile.name}!`); }),
       !group.part && levelCard(ctx),
     ];

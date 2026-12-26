@@ -45,7 +45,7 @@ export function chancesForStars(stars, tiers = DEFAULTS.speedTiers, base = DEFAU
   return t ? t.chances : base;
 }
 
-// 돈 주머니 금액: table = [{ amount, weight }]
+// 보물 상자 속 돈: table = [{ amount, weight }]
 export function rollPouchAmount(rng, table = DEFAULTS.economy.pouch.amounts) {
   const total = table.reduce((a, t) => a + t.weight, 0);
   let x = rng() * total;
@@ -54,11 +54,16 @@ export function rollPouchAmount(rng, table = DEFAULTS.economy.pouch.amounts) {
 }
 
 /**
- * 칸 하나의 보상을 뽑는다. 돈 주머니(켜져 있고 chancePct 확률) 또는 친구(칸의 ⭐ 등급에 따른 등급 확률).
- * 반환: { kind: 'pouch', amount, stars } | { kind: 'char', charId, stars }
+ * 칸 하나의 보상을 뽑는다. 보물 상자(켜져 있고 chancePct 확률) 또는 친구(칸의 ⭐ 등급에 따른 등급 확률).
+ * keysOn이면 상자의 일부에 돈 대신 황금열쇠와 동전이 든다. moneyOn이 거짓(이번 주에 다 벌었음)이면 돈만 든 상자는 나오지 않고 열쇠 상자만 제 확률대로 나온다.
+ * 반환: { kind: 'pouch', amount, key?, stars } | { kind: 'char', charId, stars }
  */
-export function rollSlotReward(rng, stars, { pool, pouchOn = true, pouchChancePct = DEFAULTS.economy.pouch.chancePct } = {}) {
-  if (pouchOn && rng() * 100 < pouchChancePct) return { kind: 'pouch', amount: rollPouchAmount(rng), stars };
+export function rollSlotReward(rng, stars, { pool, pouchOn = true, pouchChancePct = DEFAULTS.economy.pouch.chancePct, keysOn = false, moneyOn = true } = {}) {
+  if (pouchOn && rng() * 100 < pouchChancePct) {
+    const { keyShare, keyCoins } = DEFAULTS.economy.pouch;
+    if (keysOn && rng() < keyShare) return { kind: 'pouch', amount: keyCoins, key: true, stars };
+    if (moneyOn) return { kind: 'pouch', amount: rollPouchAmount(rng), stars };
+  }
   const ch = rollCharacter(rng, pool, chancesForStars(stars));
   return { kind: 'char', charId: ch.id, stars };
 }

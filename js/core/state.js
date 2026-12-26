@@ -4,6 +4,7 @@ import { withoutSim } from './ledger.js';
 import { emptyCompanion } from './companions.js';
 import { defaultLook } from './look.js';
 import { emptyPhone, addCell, clearSimPhone } from './phoneTime.js';
+import { emptyClaw, clearSimClaw } from './claw.js';
 
 // v3에서 추가된 은행 칸의 빈 값
 const emptyBankFields = () => ({
@@ -15,7 +16,7 @@ const emptyBankFields = () => ({
 });
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -65,6 +66,12 @@ const MIGRATIONS = {
     schemaVersion: 6,
     profiles: (s.profiles || []).map((p) => ({ phone: weekCells(p.missions || [], nowMs), ...p, pending: withoutHalf(p.pending) })),
   }),
+  // v6 → v7: 황금열쇠·인형뽑기 칸 추가. 다른 것은 건드리지 않는다.
+  6: (s) => ({
+    ...s,
+    schemaVersion: 7,
+    profiles: (s.profiles || []).map((p) => ({ claw: emptyClaw(), ...p })),
+  }),
 };
 
 const weekCells = (missions, nowMs) => missions
@@ -93,7 +100,7 @@ export function migrate(raw, nowMs) {
     ...s,
     settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), ...p })),
   };
 }
 
@@ -105,6 +112,7 @@ function fixSettings(saved) {
   const rev = (saved && saved.ruleRev) || 0;
   if (rev < 2) { merged.distanceM = base.distanceM; merged.dailyMissionLimit = base.dailyMissionLimit; }  // 2km 목표 개정
   if (rev < 3 && merged.minSpeedKmh === 4) merged.minSpeedKmh = base.minSpeedKmh;                           // 최저 속도 3.5 개정(바꾼 값은 유지)
+  if (rev < 4 && merged.pouchChancePct === 10) merged.pouchChancePct = base.pouchChancePct;                 // 돈 주머니 → 보물 상자 15%(바꾼 값은 유지)
   merged.ruleRev = RULE_REV;
   delete merged.wage; delete merged.preset;
   delete merged.coopOn; delete merged.coopName; delete merged.coopSide;
@@ -162,6 +170,7 @@ export function clearSimData(profile, nowMs) {
     withdrawRequest: profile.withdrawRequest?.sim ? null : profile.withdrawRequest,
     coopHalves: profile.coopHalves.filter((x) => !x.sim),
     phone: clearSimPhone(profile.phone),
+    claw: clearSimClaw(profile.claw),
   };
 }
 

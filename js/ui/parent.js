@@ -6,6 +6,7 @@ import { makeBackup, backupFileName, readBackup, summarize } from '../core/backu
 import { balance } from '../core/ledger.js';
 import { updateActiveProfile, clearSimData } from '../core/state.js';
 import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } from '../core/bank.js';
+import { addKey } from '../core/claw.js';
 import { recordStats, monthlyBudget } from '../core/budget.js';
 import { minWeekly, earnedThisWeek } from '../core/earnings.js';
 import { addCell, unusedCoupons, useCoupon } from '../core/phoneTime.js';
@@ -206,8 +207,9 @@ function panel(ctx, root) {
       field('완주 보너스 (원) — 목표 거리를 다 걸으면', num('finishBonus', L.finishBonus)),
       field('빠르기 보너스 (원) — 전체 평균 속도의 ⭐ 하나마다 더', num('starBonus', L.starBonus)),
       field('한 주에 벌 수 있는 돈 (원) — 이자는 따로, 일요일에 새로 시작', num('weeklyEarnLimit', L.weeklyEarnLimit)),
-      toggle('💰 돈 주머니 (칸마다 가끔 친구 대신 돈이 나와요)', 'pouchOn'),
-      field('돈 주머니 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
+      toggle('보물 상자 (칸마다 가끔 친구 대신 돈이나 황금열쇠가 나와요)', 'pouchOn'),
+      field('보물 상자 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
+      toggle('황금열쇠와 인형뽑기 (열쇠는 걸어서만 얻고, 돈으로 살 수 없어요)', 'clawOn'),
       field('하루 미션 횟수 상한 (목표 거리를 다 걸으면 1번, 쉬었다 이어 걸어도 같은 1번)', num('dailyMissionLimit', { min: 1, max: 10 })),
       field('한 주 출금 한도 (원) — 일요일에 새로 시작', num('weeklyWithdrawLimit', L.weeklyWithdrawLimit)),
       field(`주간 이자 (%, ${L.interestRatePct.min}~${L.interestRatePct.max}) — 한 주 최저 은행 잔고 기준`, num('interestRatePct', L.interestRatePct, 1)),
@@ -219,7 +221,7 @@ function panel(ctx, root) {
       field('아이 수 (명)', num('budgetChildren', { min: 1, max: 6 }))),
     h('div', { class: 'card list' },
       h('h3', {}, '🔍 카메라 돋보기'),
-      h('div', { class: 'dim' }, '켜면 친구·돈 주머니를 카메라로 주변을 비추며 찾아요. 화면은 찍거나 저장하지 않아요. 먼저 연습으로 카메라 허용을 눌러 주세요.'),
+      h('div', { class: 'dim' }, '켜면 친구·보물 상자를 카메라로 주변을 비추며 찾아요. 화면은 찍거나 저장하지 않아요. 먼저 연습으로 카메라 허용을 눌러 주세요.'),
       toggle('카메라 돋보기로 찾기', 'finderOn'),
       h('button', { onclick: () => ctx.go('finderTry') }, '돋보기 연습하기')),
     phoneCard(ctx, { num, toggle, field }),
@@ -232,6 +234,10 @@ function panel(ctx, root) {
       h('div', { class: 'row' },
         h('button', { onclick: () => { setSetting({ distanceM: 400, slotM: 100 }); ctx.toast('🧪 테스트용: 400m · 100m 구간(4칸)'); } }, '🧪 테스트용으로 바꾸기 (400m / 100m 구간)'),
         h('button', { onclick: () => { setSetting({ distanceM: DEFAULTS.mission.distanceM, slotM: DEFAULTS.mission.slotM }); ctx.toast('기본값으로 되돌렸어요 (2000m / 500m 구간)'); } }, '기본값으로 되돌리기 (2000m / 500m)')),
+      h('button', { onclick: () => {
+        const id = `t${ctx.now()}`; ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, claw: addKey(p.claw, { id, ts: ctx.now(), sim: true }) })));
+        ctx.toast(`🧪 시험 열쇠를 넣었어요 (모두 ${ctx.profile.claw.keys.length}개)`);
+      } }, '🧪 인형뽑기 시험 열쇠 넣기'),
       h('button', { onclick: () => {
         ctx.update((st) => updateActiveProfile(st, (p) => clearSimData(p, ctx.now())));
         ctx.toast('🧪 거래·기록을 지웠어요');

@@ -1,5 +1,5 @@
 // ② 잡기 · 목표 달성 · 실패 화면. 부모가 켜 두면 카메라 돋보기로 숨은 친구를 찾는다(js/ui/finder.js).
-// 칸마다 확보한 보상(친구 또는 💰 돈 주머니)을 차례로 연다. 하나 열 때마다 저장해서 앱이 꺼져도 이어진다.
+// 칸마다 확보한 보상(친구 또는 보물 상자)을 차례로 연다. 하나 열 때마다 저장해서 앱이 꺼져도 이어진다.
 // 걷는 중에는 미션 화면 위에 겹쳐 열리고(args.onDone), 미션 뒤에는 홈·미션 화면에서 단독으로 열린다.
 import { h, won, show, push } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
@@ -11,6 +11,7 @@ import { isResumable } from '../core/mission.js';
 import { loadCheckpoint } from '../device/storage.js';
 import { chargeFrom } from '../core/phoneTime.js';
 import { earnLeft } from '../core/earnings.js';
+import { addKey } from '../core/claw.js';
 import { batteryRow } from './battery.js';
 import { createFinderStage } from './finder.js';
 import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
@@ -39,7 +40,7 @@ export function collectScreen(ctx, root, args = {}) {
   showNext();
   return closeFinder;
 
-  // 친구·주머니·선물이 나오는 무대. 돋보기를 켜 두었으면 먼저 찾아야 누를 수 있다.
+  // 친구·보물 상자가 나오는 무대. 돋보기를 켜 두었으면 먼저 찾아야 누를 수 있다.
   function showStage({ head, creature, extra = [], after = [], hint, foundText }) {
     if (!ctx.state.settings.finderOn) { show(root, head, safety(), say(ctx, foundText, 'cheer'), scene('catch', 'stage', creature, extra), after); return; }
     if (!ready) {
@@ -115,7 +116,7 @@ export function collectScreen(ctx, root, args = {}) {
     const renderDots = () => show(dots, Array.from({ length: need }, (_, i) => h('span', { class: i < taps ? 'on' : '' }, art(i < taps ? 'star' : 'star-empty', 30))));
     renderDots();
 
-    const creature = h('button', { class: `creature${isPouch ? ' item' : ''}`, 'aria-label': isPouch ? '돈 주머니 열기' : '친구 톡 누르기' }, isPouch ? art('pouch') : friendImg(ch.id));
+    const creature = h('button', { class: `creature${isPouch ? ' item' : ''}`, 'aria-label': isPouch ? '보물 상자 열기' : '친구 톡 누르기' }, isPouch ? art('chest') : friendImg(ch.id));
     creature.addEventListener('click', () => {
       if (taps >= need) return;            // 이미 열었으면 무시(연타로 두 번 받는 것 방지)
       taps++;
@@ -126,21 +127,22 @@ export function collectScreen(ctx, root, args = {}) {
     });
 
     showStage({
-      head: h('div', { class: 'topbar' }, h('h2', {}, `${number}번 ${isPouch ? '선물' : '친구'}`), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`)),
+      head: h('div', { class: 'topbar' }, h('h2', {}, `${number}번 ${isPouch ? '보물' : '친구'}`), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`)),
       creature, extra: [tok], after: [dots],
-      hint: isPouch ? '어디서 짤랑 소리가 나!' : '어디 숨었지?',
-      foundText: isPouch ? '돈 주머니야! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아',
+      hint: isPouch ? '어디서 반짝 빛이 나!' : '어디 숨었지?',
+      foundText: isPouch ? '보물 상자다! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아',
     });
 
     function collected() {
-      // 돈 주머니도 이번 주에 남은 금액까지만
+      // 상자 속 돈도 이번 주에 남은 금액까지만
       const found = isPouch ? Math.min(item.amount, earnLeft(ctx.profile.ledger, ctx.now(), ctx.state.settings.weeklyEarnLimit, sim)) : 0;
       const wasNew = !isPouch && !(ctx.profile.collection[ch.id] > 0);
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         pending: takeFirst(p.pending),
+        claw: item.key ? addKey(p.claw, { id: `k${ctx.now()}-${items.length}`, ts: ctx.now(), sim }) : p.claw,
         collection: isPouch ? p.collection : { ...p.collection, [ch.id]: (p.collection[ch.id] || 0) + 1 },
-        ledger: found > 0 ? append(p.ledger, makeEntry({ type: 'find', amount: found, ts: ctx.now(), note: '돈 주머니', sim, account: 'wallet' })) : p.ledger,
+        ledger: found > 0 ? append(p.ledger, makeEntry({ type: 'find', amount: found, ts: ctx.now(), note: '보물 상자', sim, account: 'wallet' })) : p.ledger,
       })));
       ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
       creature.classList.add('gone');
@@ -149,7 +151,7 @@ export function collectScreen(ctx, root, args = {}) {
         show(root,
           h('div', { class: `reveal card center bg-${isPouch ? 'legend' : ch.rarity}` },
             isPouch
-              ? [h('h2', {}, '돈 주머니 발견!'), art('pouch'), h('div', { class: 'big-money' }, `+${won(found)}`), h('div', { class: 'dim' }, found < item.amount ? '이번 주에 벌 수 있는 돈을 다 벌었어!' : '지갑에 쏙 넣었어')]
+              ? [h('h2', {}, item.key ? '황금열쇠 발견!' : '돈이 들었어!'), art(item.key ? 'key' : 'chest'), item.key && h('b', {}, '홈에서 인형뽑기 한 판!'), found > 0 && h('div', { class: 'big-money' }, `+${won(found)}`), h('div', { class: 'dim' }, found < item.amount ? '이번 주에 벌 수 있는 돈을 다 벌었어!' : '돈은 지갑에 쏙 넣었어')]
               : [h('h2', {}, wasNew ? '새 친구 저장 완료!' : '또 만났네!'), friendImg(ch.id), h('h2', {}, ch.name),
                  h('span', { class: `pill rarity-${ch.rarity}` }, RARITY_LABEL[ch.rarity]),
                  !wasNew && h('div', { class: 'dim' }, `지금 ${ctx.profile.collection[ch.id]}마리 있어`)],

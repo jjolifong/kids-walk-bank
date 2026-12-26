@@ -76,9 +76,9 @@ test('돈 주머니: 금액은 100/200/300만, 비율 60/30/10', () => {
   assert.ok(Math.abs(cnt[100] / 1e5 - 0.6) < 0.01); assert.ok(Math.abs(cnt[200] / 1e5 - 0.3) < 0.01); assert.ok(Math.abs(cnt[300] / 1e5 - 0.1) < 0.01);
 });
 
-test('칸 보상: 주머니는 약 10%, 끄면 0%, 확률 설정을 따른다', () => {
+test('칸 보상: 보물 상자는 약 15%, 끄면 0%, 확률 설정을 따른다', () => {
   const rate = (opts) => { const rng = mulberry32(5); let n = 0; for (let i = 0; i < 50000; i++) if (rollSlotReward(rng, 0, { pool: POOL, ...opts }).kind === 'pouch') n++; return n / 50000; };
-  assert.ok(Math.abs(rate({}) - 0.10) < 0.01);
+  assert.ok(Math.abs(rate({}) - 0.15) < 0.01);
   assert.equal(rate({ pouchOn: false }), 0);
   assert.ok(Math.abs(rate({ pouchChancePct: 30 }) - 0.30) < 0.01);
   assert.equal(rate({ pouchChancePct: 0 }), 0);

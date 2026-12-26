@@ -5,7 +5,7 @@ import { HAIR_COLORS, OUTFIT_COLORS } from '../core/look.js';
 const W = 28; const H = 32;
 const INK = '#1d2b3a'; const SKIN = '#ffe3c2'; const SKIN_D = '#f2b98c'; const BLUSH = '#ff9a7a'; const WHITE = '#ffffff';
 const GOLD = '#ffd43b'; const GOLD_D = '#c98a00'; const ORANGE = '#ff7a29'; const ORANGE_D = '#c84308';
-const RED = '#e8402e'; const RED_D = '#a92e12'; const STEEL = '#d5dee8'; const STEEL_D = '#93a5b8'; const JEAN = '#1668a8'; const JEAN_D = '#0f4a7a';
+const RED = '#e8402e'; const RED_D = '#a92e12'; const STEEL = '#d5dee8'; const STEEL_D = '#93a5b8'; const JEAN = '#1668a8'; const JEAN_D = '#0f4a7a'; const SKY = '#5bc4f5'; const LEAF = '#54c45e'; const LEAF_D = '#1a7434'; const PLUM = '#a98bea'; const PLUM_D = '#6545a8';
 
 function board() {
   const px = Array.from({ length: H }, () => Array(W).fill(null));
@@ -118,6 +118,7 @@ function faceWalk(r) {
   r(SKIN_D, 11, 12, 1, 2); r(INK, 14, 11, 2, 3); r(WHITE, 15, 11, 1, 1); r(INK, 18, 11, 1, 3); r(BLUSH, 13, 14, 2, 1); r(RED_D, 16, 15, 2, 1);
 }
 
+const wipeSides = (px, rows) => { for (let y = 0; y < rows; y += 1) for (let x = 0; x < W; x += 1) if (x < 6 || x > 21) px[y][x] = null; };   // 머리를 감싸는 모자 옆으로 나온 머리 지우기
 const wipeTop = (px, rows) => { for (let y = 0; y < rows; y += 1) px[y].fill(null); };   // 모자 아래로 튀어나온 머리 지우기
 
 function drawHat({ px, r }, id, walk) {
@@ -134,6 +135,25 @@ function drawHat({ px, r }, id, walk) {
     for (const x of [8, 13, 18]) r(GOLD, x, 1, 2, 3);
     r(GOLD, 8, 3, 12, 3); r(GOLD_D, 8, 5, 12, 1); r(RED, 13, 3, 2, 2); r('#5bc4f5', 9, 4); r('#5bc4f5', 18, 4);
   }
+  if (id === 'dinohood') {   // 이빨이 난 보라색 공룡 머리를 뒤집어쓴 모자
+    wipeTop(px, 8); wipeSides(px, 14);
+    r(GOLD, 13, 1, 2, 2); r(GOLD, 8, 2, 2, 2); r(GOLD, 18, 2, 2, 2);
+    r(PLUM, 8, 3, 12, 2); r(PLUM, 6, 5, 16, 3); r(PLUM, 5, 7, 2, 7); r(PLUM_D, 9, 5, 2, 1); r(INK, 9, 6, 2, 1);
+    if (walk) { r(PLUM, 5, 7, 6, 9); r(PLUM_D, 10, 9, 1, 7); r(GOLD, 3, 8, 2, 2); r(GOLD, 3, 12, 2, 2); r(PLUM, 9, 5, 2, 2); r(PLUM_D, 17, 5, 2, 1); r(INK, 17, 6, 2, 1); for (const x of [12, 15, 18]) r(WHITE, x, 8, 2, 1); } else { r(PLUM, 21, 7, 2, 7); r(PLUM_D, 17, 5, 2, 1); r(INK, 17, 6, 2, 1); r(PLUM_D, 13, 6, 1, 1); r(PLUM_D, 15, 6, 1, 1); for (const x of [8, 11, 15, 18]) r(WHITE, x, 8, 2, 1); }
+  }
+  if (id === 'spacehelm') {
+    wipeTop(px, 7); wipeSides(px, 16);
+    r(GOLD, 13, 1, 2, 1); r(WHITE, 9, 2, 10, 2); r(WHITE, 7, 3, 14, 3); r(WHITE, 5, 5, 18, 2); r(WHITE, 5, 6, 3, 10); r(WHITE, 20, 6, 3, 10);
+    r(SKY, 8, 7, 12, 1); r(SKY, 8, 8, 1, 7); r(SKY, 19, 8, 1, 7); r(WHITE, 17, 8, 2, 1); r(STEEL_D, 6, 16, 16, 1); r(RED, 5, 10, 2, 3);
+    if (walk) { r(WHITE, 5, 6, 6, 10); r(SKY, 11, 8, 1, 7); r(WHITE, 20, 6, 1, 10); r(SKY, 19, 8, 1, 7); for (let y = 0; y < 16; y += 1) r(null, 21, y, 7); r(RED, 7, 10, 2, 3); } else r(RED, 21, 10, 2, 3);
+  }
+  if (id === 'hornhelm') {
+    wipeTop(px, 7);
+    const horn = (x, d) => { r(GOLD, x, 4, 3, 3); r(GOLD, x + (d < 0 ? -1 : 2), 2, 2, 3); r(GOLD_D, x, 6, 3, 1); };
+    horn(4, -1); horn(21, 1);
+    r(SKY, 9, 2, 10, 1); r(SKY, 7, 3, 14, 4); r(JEAN, 7, 7, 14, 1); r(STEEL, 13, 2, 2, 6); r(WHITE, 9, 4, 2, 1);
+    if (walk) { r(STEEL, 13, 2, 2, 2); r(STEEL, 17, 2, 2, 6); }
+  }
 }
 function drawFace(r, id, walk) {
   if (id === 'glasses') {
@@ -147,16 +167,36 @@ function drawFace(r, id, walk) {
     const eye = (x, w = 2) => { r(WHITE, x, 11, w, 3); r(INK, x, 12, 1, 2); };
     if (walk) { r(JEAN, 8, 11, 12, 3); r(JEAN, 11, 10, 9, 1); eye(14); r(WHITE, 18, 11, 1, 3); r(INK, 18, 12, 1, 2); } else { r(JEAN, 7, 11, 14, 3); r(JEAN, 8, 10, 12, 1); r(WHITE, 10, 11, 2, 3); r(INK, 10, 12, 2, 2); r(WHITE, 16, 11, 2, 3); r(INK, 16, 12, 2, 2); }
   }
+  if (id === 'scarf') {
+    if (walk) { r(ORANGE, 9, 14, 12, 3); r(ORANGE_D, 9, 16, 11, 1); r(ORANGE, 5, 14, 4, 2); r(ORANGE_D, 3, 15, 3, 2); r(GOLD, 14, 15); r(GOLD, 17, 15); } else { r(ORANGE, 8, 14, 12, 3); r(ORANGE_D, 9, 16, 10, 1); r(ORANGE, 20, 14, 3, 2); r(ORANGE_D, 22, 15, 3, 2); r(GOLD, 10, 15); r(GOLD, 13, 15, 2, 1); r(GOLD, 17, 15); }
+  }
+  if (id === 'gum') {
+    const x = walk ? 18 : 11;
+    r(INK, x, 13, 6, 6); r(INK, x + 1, 12, 4, 1); r(SKY, x + 1, 13, 4, 5); r(SKY, x, 14, 6, 3); r(JEAN, x + 1, 17, 4, 1); r(WHITE, x + 1, 14, 1, 1);
+  }
 }
 // 등에 메는 것: 몸보다 먼저 뒤를 그리고(drawBack), 몸 위에 끈을 얹는다(drawStrap)
 function drawBack(r, id, walk) {
   if (id === 'cape' && walk) { r(RED, 5, 17, 6, 5); r(RED, 3, 20, 6, 5); r(RED, 1, 23, 7, 2); r(RED_D, 3, 24, 5, 1); r(RED_D, 6, 20, 1, 4); }
   if (id === 'cape' && !walk) { r(RED, 6, 17, 16, 5); r(RED, 5, 20, 18, 7); r(RED_D, 5, 26, 18, 1); r(RED_D, 7, 22, 1, 4); r(RED_D, 20, 22, 1, 4); }
+  if (id === 'jetpack') {
+    for (const x of walk ? [4] : [4, 20]) { r(RED, x, 15, 4, 2); r(STEEL, x, 17, 4, 6); r(STEEL_D, x, 20, 4, 1); r(INK, x + 1, 23, 2, 1); r(ORANGE, x, 24, 4, 2); r(GOLD, x + 1, 25, 2, 2); }
+  }
+  if (id === 'wings') {
+    const side = walk ? [(x) => x + 2] : [(x) => x, (x, w) => W - x - w];
+    for (const at of side) { const q = (c, x, y, w, hh) => r(c, at(x, w), y, w, hh); q(LEAF, 5, 17, 4, 4); q(LEAF, 3, 16, 4, 4); q(LEAF, 1, 15, 3, 3); q(GOLD, 3, 20, 2, 2); q(GOLD, 5, 21, 2, 2); q(GOLD, 1, 18, 2, 2); q(LEAF_D, 4, 18, 3, 1); }
+  }
+  if (id === 'board') {
+    const x = walk ? 4 : 21; const wheel = walk ? 2 : 25;
+    r(ORANGE, wheel, 17, 2, 2); r(ORANGE, wheel, 23, 2, 2); r(GOLD, x, 15, 4, 12); r(GOLD, x + 1, 14, 2, 14); r(RED, x + 1, 19, 2, 3);
+  }
 }
 function drawStrap(r, id, walk) {
   if (id === 'cape') { r(GOLD, 9, 17, walk ? 9 : 10, 1); if (!walk) r(GOLD_D, 13, 17, 2, 2); }
   if (id === 'bag' && walk) { r(GOLD, 5, 17, 4, 6); r(GOLD_D, 5, 20, 4, 1); r(GOLD_D, 5, 22, 4, 1); r(INK, 9, 17, 1, 5); r('#8b5a2b', 10, 17, 1, 3); }
   if (id === 'bag' && !walk) { r('#8b5a2b', 10, 17, 1, 5); r('#8b5a2b', 17, 17, 1, 5); r(GOLD, 6, 18, 1, 2); r(GOLD, 21, 18, 1, 2); }
+  if (id === 'jetpack' && !walk) { r(INK, 10, 17, 1, 4); r(INK, 17, 17, 1, 4); }
+  if (id === 'board') for (let i = 0; i < 5; i += 1) r('#8b5a2b', walk ? 10 + i : 17 - i, 17 + i);
 }
 
 // look과 자세('front' | 'walk')로 SVG 문자열을 만든다
