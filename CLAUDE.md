@@ -93,7 +93,7 @@ HTML 시안:
 
 - 기존 프로토타입: `dragon_radar_bank.html` (있다면 참고만 하고, 새 구조로 옮긴다)
 - 진행 Phase: **Phase 2(디자인) 적용 완료, 사용자 평가 대기** — 브랜치 `phase-2-design`(`phase-4-bank`에서 갈라짐). 디자인은 사용자가 고른 "포켓 게임기"(기준 시안 `design/samples/pixel_v2.html`), 아이 화면 문구·음성은 동행 친구(기본은 로봇 **비피**)의 짧은 반말, 부모 화면은 차분한 해요체. 그림은 `assets/characters/{id}.svg`(12종)와 `assets/ui/`, 불러오는 도우미는 `js/ui/art.js`.
-- 폰이 쓰는 배포 브랜치는 `phase-4-bank`(GitHub Pages). 은행(D 단계), 동행 친구 여섯(비피·아기 악어·댕댕이·고양이·펭귄·아기 순록), 느림 경고 2초 반복, 내 캐릭터 꾸미기·레벨까지 들어 있다. `schemaVersion` 6(배포본), 7(인형뽑기, 아직 배포 안 함).
+- 폰이 쓰는 배포 브랜치는 `phase-4-bank`(GitHub Pages). 은행(D 단계), 동행 친구 여섯(비피·아기 악어·댕댕이·고양이·펭귄·아기 순록), 느림 경고 2초 반복, 내 캐릭터 꾸미기·레벨까지 들어 있다. `schemaVersion` 7.
 - 내 캐릭터 꾸미기·이름 짓기·레벨. 조각 목록 `js/core/look.js`, 레벨 `js/core/level.js`, 그림은 파일이 아니라 `js/ui/hero.js`가 점판에 그린다(조각을 더하면 `tests/hero.test.js`가 모든 조합의 테두리를 검사). 화면은 `js/ui/dressup.js`(나·동행 친구 탭)이고 홈 위쪽 레벨 상자로 들어간다.
 - 칸을 채우면 바로 친구를 잡고, 상점은 목표를 끝까지 걸은 날만 열림. 아이마다 폰이 따로라 프로필 선택 화면은 만들지 않음.
 - 카메라 돋보기(계획서 v2.7, 배포됨). 설정 `finderOn` 기본 꺼짐(부모 모드에서 켬). 계산 `js/core/finder.js`, 카메라 `js/device/camera.js`, 움직임 `js/device/motion.js`, 화면 `js/ui/finder.js`(부모용 연습 화면 포함). 실제 폰에서 잘 되는 것을 사용자가 확인함.
@@ -103,5 +103,5 @@ HTML 시안:
 - 데이터 없이 쓰기(계획서 v2.11, 배포됨): `sw.js`(꺼내 주기만), `js/device/offline.js`(받기), `js/core/appVersion.js`(와이파이에서만 받고 바꿈), `js/ui/offline.js`. **앱 파일을 고치면 커밋 전에 `node tools/make-version.mjs`를 실행**한다(안 하면 `tests/offline.test.js`가 실패하고 폰이 새 버전을 받지 못한다).
 - 완주 보너스와 일주일 상한(계획서 v2.12, 배포됨): 7일 완주하면 최저 3,010원, 한 주 최대 5,000원(이자 별도). 규칙 `js/core/earnings.js`, 장부 종류 `finish`.
 - 평균 속도 계산(계획서 v2.13, 배포됨): 최소 속도보다 천천히 걸은 시간도 평균에 넣고 멈춘 시간만 뺀다(`js/core/mission.js`의 `slowM`·`slowSec`).
-- 보물 상자·황금열쇠·인형뽑기(계획서 v2.14, 아직 배포 안 함): 규칙 `js/core/claw.js`, 화면 `js/ui/claw.js`, 상품은 `js/core/look.js`에서 `prize: true`인 조각. 보상 항목의 이름은 예전 그대로 `pouch`이고 열쇠가 들었으면 `key: true`. 설정 `clawOn`.
+- 보물 상자·황금열쇠·인형뽑기(계획서 v2.14, 배포됨): 규칙 `js/core/claw.js`, 화면 `js/ui/claw.js`, 상품은 `js/core/look.js`에서 `prize: true`인 조각. 보상 항목의 이름은 예전 그대로 `pouch`이고 열쇠가 들었으면 `key: true`. 설정 `clawOn`.
 - 아직 안 한 것: Phase 3의 나머지(드래곤볼·커스텀 캐릭터), Phase 5의 나머지(2주 실전 튜닝).
