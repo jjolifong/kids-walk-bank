@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>움직이는 홈 시안</title>
+<link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/app.css"><link rel="stylesheet" href="../../css/toy.css">
+<style>
+.bar1{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;padding:10px 10px 8px;background:var(--c-sand)}.bar1 .hud{position:static;display:contents}
+.toy.home{background:var(--c-sand)}
+.trail{position:relative;height:252px;overflow:hidden;border:solid var(--c-ink);border-width:3px 0;background:linear-gradient(#5bc4f5 0 40%,#8fdcf7 40% 58%,#bdecfb 58%);--d:4.5px;contain:paint}
+.trail>*{position:absolute}.lay{left:0;top:0;height:100%;width:calc(var(--d)*640);background-size:calc(var(--d)*160) calc(var(--d)*56);image-rendering:pixelated;will-change:transform}
+.trail button.who{padding:0;border:0;background:none;box-shadow:none;min-height:0;display:block;bottom:12px;height:144px}.trail button.who:active{transform:none}
+.who img{height:100%;width:auto;max-width:none;visibility:hidden;position:absolute;left:0;bottom:0}.who img.on{visibility:visible}.who .bod{position:relative;height:100%;display:block;width:100%}
+.who::after{content:"";position:absolute;left:16%;right:16%;bottom:-3px;height:9px;border-radius:50%;background:var(--c-ink);opacity:.3;z-index:-1}
+.hero{left:50%;width:126px}.buddy{left:8%;width:144px}.puff{width:9px;height:9px;background:#fff6dc;border:2px solid #d9b77c;bottom:14px;opacity:0}.run .puff{animation:puff .5s steps(4) infinite!important}.puff:nth-of-type(2n){animation-delay:.25s!important}@keyframes puff{0%{opacity:1}to{opacity:0;transform:translate(-26px,-12px)}}
+.trail .bub{left:12px;top:10px;bottom:auto}.trail .bub::after{left:52px}.trail .wal{right:10px;top:12px;font-size:18px}
+.pad{border-top:0}
+</style></head><body><div id="app"></div><script type="module">
+import { h } from '../../js/ui/dom.js'; import { heroSrc } from '../../js/ui/hero.js'; import { defaultLook, PARTS } from '../../js/core/look.js';
+const q=new URLSearchParams(location.search),st=location.hash.slice(1),done=st==='done',half=st==='walk',U='../../assets/ui/',V='home_v4/',c=q.get('b')||'bipi';
+const look={...defaultLook(),...(q.get('hat')?{hat:q.get('hat')}:{}),...(q.get('back')?{back:q.get('back')}:{}),...(q.get('outfit')?{outfit:q.get('outfit')}:{})};
+const P=['walk','pass','run','tuck'];
+const bud=p=>p==='walk'?(c==='bipi'?U+'bipi-walk.svg':`../../assets/companions/${c}-walk.svg`):p==='joy'?(c==='bipi'?U+'bipi-jump.svg':`../../assets/companions/${c}-cheer.svg`):V+c+'-'+p+'.svg';
+document.querySelector('#app').innerHTML=`<div class="toy home"><div class="bar1"><div class="hud">
+<button class="key"><span><i class="face"><img src="${heroSrc(look,'front')}"></i><span class="nm">용사<small class="hot">레벨 1</small></span><b class="go">›</b></span></button>
+<button class="key"><span><img src="${U}bank.svg" style="height:32px"><span class="nm"><small>은행</small>2,400원</span><b class="go">›</b></span></button></div></div>
+<div class="trail"><div class="lay" style="background-image:url(${V}cloud.svg);" data-s="120"></div><div class="lay" style="background-image:url(${V}far.svg);" data-s="70"></div><div class="lay" style="background-image:url(${V}hill.svg);" data-s="26"></div><div class="lay" style="background-image:url(${V}ground.svg);" data-s="9"></div>
+<i class="puff" style="left:14%"></i><i class="puff" style="left:19%"></i><i class="puff" style="left:52%"></i><i class="puff" style="left:56%"></i>
+<button class="who buddy" aria-label="짝꿍 바꾸기"><span class="bod">${[...P,'joy'].map(p=>`<img data-p="${p}" src="${bud(p)}" alt="">`).join('')}</span></button>
+<button class="who hero" aria-label="나 꾸미기"><span class="bod">${[...P,'front'].map(p=>`<img data-p="${p}" src="${heroSrc(look,p)}" alt="">`).join('')}</span></button>
+<div class="nine bub"><div class="line"></div></div><div class="wal"><img src="${U}coin.svg" style="height:24px">지갑 850원</div></div>
+<div class="pad"><button class="go-btn start" ${done?'disabled':''}><span>${done?'오늘은 끝!':half?'▶ 이어서 걷기':'▶ 출발!'}</span></button><div class="tip">${done?'내일 또 걷자!':half?'1000m만 더 걸으면 돼!':'오늘은 2000m! 500m마다 친구 한 마리'}</div>
+<div class="menu" style="grid-template-columns:repeat(3,1fr)"><button class="key" onclick="location.href='claw_v3.html'"><span><img class="i" src="${U}menu-claw.svg">인형뽑기<small class="hot">열쇠 2개</small></span><i class="badge">2</i></button><button class="key ${done?'':'off'}"><span><img class="i" src="${U}menu-shop${done?'':'-shut'}.svg">상점<small class="${done?'hot':''}">${done?'열렸어!':'완주하면 열려'}</small></span></button><button class="key"><span><img class="i" src="${U}menu-book.svg">친구 도감<small>3 / 12</small></span></button></div>
+<div class="nine"><div class="phone-goal"><b>폰 30분까지 3칸!</b><div class="battery-row"><img class="phone" src="${U}phone.svg"><div class="battery"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div></div></div>
+<div class="foot"><span>음악은 출발 전에 틀어 줘.<br>다른 앱을 켜면 기록이 멈춰!</span><button class="key"><span><img src="${U}lock.svg" style="height:20px">부모님</span></button></div></div></div>`;
+const $=s=>document.querySelector(s),stage=$('.trail'),lays=[...document.querySelectorAll('.lay')].map(e=>e.animate([{transform:'translateX(0)'},{transform:'translateX(-720px)'}],{duration:e.dataset.s*1000,iterations:Infinity}));
+const pose=(who,p,up)=>{const b=$('.'+who+' .bod');for(const i of b.children)i.classList.toggle('on',i.dataset.p===p);b.style.transform=`translateY(${-up*4.5}px)`};
+const say=t=>$('.line').textContent=t;
+let run=false,t=0,left=0,timer=0;const still=q.has('still');   // 시안은 컴퓨터의 '애니메이션 줄이기' 설정과 상관없이 움직인다
+const speed=r=>lays.forEach(a=>a&&(a.playbackRate=r));
+function mode(r){run=r;stage.classList.toggle('run',r);speed(r?2.4:1);left=r?26:44;say(r?'달려라 달려!':half?'이어서 갈까?':'친구 찾으러 가자!')}
+// 걷기: 딛기 → 모으기, 뛰기: 떠오르기 → 접기. 짝꿍은 반 박자 어긋나게.
+function step(){t++;if(done){const up=t%4<2?0:1;pose('hero','front',t%4===1?2:0);pose('buddy','joy',up*2);timer=setTimeout(step,190);return}
+ const a=t%2,b=(t+1)%2;if(run){pose('hero',a?'run':'tuck',a?2:0);pose('buddy',b?'run':'tuck',b?2:0)}else{pose('hero',a?'walk':'pass',a?0:1);pose('buddy',b?'walk':'pass',b?0:1)}
+ if(--left<=0)mode(!run);timer=setTimeout(step,run?125:230)}
+if(done){speed(0);say('오늘도 멋졌어!')}else mode(st==='run');
+if(still){speed(0);pose('hero',done?'front':'walk',0);pose('buddy',done?'joy':'walk',0)}else step();
+// 시안에서만: 누르면 다른 짝꿍·다른 옷차림으로 바뀐다
+const next=(o)=>{const n=new URLSearchParams(location.search);for(const k in o)n.set(k,o[k]);location.search=n};
+const BB=['bipi','croc','dog','cat','penguin','reindeer'],LL=[['cap','none','tee'],['dinohood','cape','dino'],['spacehelm','jetpack','robot'],['hornhelm','bag','armor'],['crown','wings','hero'],['headphones','board','soccer']];
+$('.buddy').onclick=()=>next({b:BB[(BB.indexOf(c)+1)%6]});$('.hero').onclick=()=>{const[hat,back,outfit]=LL[(LL.findIndex(l=>l[0]===look.hat)+1)%6];next({hat,back,outfit})};
+document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden&&!still)step()});
+</script></body></html>

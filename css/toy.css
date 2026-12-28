@@ -12,25 +12,27 @@
 .toy button:focus-visible { outline: 3px solid var(--c-secondary); }
 .toy .hot { color: var(--c-primary); }
 
-/* 홈: 산책길 */
-.world { position: relative; aspect-ratio: 108 / 132; margin-top: -26px; background: url(../assets/ui/home-meadow.png) 0 0 / 100% 100%; image-rendering: pixelated; }
-.world > * { position: absolute; } .toy.home { overflow: hidden; }
-.hud { left: 10px; right: 10px; top: 36px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; align-items: center; }
+/* 홈: 움직이는 그림. --d는 그림 속 점 하나(js/ui/trail.js의 DOT) */
+.toy.home { overflow: hidden; }
+.hud { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; padding: 10px 10px 8px; background: var(--c-sand); }
 .hud .key > span { display: flex; align-items: center; gap: 7px; margin: -6px -2px; min-height: 42px; text-align: left; font-size: 19px; line-height: 1.1; }
 .hud .nm { white-space: nowrap; min-width: 0; } .hud .nm.long { font-size: 15px; white-space: normal; overflow-wrap: anywhere; } .hud small { display: block; } .hud small:not(.hot) { color: var(--c-text-dim); }
 .hud .face { width: 44px; height: 44px; border-radius: 50%; border: var(--line); background: var(--c-sky-soft); overflow: hidden; flex: none; } .hud .face img { width: 60px; max-width: none; margin: -1px 0 0 -10px; }
 .hud .go { margin-left: auto; font-size: 24px; color: var(--c-primary); }
-.wal { display: flex; align-items: center; gap: 6px; font-size: 18px; padding-left: 12px; white-space: nowrap; }
-.world .ch { transform: translate(-50%, -100%); padding: 0; min-height: 0; border: 0; background: none; box-shadow: none; display: block; }
-.world .ch::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -3px; height: 9px; border-radius: 50%; background: var(--c-ink); opacity: .36; }
-.world .ch img { position: relative; height: 100%; width: auto; max-width: none; } .world .hero { left: 41%; top: 98%; height: 27%; } .world .buddy { left: 14%; top: 97%; height: 21%; }
-.world .waiting { animation: nudge 1.2s steps(3) infinite; } @keyframes nudge { 50% { margin-top: -5px; } }
-.call { position: absolute; left: -12px; top: 28%; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: var(--line); background: var(--c-gold); font-size: 17px; }
-.bub { left: 4%; bottom: 45%; white-space: nowrap; font-size: 18px; } .bub::after { content: ""; position: absolute; left: 24px; bottom: -22px; width: 10px; height: 10px; background: var(--c-bg); border: solid var(--c-ink); border-width: 0 2px 2px; }
-.flag { left: 82%; top: 50.5%; height: 15%; transform: translate(-12%, -100%); } .dist { left: 79%; top: 39%; transform: translateX(-100%); font-size: 18px; white-space: nowrap; }
+.wal { display: flex; align-items: center; gap: 6px; font-size: 18px; white-space: nowrap; }
+.trail { --d: 4.5px; position: relative; height: calc(var(--d) * 56); flex: none; overflow: hidden; contain: paint; border: solid var(--c-ink); border-width: 3px 0; box-sizing: content-box; background: linear-gradient(var(--c-sky) 0 40%, #8fdcf7 40% 58%, #bdecfb 58%); }
+.trail > * { position: absolute; } .trail .wal { right: 10px; top: 12px; }
+.lay { left: 0; top: 0; height: 100%; width: calc(var(--d) * 640); background-size: calc(var(--d) * 160) calc(var(--d) * 56); image-rendering: pixelated; will-change: transform; }
+.toy .trail button.who { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; display: block; bottom: 12px; height: 144px; } .toy .trail button.who:active { transform: none; }
+.trail .hero { left: 50%; width: 126px; } .trail .buddy { left: 8%; width: 144px; }
+.who .bod { position: relative; display: block; width: 100%; height: 100%; } .who .bod img { position: absolute; left: 0; bottom: 0; height: 100%; width: auto; max-width: none; visibility: hidden; } .who .bod img.on { visibility: visible; }
+.trail .who::after { content: ""; position: absolute; left: 16%; right: 16%; bottom: -3px; height: 9px; border-radius: 50%; background: var(--c-ink); opacity: .3; z-index: -1; }
+.puff { width: 9px; height: 9px; bottom: 14px; opacity: 0; background: var(--c-bg); border: 2px solid var(--c-dot); } .run .puff { animation: puff .5s steps(4) infinite; } .run .puff:nth-of-type(2n) { animation-delay: .25s; }
+@keyframes puff { 0% { opacity: 1; } to { opacity: 0; transform: translate(-26px, -12px); } }
+.bub { left: 12px; top: 10px; white-space: nowrap; font-size: 18px; } .bub::after { content: ""; position: absolute; left: 52px; bottom: -22px; width: 10px; height: 10px; background: var(--c-bg); border: solid var(--c-ink); border-width: 0 2px 2px; }
 
 /* 홈: 조작판 */
-.pad { flex: 1; display: grid; align-content: start; gap: 12px; padding: 12px 12px calc(20px + env(safe-area-inset-bottom)); border-top: 3px solid var(--c-ink); box-shadow: inset 0 4px 0 var(--c-surface); background: radial-gradient(circle, var(--c-dot) 0 1.5px, transparent 2px) 0 0 / 18px 18px, var(--c-sand); }
+.pad { flex: 1; display: grid; align-content: start; gap: 12px; padding: 12px 12px calc(20px + env(safe-area-inset-bottom)); background: radial-gradient(circle, var(--c-dot) 0 1.5px, transparent 2px) 0 0 / 18px 18px, var(--c-sand); }
 .toy button.start { min-height: 80px; font-size: 31px; } .tip { text-align: center; font-size: 17px; margin: -4px 0 -3px; }
 .menu { display: grid; gap: 8px; } .toy .menu button.key { position: relative; }
 .menu .key > span { display: grid; justify-items: center; gap: 4px; margin: -2px -8px -4px; font-size: 17px; line-height: 1.1; white-space: nowrap; } .menu .i { height: 54px; }

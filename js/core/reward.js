@@ -12,8 +12,7 @@ function putRecord(profile, mission, { nowMs, sim, status }) {
     runId: mission.runId, startedAt: mission.startedAt, endedAt: nowMs, status, sim, distanceM: mission.distanceM,
     avgKmh: mission.avgKmh ?? null, slots: mission.slots.length, slotStars: mission.slots.map((x) => x.stars),
   };
-  const before = recordOf(profile, mission.runId); const exists = !!before;
-  if (before?.met) rec.met = before.met;                 // 산책길 그림에 쓰는 만난 친구(route.js)
+  const exists = !!recordOf(profile, mission.runId);
   return exists ? profile.missions.map((m) => (m.runId === mission.runId ? rec : m)) : [...profile.missions, rec];
 }
 

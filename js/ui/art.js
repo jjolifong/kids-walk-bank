@@ -18,10 +18,10 @@ export function friendImg(id, { cls = '', hidden = false } = {}) {
 export function starRow(n, size = 18) {
   return h('span', { class: 'stars', role: 'img', 'aria-label': `별 ${n}개` }, Array.from({ length: n }, () => art('star', size)));
 }
-// 내 캐릭터 그림(꾸민 모습). pose: front | walk
+// 내 캐릭터 그림(꾸민 모습). pose: front | walk | pass | run | tuck
 export const heroImg = (ctx, pose, cls = '') => h('img', { src: heroSrc(lookOf(ctx.profile), pose), alt: '', class: cls });
-// 짝꿍 그림. pose: face | wave | walk | cheer | jump | bank. 동물 친구는 동작이 셋이라 가까운 것으로 바꾼다.
-const POSE = { walk: 'walk', cheer: 'cheer', jump: 'cheer' };
+// 짝꿍 그림. pose: face | wave | walk | pass | run | tuck | cheer | jump | bank. 동물 친구는 동작이 셋이라 가까운 것으로 바꾼다.
+const POSE = { walk: 'walk', pass: 'pass', run: 'run', tuck: 'tuck', cheer: 'cheer', jump: 'cheer' };
 export function buddyImg(ctx, pose, cls = '', id = undefined) {
   const c = companionOf(ctx.profile, id);
   const bipi = c.id === 'bipi';

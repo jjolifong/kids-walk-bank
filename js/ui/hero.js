@@ -96,21 +96,33 @@ function hairWalk(r, id, c) {
   if (id === 'bowl') { r(c.main, 7, 9, 13, 2); r(c.main, 7, 11, 5, 2); r(c.shade, 7, 12, 5, 1); }
   if (id !== 'curly') { r(c.shade, 9, 6, 3, 1); r(c.shade, 8, 7, 1, 1); }
 }
-function bodyWalk(r, id, c) {
-  const legs = (m) => { r(m, 8, 23, 4, 3); r(m, 7, 25, 3, 2); r(m, 15, 23, 4, 3); r(m, 17, 25, 3, 1); };
-  const shoes = (m) => { r(m, 5, 26, 4, 2); r(m, 5, 25, 2, 2); r(m, 17, 26, 5, 2); r(WHITE, 17, 28, 5, 1); r(WHITE, 5, 28, 3, 1); };
+// 옆모습의 팔다리 자리. walk·pass를 번갈아 보이면 걷고, run·tuck을 번갈아 보이면 뛴다.
+const STEP = {
+  walk: { leg: [[8, 23, 4, 3], [7, 25, 3, 2], [15, 23, 4, 3], [17, 25, 3, 1]], shoe: [[5, 26, 4, 2], [5, 25, 2, 2], [17, 26, 5, 2]], sole: [[17, 28, 5, 1], [5, 28, 3, 1]],
+    hem: [[9, 23, 3, 1], [16, 23, 3, 1]], sock: [[7, 25, 3, 1], [17, 25, 3, 1]], sleeve: [[12, 18, 4, 2], [15, 19, 4, 2]], hand: [[19, 19, 2, 2]], under: [[12, 20, 3, 1]], cuff: [[15, 19, 1, 2], [17, 19, 1, 2]], glove: [[18, 19, 3, 2]] },
+  pass: { leg: [[9, 23, 4, 2], [8, 24, 3, 2], [13, 23, 4, 4]], shoe: [[6, 24, 3, 3], [13, 26, 5, 2]], sole: [[6, 27, 3, 1], [13, 28, 5, 1]],
+    hem: [[9, 23, 3, 1], [13, 23, 4, 1]], sock: [[8, 25, 2, 1], [13, 25, 4, 1]], sleeve: [[12, 18, 4, 2], [13, 19, 3, 2]], hand: [[14, 21, 2, 2]], under: [[12, 20, 1, 1]], cuff: [[13, 19, 3, 1], [13, 20, 3, 1]], glove: [[13, 21, 3, 2]] },
+  run: { leg: [[7, 23, 4, 2], [5, 24, 4, 2], [15, 22, 5, 3], [19, 24, 3, 2]], shoe: [[2, 23, 3, 4], [20, 25, 5, 2]], sole: [[1, 23, 1, 4], [20, 27, 5, 1]],
+    hem: [[9, 23, 2, 2], [16, 23, 2, 2]], sock: [[5, 24, 2, 2], [19, 24, 2, 1]], sleeve: [[12, 18, 5, 2], [16, 18, 2, 3]], hand: [[18, 17, 2, 2]], under: [[12, 20, 4, 1]], cuff: [[14, 18, 1, 2], [16, 18, 1, 2]], glove: [[17, 17, 3, 2]] },
+  tuck: { leg: [[9, 23, 4, 3], [13, 23, 5, 2], [14, 25, 3, 1]], shoe: [[9, 26, 5, 2], [12, 25, 4, 2]], sole: [[9, 28, 5, 1], [15, 25, 1, 2]],
+    hem: [[9, 23, 3, 1], [14, 23, 4, 1]], sock: [[9, 25, 3, 1], [14, 25, 2, 1]], sleeve: [[10, 18, 4, 2], [8, 19, 3, 2]], hand: [[6, 20, 2, 2]], under: [[11, 20, 3, 1]], cuff: [[10, 18, 1, 2], [8, 19, 1, 2]], glove: [[6, 20, 3, 2]] },
+};
+function bodyWalk(r, id, c, pose) {
+  const at = STEP[pose]; const all = (m, list) => { for (const p of list) r(m, ...p); };
+  const legs = (m) => all(m, at.leg);
+  const shoes = (m) => { all(m, at.shoe); all(WHITE, at.sole); };
   const pants = (m) => { r(m, 9, 22, 10, 2); };
   legs(SKIN); shoes(ORANGE);
   r(c.main, 9, 17, 10, 5);
-  const arm = (m, d) => { r(m, 12, 18, 4, 2); r(m, 15, 19, 4, 2); r(SKIN, 19, 19, 2, 2); r(d, 12, 20, 3, 1); };
-  if (id === 'tee') { pants(JEAN); r(JEAN, 9, 23, 3, 1); r(JEAN, 16, 23, 3, 1); arm(c.main, c.shade); }
+  const arm = (m, d) => { all(m, at.sleeve); all(SKIN, at.hand); all(d, at.under); };
+  if (id === 'tee') { pants(JEAN); all(JEAN, at.hem); arm(c.main, c.shade); }
   if (id === 'hoodie') { legs('#4a5c6e'); pants('#4a5c6e'); shoes(ORANGE); r(c.shade, 7, 16, 5, 3); arm(c.main, c.shade); }
-  if (id === 'stripe') { legs(JEAN); pants(JEAN); shoes(ORANGE); r(WHITE, 9, 18, 10, 1); r(WHITE, 9, 20, 10, 1); arm(c.main, c.shade); r(WHITE, 15, 19, 1, 2); r(WHITE, 17, 19, 1, 2); }
+  if (id === 'stripe') { legs(JEAN); pants(JEAN); shoes(ORANGE); r(WHITE, 9, 18, 10, 1); r(WHITE, 9, 20, 10, 1); arm(c.main, c.shade); all(WHITE, at.cuff); }
   if (id === 'overall') { r(WHITE, 9, 17, 10, 3); legs(c.main); pants(c.main); shoes(ORANGE); r(c.main, 10, 20, 9, 3); r(c.main, 11, 17, 2, 3); arm(WHITE, STEEL_D); r(c.main, 16, 17, 2, 2); }
-  if (id === 'soccer') { pants(WHITE); r(WHITE, 9, 23, 3, 1); r(WHITE, 16, 23, 3, 1); r(c.main, 7, 25, 3, 1); r(c.main, 17, 25, 3, 1); shoes(INK); arm(c.main, c.shade); r(WHITE, 15, 19, 1, 2); }
+  if (id === 'soccer') { pants(WHITE); all(WHITE, at.hem); all(c.main, at.sock); shoes(INK); arm(c.main, c.shade); all(WHITE, at.cuff.slice(0, 1)); }
   if (id === 'dino') { legs(c.main); pants(c.main); shoes(c.main); r(c.main, 5, 21, 4, 3); r(c.main, 3, 20, 3, 3); r(c.main, 2, 18, 2, 3); r(c.shade, 6, 20); r(c.shade, 4, 19); r('#fff2c6', 16, 17, 3, 6); r(GOLD_D, 16, 21, 3, 1); arm(c.main, c.shade); }
-  if (id === 'hero') { legs(c.main); pants(c.main); shoes(WHITE); r(c.shade, 9, 22, 10, 1); r(GOLD, 17, 22, 2, 1); r(WHITE, 16, 17, 3, 1); r(WHITE, 17, 18, 2, 1); arm(c.main, c.shade); r(WHITE, 18, 19, 3, 2); }
-  if (id === 'robot') { legs(STEEL); pants(STEEL); shoes(c.main); r(STEEL_D, 9, 22, 10, 1); r(INK, 16, 17, 3, 4); r('#54c45e', 17, 18); arm(STEEL, STEEL_D); r(c.main, 11, 17, 4, 3); r(c.shade, 18, 19, 3, 2); }
+  if (id === 'hero') { legs(c.main); pants(c.main); shoes(WHITE); r(c.shade, 9, 22, 10, 1); r(GOLD, 17, 22, 2, 1); r(WHITE, 16, 17, 3, 1); r(WHITE, 17, 18, 2, 1); arm(c.main, c.shade); all(WHITE, at.glove); }
+  if (id === 'robot') { legs(STEEL); pants(STEEL); shoes(c.main); r(STEEL_D, 9, 22, 10, 1); r(INK, 16, 17, 3, 4); r('#54c45e', 17, 18); arm(STEEL, STEEL_D); r(c.main, 11, 17, 4, 3); all(c.shade, at.glove); }
   if (id === 'armor') { legs(STEEL_D); pants(STEEL_D); shoes(STEEL); r(STEEL, 9, 17, 10, 5); r(c.main, 16, 17, 2, 5); r(GOLD, 9, 21, 10, 1); arm(STEEL, STEEL_D); r(STEEL, 11, 17, 4, 2); r(STEEL_D, 11, 19, 3, 1); }
 }
 function faceWalk(r) {
@@ -199,14 +211,14 @@ function drawStrap(r, id, walk) {
   if (id === 'board') for (let i = 0; i < 5; i += 1) r('#8b5a2b', walk ? 10 + i : 17 - i, 17 + i);
 }
 
-// look과 자세('front' | 'walk')로 SVG 문자열을 만든다
+// look과 자세('front' 또는 옆모습 'walk' | 'pass' | 'run' | 'tuck')로 SVG 문자열을 만든다
 export function heroSvg(look, pose = 'front') {
-  const walk = pose === 'walk'; const b = board(); const { px, r } = b;
+  const walk = pose !== 'front'; const b = board(); const { px, r } = b;
   const hc = HAIR_COLORS.find((c) => c.id === look.hairColor) || HAIR_COLORS[0];
   const oc = OUTFIT_COLORS.find((c) => c.id === look.outfitColor) || OUTFIT_COLORS[0];
   drawBack(r, look.back, walk);
   (walk ? hairBackWalk : hairBackFront)(r, look.hair, hc);
-  (walk ? bodyWalk : bodyFront)(r, look.outfit, oc);
+  (walk ? bodyWalk : bodyFront)(r, look.outfit, oc, pose);
   drawStrap(r, look.back, walk);
   (walk ? faceWalk : faceFront)(r);
   (walk ? hairWalk : hairFront)(r, look.hair, hc);

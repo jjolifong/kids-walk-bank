@@ -1,9 +1,8 @@
-// 홈: 위는 산책길 풍경(길이 곧 진행판), 아래는 장난감 게임기 조작판
+// 홈: 위는 주인공과 짝꿍이 걷는 움직이는 그림, 아래는 장난감 게임기 조작판
 import { h, push, won } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { missionsUsedToday, isShopOpen, pendingItems } from '../core/state.js';
 import { isResumable } from '../core/mission.js';
-import { routeSpots, spotPlace } from '../core/route.js';
 import { balance } from '../core/ledger.js';
 import { loadCheckpoint, clearCheckpoint } from '../device/storage.js';
 import { unusedCoupons } from '../core/phoneTime.js';
@@ -11,7 +10,8 @@ import { batteryRow } from './battery.js';
 import { updateNotice } from './offline.js';
 import { CHARACTER_POOL } from '../core/characters.js';
 import { levelOf } from '../core/level.js';
-import { art, buddyImg, heroImg, friendImg } from './art.js';
+import { art, heroImg } from './art.js';
+import { createTrail } from './trail.js';
 
 const goBtn = (props, ...text) => h('button', { ...props, class: 'go-btn start' }, h('span', {}, text));
 // 아래쪽 메뉴 단추: 그림 + 이름 + 상태 한마디
@@ -34,21 +34,6 @@ function phoneCard(ctx) {
     coupons.map((c) => h('div', { class: 'coupon' }, art('phone', 0, 'phone'), h('b', {}, `폰 ${c.minutes}분 쿠폰${c.sim ? ' 🧪' : ''}`))),
     coupons.length > 0 && h('div', { class: 'center' }, '부모님께 보여 드리고 써!'),
     s.phoneOn && h('div', { class: 'phone-goal' }, h('b', {}, `폰 ${s.phoneMinutes}분까지 ${DEFAULTS.phone.cells - cells.length}칸!`), batteryRow(cells.length))));
-}
-
-// 산책길: 칸마다 친구가 서 있다. 먼 친구부터 그려 가까운 친구가 앞에 온다.
-function routeEls(spots) {
-  const pic = (s) => {
-    if (s.state === 'todo') return art('mystery');
-    if (s.state === 'waiting') return [art('mystery'), h('i', { class: 'call' }, '!')];
-    if (s.who === 'chest') return art('chest');
-    return s.who ? friendImg(s.who) : art('star');
-  };
-  return spots.map((s, i) => {
-    const at = spotPlace(i, spots.length);
-    const tall = at.h * (s.state === 'met' && s.who === 'chest' ? 0.72 : 1);      // 상자 그림은 꽉 차 있어 조금 줄인다
-    return h('div', { class: `ch ${s.state}`, style: { left: `${at.x}%`, top: `${at.y}%`, height: `${tall}%` } }, pic(s));
-  }).reverse();
 }
 
 // 걷던 거리를 버리고 새로 시작. 잘못 눌러 잃지 않게 두 번 눌러야 한다.
@@ -77,9 +62,8 @@ export function homeScreen(ctx, root) {
   const walkedM = resumable ? Math.floor(cp.mission.effectiveM) : 0;
   const owned = Object.keys(p.collection).length;
   const distanceM = resumable ? cp.mission.distanceM : s.distanceM;
-  const spots = routeSpots(p, { distanceM: s.distanceM, slotM: s.slotM, nowMs: ctx.now(), sim: simActive, mission: resumable ? cp.mission : null, ended: limitReached || hasPending });
 
-  let startBtn; let line = '친구 찾으러 가자!'; let tip = `${s.slotM}m 걸을 때마다 친구 한 마리!`;
+  let startBtn; let line = '친구 찾으러 가자!'; let tip = `오늘은 ${s.distanceM}m! ${s.slotM}m마다 친구 한 마리`;
   if (resumable) {
     line = '이어서 갈까?'; tip = `${distanceM - walkedM}m만 더 걸으면 돼!`;
     startBtn = goBtn({ onclick: () => { ctx.feedback.open(); ctx.go('mission', { resume: true }); } }, '▶ 이어서 걷기');
@@ -95,23 +79,21 @@ export function homeScreen(ctx, root) {
   }
 
   const notice = updateNotice(ctx); const claw = clawButton(ctx);
+  const resting = limitReached && !resumable && !hasPending;                // 오늘은 더 걸을 일이 없다
+  const trail = createTrail(ctx, {
+    done: resting, line, runLine: hasPending && !resumable ? line : '달려라 달려!', onHero: dress('me'), onBuddy: dress('buddy'),
+    extra: h('div', { class: 'wal' }, art('coin', 24), `지갑 ${won(balance(p.ledger, 'wallet'))}`),
+  });
   push(root, h('div', { class: 'toy home' },
-    h('div', { class: 'world' },
-      h('img', { src: 'assets/ui/flag.png', alt: '', class: 'flag' }),
-      h('div', { class: 'nine gold dist' }, h('div', {}, `${distanceM}m`)),
-      routeEls(spots),
-      h('button', { class: 'ch buddy', 'aria-label': '짝꿍 바꾸기', onclick: dress('buddy') }, buddyImg(ctx, 'wave')),
-      h('button', { class: 'ch hero', 'aria-label': '나 꾸미기', onclick: dress('me') }, heroImg(ctx, 'front')),
-      h('div', { class: 'nine bub' }, h('div', {}, line)),
-      h('div', { class: 'hud' },
-        h('button', { class: 'key', 'aria-label': `${p.name}, 레벨 ${lv.level} ${lv.title}. 나와 짝꿍 꾸미기`, onclick: dress('me') },
-          h('span', {}, h('i', { class: 'face' }, heroImg(ctx, 'front')), h('span', { class: p.name.length > 4 ? 'nm long' : 'nm' }, p.name, h('small', { class: 'hot' }, `레벨 ${lv.level}`)), h('b', { class: 'go' }, '›'))),
-        h('button', { class: 'key', 'aria-label': `은행 ${won(balance(p.ledger, 'bank'))}`, onclick: () => ctx.go('bank') },
-          h('span', {}, art('bank', 32), h('span', { class: 'nm' }, h('small', {}, '은행'), won(balance(p.ledger, 'bank'))), h('b', { class: 'go' }, '›'))),
-        h('div', {}, simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션')),
-        h('div', { class: 'wal' }, art('coin', 24), `지갑 ${won(balance(p.ledger, 'wallet'))}`))),
+    h('div', { class: 'hud' },
+      h('button', { class: 'key', 'aria-label': `${p.name}, 레벨 ${lv.level} ${lv.title}. 나와 짝꿍 꾸미기`, onclick: dress('me') },
+        h('span', {}, h('i', { class: 'face' }, heroImg(ctx, 'front')), h('span', { class: p.name.length > 4 ? 'nm long' : 'nm' }, p.name, h('small', { class: 'hot' }, `레벨 ${lv.level}`)), h('b', { class: 'go' }, '›'))),
+      h('button', { class: 'key', 'aria-label': `은행 ${won(balance(p.ledger, 'bank'))}`, onclick: () => ctx.go('bank') },
+        h('span', {}, art('bank', 32), h('span', { class: 'nm' }, h('small', {}, '은행'), won(balance(p.ledger, 'bank'))), h('b', { class: 'go' }, '›')))),
+    trail.el,
     h('div', { class: 'pad' },
       notice.el,
+      simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션'),
       startBtn,
       h('div', { class: 'tip' }, tip),
       resumable && hasPending && h('button', { class: 'key', onclick: () => ctx.go('collect') }, h('span', {}, '기다리는 친구 먼저 만나기')),
@@ -123,5 +105,5 @@ export function homeScreen(ctx, root) {
       phoneCard(ctx),
       h('div', { class: 'foot' }, h('span', {}, '음악은 출발 전에 틀어 줘.', h('br'), '다른 앱을 켜면 기록이 멈춰!'),
         h('button', { class: 'key', onclick: () => ctx.go('parent') }, h('span', {}, art('lock', 20), p.withdrawRequest ? '출금 요청 1건' : ctx.autoBackup.needsParent() ? '백업 확인' : '부모님'))))));
-  return notice.stop;
+  return () => { notice.stop(); trail.stop(); };
 }
