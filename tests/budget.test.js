@@ -9,9 +9,9 @@ import { quoteSale } from '../js/core/shop.js';
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b}`);
 
 test('한 칸 기대값은 손계산과 같다', () => {
-  // 0.9 × (0.6×50 + 0.3×100 + 0.1×300) + 0.1 × 150 = 96
-  near(missionExpectation({ slots: 1, chances: DEFAULTS.rarityChances, pouchOn: true, pouchChancePct: 10 }), 96, 1e-9);
-  near(missionExpectation({ slots: 1, chances: DEFAULTS.rarityChances, pouchOn: false, pouchChancePct: 10 }), 90, 1e-9);
+  // 0.9 × (0.6×50 + 0.3×70 + 0.1×120) + 0.1 × 75 = 64.2
+  near(missionExpectation({ slots: 1, chances: DEFAULTS.rarityChances, pouchOn: true, pouchChancePct: 10 }), 64.2, 1e-9);
+  near(missionExpectation({ slots: 1, chances: DEFAULTS.rarityChances, pouchOn: false, pouchChancePct: 10 }), 63, 1e-9);
 });
 
 test('4칸 기대값은 실제 추첨을 10만 번 돌린 평균과 같다(묶음 보너스 포함)', () => {

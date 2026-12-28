@@ -19,7 +19,7 @@ test('보물 상자: 절반은 황금열쇠와 50원, 상한이면 돈 상자는
   assert.equal(count({ keysOn: false }).key, 0);
 });
 
-test('열쇠 상자가 있어도 7일 최저 3,010원', () => assert.equal(minWeekly(defaultSettings(), 4), 3010));
+test('열쇠 상자가 있어도 7일 최저 3,710원', () => assert.equal(minWeekly(defaultSettings(), 4), 3710));
 
 test('상자 놓기: 개수가 맞고, 판 안에 있고, 서로 겹치지 않는다', () => {
   for (let i = 0; i < 300; i++) {

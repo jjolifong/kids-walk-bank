@@ -1,5 +1,5 @@
 {
- "version": "2026-12-28-6e5410b9",
+ "version": "2026-12-28-eb83f49e",
  "files": {
   "assets/characters/c01.svg": "5aa8b004ffd6325f1748418981558129064980c64419712750892c5cc2303bab",
   "assets/characters/c02.svg": "bd53d8ef8886c4c76e91838712d19df7d2b62af9349b53af3dd667ac696d5b1b",
@@ -128,7 +128,7 @@
   "js/core/characters.js": "c58980d96fc5928390585d842026f91cdc090efadeb4145d9a1a6451dcdfc55c",
   "js/core/claw.js": "348d8194e0d44a83d6d47a3f027d780ae4c3e2413bd79cbe20b55d85eeaae9d7",
   "js/core/companions.js": "382019f49dfa548aa273ac29cbc3af170966bd6e07c9b92087d06ffd22432195",
-  "js/core/defaults.js": "a1bb5a90016111c0db9b7e5cf0235d5ad172f4c9cdaeeb0af35a2d795290d365",
+  "js/core/defaults.js": "b574d04afd13135968a244efd06155b95b654645a084fd7c6b3573d4d98caf4e",
   "js/core/earnings.js": "b16550967e59f228a96fc8ab546d06cef930e26e3bfedf5cd216ccdde24f324b",
   "js/core/feedbackMap.js": "625ecd2e2cb985a651a4c9f1965e85fca5521b159f6b4f79bd5fc0ece184b7e1",
   "js/core/finder.js": "3b6a7486865f9b72846dafd8009f1f0881aa5f60c128ed047dcb190a1f10042b",
@@ -141,7 +141,7 @@
   "js/core/shop.js": "63766f8d0c6e8235e0bcc45fa418e38703f56d272d61ce2a12815dbfe82d4bcc",
   "js/core/spawn.js": "6c2eccfa2abff9d5b485dc0b13c8a305164d77cfa5148690cb5f48d2b1271daa",
   "js/core/speed.js": "db632bcb7d1a88236bf2318fa9fe3d9a6e137c87314e0eb426e9b58d5f336ccc",
-  "js/core/state.js": "bd96ddc40c4ca045adcd141b7f7dea0155f521006b1bf056b48754b57b99d10f",
+  "js/core/state.js": "6076d5b72d2f2ab542a44d830088a513048e96aadfe064c465b958d481667b60",
   "js/device/backupFolder.js": "6676ad39b9cdb599fc509810f98a6ac249e1907712e12d178c8ef601f702f0e1",
   "js/device/camera.js": "517e82b09ca3af72b7e775c1862e17b9323de5f3938bd84e3a515a17a219f17f",
   "js/device/feedback.js": "22f43bdd0d7e9e4fc2cec6f63c1119b1b513b3519b32ec330ba23a9a221801d5",

@@ -70,10 +70,10 @@ test('⭐⭐는 전설이 더 자주 나온다 (10만 번 추첨)', () => {
 import { rollSlotReward, rollPouchAmount } from '../js/core/spawn.js';
 import { CHARACTER_POOL as POOL } from '../js/core/characters.js';
 
-test('돈 주머니: 금액은 100/200/300만, 비율 60/30/10', () => {
-  const rng = mulberry32(11); const cnt = { 100: 0, 200: 0, 300: 0 };
+test('돈 주머니: 금액은 50/100/150만, 비율 60/30/10', () => {
+  const rng = mulberry32(11); const cnt = { 50: 0, 100: 0, 150: 0 };
   for (let i = 0; i < 100000; i++) cnt[rollPouchAmount(rng)]++;
-  assert.ok(Math.abs(cnt[100] / 1e5 - 0.6) < 0.01); assert.ok(Math.abs(cnt[200] / 1e5 - 0.3) < 0.01); assert.ok(Math.abs(cnt[300] / 1e5 - 0.1) < 0.01);
+  assert.ok(Math.abs(cnt[50] / 1e5 - 0.6) < 0.01); assert.ok(Math.abs(cnt[100] / 1e5 - 0.3) < 0.01); assert.ok(Math.abs(cnt[150] / 1e5 - 0.1) < 0.01);
 });
 
 test('칸 보상: 보물 상자는 약 15%, 끄면 0%, 확률 설정을 따른다', () => {
@@ -90,15 +90,15 @@ test('칸 보상: 친구는 칸의 ⭐ 등급 확률을 따르고, 주머니·�
   assert.equal(chars, 100000); assert.ok(Math.abs(legend / chars - 0.2) < 0.01);
 });
 
-test('하루 4칸 기대 수입 시뮬레이션: ⭐ 없음 평균 400~480원, 1,000원 초과는 드묾 (가격표 50/100/300)', async () => {
+test('하루 4칸 기대 수입 시뮬레이션: ⭐ 없음 평균 250~300원, 400원 초과는 드묾 (가격표 50/70/120)', async () => {
   const { quoteSale } = await import('../js/core/shop.js');
   const rng = mulberry32(2026); let sum = 0, over = 0, mx = 0; const N = 40000;
   for (let i = 0; i < N; i++) {
     let pouch = 0; const chars = [];
     for (let k = 0; k < 4; k++) { const r = rollSlotReward(rng, 0, { pool: POOL }); if (r.kind === 'pouch') pouch += r.amount; else chars.push(POOL.find((c) => c.id === r.charId)); }
-    const t = pouch + quoteSale(chars).total; sum += t; if (t > 1000) over++; if (t > mx) mx = t;
+    const t = pouch + quoteSale(chars).total; sum += t; if (t > 400) over++; if (t > mx) mx = t;
   }
-  assert.ok(sum / N > 400 && sum / N < 480, `avg ${sum / N}`);
+  assert.ok(sum / N > 250 && sum / N < 300, `avg ${sum / N}`);
   assert.ok(over / N < 0.03, `over ${over / N}`);
-  assert.ok(mx <= 1700, `max ${mx}`);
+  assert.ok(mx <= 600, `max ${mx}`);
 });

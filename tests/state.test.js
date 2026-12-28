@@ -123,6 +123,16 @@ test('규칙 개정 3: 예전 기본 최저 속도(4.0)는 3.5로, 부모가 바
   assert.equal(migrate(rev2(5, 2000), 1).settings.minSpeedKmh, 5);
 });
 
+test('규칙 개정 5: 예전 기본 보너스(230/50)는 330/30으로, 부모가 바꾼 값과 잔고·도감은 유지', () => {
+  const p = { id: 'p1', name: 'a', avatar: 'x', missions: [], pending: null, collection: { l01: 2 }, ledger: [{ id: 'z', type: 'sell', amount: 900, ts: 1, note: '', account: 'wallet' }] };
+  const rev4 = (finishBonus, starBonus, ruleRev = 4) => migrate({ schemaVersion: SCHEMA_VERSION, activeProfileId: 'p1', profiles: [p], settings: { ruleRev, finishBonus, starBonus, star1Kmh: 4 } }, 1);
+  const a = rev4(230, 50);
+  assert.deepEqual([a.settings.finishBonus, a.settings.starBonus, a.settings.star1Kmh, a.settings.ruleRev], [330, 30, 4, RULE_REV]);
+  assert.deepEqual(a.profiles[0].ledger, p.ledger); assert.deepEqual(a.profiles[0].collection, p.collection);
+  const b = rev4(500, 100); assert.deepEqual([b.settings.finishBonus, b.settings.starBonus], [500, 100]);
+  const c = rev4(230, 50, RULE_REV); assert.deepEqual([c.settings.finishBonus, c.settings.starBonus], [230, 50]);
+});
+
 import { weekStart, addWeeks, clearSimData } from '../js/core/state.js';
 
 test('v2 → v3: 은행 칸이 생기고 장부·도감·미션·대기 보상은 그대로', () => {

@@ -3,7 +3,7 @@
 
 export const SCHEMA_VERSION = 7;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
-export const RULE_REV = 4;
+export const RULE_REV = 5;
 
 export const DEFAULTS = Object.freeze({
   // 미션 규칙 (계획서 3.1): 거리와 최소 속도는 부모가 직접 정한다. 제한 시간은 없고 안전 상한만 둔다.
@@ -110,26 +110,26 @@ export const DEFAULTS = Object.freeze({
 
   // 경제 (계획서 5.1)
   economy: Object.freeze({
-    // 수입은 ① 완주 보너스 ② 상점에서 파는 돈 ③ 가끔 만나는 보물 상자. 7일 모두 걸으면 최저 3,000원이 넘게 맞춘 값이다.
-    finishBonus: 230,           // 목표 거리를 다 걸으면 운과 상관없이 받는 돈
-    starBonus: 50,              // 전체 평균 속도의 ⭐ 하나마다 더 받는 돈
+    // 수입은 ① 완주 보너스 ② 상점에서 파는 돈 ③ 가끔 만나는 보물 상자. 같은 거리를 걸은 형제가 운과 속도로 크게 벌어지지 않게 ①을 크게, ②③의 값 차이를 작게 둔다(v2.16). 7일 모두 걸으면 최저 3,710원.
+    finishBonus: 330,           // 목표 거리를 다 걸으면 운과 상관없이 받는 돈
+    starBonus: 30,              // 전체 평균 속도의 ⭐ 하나마다 더 받는 돈
     weeklyEarnLimit: 5000,      // 한 주에 벌 수 있는 최대 금액(이자는 따로)
     // 상점은 오늘 미션을 성공한 날만 열린다.
-    sellPrice: Object.freeze({ common: 50, rare: 100, legend: 300 }), // 상점 판매가
+    sellPrice: Object.freeze({ common: 50, rare: 70, legend: 120 }), // 상점 판매가
     // 보물 상자(기록의 이름은 예전 그대로 pouch): 칸마다 이 확률로 친구 대신 나온다. 돈이 들었거나, 황금열쇠와 동전이 들었다.
-    // 돈은 weight 비율로 뽑는다(가장 큰 금액도 전설 판매가 이하). keyCoins는 7일 최저 금액을 지키려고 가장 싼 친구 값과 같게 둔다.
+    // 돈은 weight 비율로 뽑는다. keyCoins는 7일 최저 금액을 지키려고 가장 싼 친구 값과 같게 둔다.
     pouch: Object.freeze({
       chancePct: 15,
       keyShare: 0.5,            // 상자 가운데 황금열쇠가 든 비율
       keyCoins: 50,             // 황금열쇠와 함께 든 돈
       amounts: Object.freeze([
-        Object.freeze({ amount: 100, weight: 60 }),
-        Object.freeze({ amount: 200, weight: 30 }),
-        Object.freeze({ amount: 300, weight: 10 }),
+        Object.freeze({ amount: 50, weight: 60 }),
+        Object.freeze({ amount: 100, weight: 30 }),
+        Object.freeze({ amount: 150, weight: 10 }),
       ]),
     }),
     // 묶음 판매 보너스: 한 번에 같이 팔 때만 적용 (한 벌 세트가 같은 등급 묶음보다 우선)
-    bundleBonus: Object.freeze({ fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 }),
+    bundleBonus: Object.freeze({ fullSet: 0.2, sameRarity: 0.1, sameRarityCount: 3 }),
   }),
 
   // 데이터 없이 쓰기 (계획서 v2.11)

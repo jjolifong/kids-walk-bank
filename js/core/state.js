@@ -113,6 +113,10 @@ function fixSettings(saved) {
   if (rev < 2) { merged.distanceM = base.distanceM; merged.dailyMissionLimit = base.dailyMissionLimit; }  // 2km 목표 개정
   if (rev < 3 && merged.minSpeedKmh === 4) merged.minSpeedKmh = base.minSpeedKmh;                           // 최저 속도 3.5 개정(바꾼 값은 유지)
   if (rev < 4 && merged.pouchChancePct === 10) merged.pouchChancePct = base.pouchChancePct;                 // 돈 주머니 → 보물 상자 15%(바꾼 값은 유지)
+  if (rev < 5) {                                                                                             // 형제 사이 돈 차이 줄이기(바꾼 값은 유지)
+    if (merged.finishBonus === 230) merged.finishBonus = base.finishBonus;
+    if (merged.starBonus === 50) merged.starBonus = base.starBonus;
+  }
   merged.ruleRev = RULE_REV;
   delete merged.wage; delete merged.preset;
   delete merged.coopOn; delete merged.coopName; delete merged.coopSide;

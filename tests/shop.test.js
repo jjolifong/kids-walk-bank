@@ -3,20 +3,20 @@ import assert from 'node:assert/strict';
 import { expandSelection, quoteSale, validateSelection, applySale, vanishing } from '../js/core/shop.js';
 import { DEFAULTS } from '../js/core/defaults.js';
 
-// 묶음 보너스 계산은 가격표와 무관하므로 계산이 쉬운 고정 가격표(50/150/500)로 검증한다.
-const FIXED = { ...DEFAULTS.economy, sellPrice: { common: 50, rare: 150, legend: 500 } };
+// 묶음 보너스 계산은 가격표와 무관하므로 계산이 쉬운 고정 가격표(50/150/500, 세트 50%·같은 등급 20%)로 검증한다.
+const FIXED = { ...DEFAULTS.economy, sellPrice: { common: 50, rare: 150, legend: 500 }, bundleBonus: { fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 } };
 const q = (sel) => quoteSale(expandSelection(sel), FIXED);
 // c01 흔함 50, r01 희귀 150, l01 전설 500
 
-test('현재 기본 가격표는 50/100/300 (돈 주머니 최대 300 = 전설 판매가 이하)', () => {
-  assert.deepEqual({ ...DEFAULTS.economy.sellPrice }, { common: 50, rare: 100, legend: 300 });
-  assert.equal(quoteSale(expandSelection({ l01: 1 })).total, 300);
-  assert.ok(Math.max(...DEFAULTS.economy.pouch.amounts.map((a) => a.amount)) <= DEFAULTS.economy.sellPrice.legend);
+test('현재 기본 가격표는 50/70/120, 세트 +20%·같은 등급 +10%', () => {
+  assert.deepEqual({ ...DEFAULTS.economy.sellPrice }, { common: 50, rare: 70, legend: 120 });
+  assert.equal(quoteSale(expandSelection({ l01: 1 })).total, 120);
+  assert.equal(quoteSale(expandSelection({ c01: 1, r01: 1, l01: 1 })).total, 288);
 });
 
-test('하루 4마리 최대 판매액은 1,380원 (전설 4마리 + 같은 등급 묶음 보너스)', () => {
+test('하루 4마리 최대 판매액은 516원 (전설 4마리 + 같은 등급 묶음 보너스)', () => {
   const chars = expandSelection({ l01: 2, l02: 2 });
-  assert.equal(quoteSale(chars).total, 4 * 300 + Math.floor(3 * 300 * 0.2));
+  assert.equal(quoteSale(chars).total, 516);
 });
 
 test('한 마리: 보너스 없음', () => {
