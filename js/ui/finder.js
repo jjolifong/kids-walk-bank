@@ -27,10 +27,10 @@ export function createFinderStage(ctx, { creature, onFound, sayTo, hint, isMovin
   const lens = h('div', { class: 'lens' }, inner, fog, arrow);
   const skip = h('button', { class: 'quiet skip', style: { display: 'none' }, onclick: () => found() }, '바로 만나기');
   const el = h('div', { class: 'scene stage finder' }, art('scene-catch', 0, 'bg'), back, lens, skip);
-  creature.disabled = true;
+  creature.disabled = true;                                // 찾기 전에는 숨긴다: 준비 중에는 아예 없고, 찾는 동안에는 까만 그림자(app.css)
 
   const tell = (key, text, pose) => { if (said !== key) { said = key; sayTo(text, pose); } };
-  const begin = (m) => { mode = m; el.classList.toggle('drag', m === 'drag'); state = createFinder(hideSpot(Math.random, m)); };
+  const begin = (m) => { mode = m; el.classList.toggle('drag', m === 'drag'); el.classList.add('seeking'); state = createFinder(hideSpot(Math.random, m)); };
 
   const motion = createMotion({
     sim, waitMs: F.motionWaitMs,
@@ -60,8 +60,8 @@ export function createFinderStage(ctx, { creature, onFound, sayTo, hint, isMovin
     if (!live || creature.disabled === false) return;
     state = { ...(state || createFinder({ yaw: 0, pitch: 0 })), phase: 'found' };
     motion.stop(); cancelAnimationFrame(raf);
-    creature.disabled = false; creature.style.transform = ''; lens.style.transform = '';
-    el.classList.add('found'); el.classList.remove('moving'); arrow.style.display = 'none'; skip.style.display = 'none';
+    creature.disabled = false; creature.style.translate = ''; lens.style.transform = '';
+    el.classList.add('found'); el.classList.remove('moving', 'seeking'); arrow.style.display = 'none'; skip.style.display = 'none';
     ctx.feedback.play('rise'); ctx.feedback.vibrate([60, 40, 120]);
     onFound();
   }
@@ -75,7 +75,7 @@ export function createFinderStage(ctx, { creature, onFound, sayTo, hint, isMovin
     state = stepFinder(state, { aim, dtMs, moving });
     if (state.phase === 'found') { found(); return; }
     const k = ppd(); const dx = (state.target.yaw - aim.yaw) * k; const dy = -(state.target.pitch - aim.pitch) * k;
-    creature.style.transform = `translate(${dx}px, ${dy}px)`;
+    creature.style.translate = `${dx}px ${dy}px`;
     if (mode === 'drag') lens.style.transform = `translate(${aim.yaw * k}px, ${-aim.pitch * k}px)`;
     el.classList.toggle('moving', moving);
     arrow.style.display = state.arrow == null ? 'none' : '';

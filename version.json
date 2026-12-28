@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27-5c1d92a1",
+ "version": "2026-12-28-e44f0f6b",
  "files": {
   "assets/characters/c01.svg": "5aa8b004ffd6325f1748418981558129064980c64419712750892c5cc2303bab",
   "assets/characters/c02.svg": "bd53d8ef8886c4c76e91838712d19df7d2b62af9349b53af3dd667ac696d5b1b",
@@ -94,7 +94,7 @@
   "assets/ui/star-empty.svg": "e385c302dadddfaa4d55bdddd78a335051b2a79f562b7f2e8dae10e11b9ba187",
   "assets/ui/star.svg": "affc8259786d219e4ede338a051db562c3c1483b18ef86c3ac20b6618197a5f1",
   "assets/ui/tap-hand.svg": "3cdca488298a980071fce87d375abec4c04d460e1ec9452d92b7318417ea530a",
-  "css/app.css": "ab18d23b4f3859f7f79394a67917647d1eddca70bdfb6b76037bddec8de4fa6f",
+  "css/app.css": "e6259fde3a01b58e0d127d9526566011a56d3c5bd240331323dc51ad52c4f26b",
   "css/tokens.css": "6f54453f08358170c1444b62ea8672d2259bfc19b7082da57339ea57476501c0",
   "css/toy.css": "140b25d11500acee7cf4ea08e1ac9f4178085a0aa80211dc43cc9c12f494d3d6",
   "index.html": "3496b9340131631aa3d0517798c76d115537baa08c6ed2477e7e04ca420aafa4",
@@ -135,10 +135,10 @@
   "js/ui/bank.js": "92ef97c191b5fd4d58821761b048627e993e89fa386e903a959c549c3af4455f",
   "js/ui/battery.js": "38526073ef3b02c0dbc15cbde5021ffd2c1fcfecf0cb4caf692b85ad49cd9470",
   "js/ui/claw.js": "82fb089a4139814ecae1cd173934ae3046a274c5a0fcd80d086fef4d1ac685d6",
-  "js/ui/collect.js": "3e3c6bf5b05949d20c3f4a789cc192fe4d7f60bf83581ae76af52ed2b4ecd1d8",
+  "js/ui/collect.js": "aa3e782c0fa83858f689d38d4f7f6d9f0768308007d9956595faadf30c93fa46",
   "js/ui/dom.js": "26d6e0ec5c8cd5e383d96c48ad5238142c7d472eb831606315148bda09fe4294",
   "js/ui/dressup.js": "24d34202da9a81bf2a17730ff6ad573ec39d5d17b849c8c0b222c30ab0571b3c",
-  "js/ui/finder.js": "1ce4a73addf2d12f229a80067db67fe5d3f8bd47e6ac17f6389fc311a321374f",
+  "js/ui/finder.js": "94367821838eba9ce5a0afb681e48d08a8a29684214ced963f6f7ba5a8858e4c",
   "js/ui/hero.js": "9b317dba6b7df6551ca2f788083ddcbd1f4d987c0e3da4a78232718404c50738",
   "js/ui/home.js": "43db061bbef17d27dd7a6d9480b5182286063dcdd0c57a547d89e34f9a5232cf",
   "js/ui/level.js": "7aa700c6d409742a08dd928b346341ef9c94b1154f43f8e71345783eedc1dd87",

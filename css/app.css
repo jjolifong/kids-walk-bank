@@ -208,6 +208,8 @@ button.update { width: 100%; background: var(--c-gold); }
 .lens-in { position: absolute; inset: 8px; overflow: hidden; display: grid; grid-template: 100% / 100%; place-items: center; }
 .lens-in > * { grid-area: 1 / 1; } .lens-in video, .lens-pic { width: 100%; height: 100%; object-fit: cover; transform: scale(1.7); } .lens-in video { opacity: 0; } .cam .lens-in video { opacity: 1; } .cam .lens-pic { visibility: hidden; }
 .lens .creature { width: 70%; z-index: 1; } .finder:not(.found) .creature { animation: none; pointer-events: none; } .lens .creature.item { width: 58%; }
+.finder:not(.found) .creature, .finder:not(.seeking) .lens-arrow { visibility: hidden; } .finder-foot { min-height: 50px; } .finder.seeking .creature { visibility: visible; } .finder.seeking .creature img { filter: brightness(0); opacity: .82; }
+.finder.found .creature img { animation: unveil .5s steps(5) both; } @keyframes unveil { from { filter: brightness(0); } to { filter: none; } }
 .lens-fog { position: absolute; inset: 16px; border-radius: 50%; display: none; place-items: center; background: rgb(255 255 255 / .88); font-size: 24px; font-weight: 900; z-index: 2; } .moving .lens-fog { display: grid; }
 .lens-arrow { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; line-height: 38px; text-align: center; font-size: 26px; background: var(--c-gold); border: var(--line); z-index: 3; }
 .finder .skip { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; z-index: 4; }

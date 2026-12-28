@@ -42,19 +42,22 @@ export function collectScreen(ctx, root, args = {}) {
   return closeFinder;
 
   // 친구·보물 상자가 나오는 무대. 돋보기를 켜 두었으면 먼저 찾아야 누를 수 있다.
-  function showStage({ head, creature, extra = [], after = [], hint, foundText }) {
+  // 찾기 전에는 무엇인지 짐작할 수 없게 제목·안내말·누르는 횟수를 똑같이 보여 준다.
+  function showStage({ head, secret, creature, extra = [], after = [], foundText }) {
     if (!ctx.state.settings.finderOn) { show(root, head, safety(), say(ctx, foundText, 'cheer'), scene('catch', 'stage', creature, extra), after); return; }
     if (!ready) {
-      show(root, head, safety(), say(ctx, '근처에 누가 숨었어! 멈춰서 찾아보자!', 'cheer'),
+      show(root, secret, safety(), say(ctx, '근처에 뭔가 숨었어! 멈춰서 찾아보자!', 'cheer'),
         scene('catch', 'stage', h('div', { class: 'lens idle' }, art('mystery'))),
-        h('button', { class: 'primary', onclick: () => { ready = true; showStage({ head, creature, extra, after, hint, foundText }); } }, '멈췄어! 돋보기 켜기'));
+        h('button', { class: 'primary', onclick: () => { ready = true; showStage({ head, secret, creature, extra, after, foundText }); } }, '멈췄어! 돋보기 켜기'));
       return;
     }
+    const top = h('div', {}, secret); const bottom = h('div', { class: 'finder-foot' });
     const bubble = h('div', {}); const sayTo = (text, pose) => show(bubble, say(ctx, text, pose));
     closeFinder();
-    finder = createFinderStage(ctx, { creature, sayTo, hint, isMoving: args.isMoving, sim: ctx.state.settings.simMode && ctx.parentUnlocked, onFound: () => sayTo(`찾았다! ${foundText}`, 'jump') });
+    finder = createFinderStage(ctx, { creature, sayTo, hint: '뭐가 숨었을까?', isMoving: args.isMoving, sim: ctx.state.settings.simMode && ctx.parentUnlocked,
+      onFound: () => { show(top, head); show(bottom, after); sayTo(`찾았다! ${foundText}`, 'jump'); } });
     finder.el.append(...extra);
-    show(root, head, safety(), bubble, finder.el, after);
+    show(root, top, safety(), bubble, finder.el, bottom);
     sayTo('돋보기를 켜는 중이야!', 'wave'); finder.start();
   }
 
@@ -127,10 +130,10 @@ export function collectScreen(ctx, root, args = {}) {
       if (taps >= need) collected();
     });
 
+    const headOf = (title) => h('div', { class: 'topbar' }, h('h2', {}, title), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`));
     showStage({
-      head: h('div', { class: 'topbar' }, h('h2', {}, `${number}번 ${isPouch ? '보물' : '친구'}`), item.stars > 0 && starRow(item.stars, 24), h('span', { class: 'pill gold' }, `${number} / ${total}`)),
+      head: headOf(`${number}번 ${isPouch ? '보물' : '친구'}`), secret: headOf(`${number}번 신호! 뭘까?`),
       creature, extra: [tok], after: [dots],
-      hint: isPouch ? '어디서 반짝 빛이 나!' : '어디 숨었지?',
       foundText: isPouch ? '보물 상자다! 한 번 톡!' : '톡! 톡! 톡! 세 번이면 잡아',
     });
 
