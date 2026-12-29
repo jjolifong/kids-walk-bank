@@ -14,6 +14,8 @@ import { earnLeft } from '../core/earnings.js';
 import { addKey } from '../core/claw.js';
 import { batteryRow } from './battery.js';
 import { createFinderStage } from './finder.js';
+import { levelOf, levelBefore } from '../core/level.js';
+import { levelUpOverlay } from './level.js';
 import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
 
 const safety = () => h('div', { class: 'banner' }, '멈췄어? 주변 먼저 확인!');
@@ -102,6 +104,9 @@ export function collectScreen(ctx, root, args = {}) {
       say(ctx, `${avg}끝까지 걸었어. 최고야!`, 'jump'),
       h('button', { class: 'primary', onclick: () => ctx.go('shop') }, art('shop', 28), '상점 가기'),
       h('button', { class: 'quiet', onclick: () => ctx.go('home') }, '홈으로'));
+    // 오늘 걸은 거리로 레벨이 올랐으면 축하한다
+    const run = ctx.profile.missions.findLast((m) => m.status === 'success')?.runId; const from = levelBefore(ctx.profile, run);
+    if (levelOf(ctx.profile).level > from) { const over = levelUpOverlay(ctx, from, () => over.remove()); root.append(over); ctx.feedback.play('fanfare'); }
   }
 
   function showNext() {

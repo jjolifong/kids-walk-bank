@@ -5,6 +5,7 @@ import { emptyCompanion } from './companions.js';
 import { defaultLook } from './look.js';
 import { emptyPhone, addCell, clearSimPhone } from './phoneTime.js';
 import { emptyClaw, clearSimClaw } from './claw.js';
+import { moneyLevel } from './level.js';
 
 // v3에서 추가된 은행 칸의 빈 값
 const emptyBankFields = () => ({
@@ -16,7 +17,7 @@ const emptyBankFields = () => ({
 });
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw() }; // pending: 아직 터치해서 수집하지 않은 캐릭터
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), levelFloor: 1 }; // levelFloor: 이보다 낮은 레벨로는 내려가지 않는다 · pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -72,6 +73,12 @@ const MIGRATIONS = {
     schemaVersion: 7,
     profiles: (s.profiles || []).map((p) => ({ claw: emptyClaw(), ...p })),
   }),
+  // v7 → v8: 레벨을 은행 돈 대신 걸은 거리로 정한다. 돈으로 이미 오른 레벨은 최소 레벨로 남긴다. 다른 것은 건드리지 않는다.
+  7: (s) => ({
+    ...s,
+    schemaVersion: 8,
+    profiles: (s.profiles || []).map((p) => ({ levelFloor: moneyLevel(p.ledger), ...p })),
+  }),
 };
 
 const weekCells = (missions, nowMs) => missions
@@ -100,7 +107,7 @@ export function migrate(raw, nowMs) {
     ...s,
     settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), levelFloor: 1, ...p })),
   };
 }
 

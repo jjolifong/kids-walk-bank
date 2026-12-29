@@ -4,7 +4,6 @@ import { createFeedback } from './device/feedback.js';
 import { createWakeLock } from './device/wakelock.js';
 import { activeProfile, updateActiveProfile } from './core/state.js';
 import { settleInterest } from './core/bank.js';
-import { levelOf } from './core/level.js';
 import { won } from './ui/dom.js';
 import { homeScreen } from './ui/home.js';
 import { missionScreen } from './ui/mission.js';
@@ -50,9 +49,8 @@ export const ctx = {
 function settle() {
   const { profile, paid } = settleInterest(ctx.profile, ctx.now(), ctx.state.settings);
   if (profile === ctx.profile) return;
-  const before = levelOf(ctx.profile.ledger).level; const after = levelOf(profile.ledger);
   ctx.update((st) => updateActiveProfile(st, () => profile));
-  if (paid > 0) ctx.toast(`은행에 이자 +${won(paid)}!${after.level > before ? ` 레벨 업! Lv.${after.level} ${after.title}` : ''}`);
+  if (paid > 0) ctx.toast(`은행에 이자 +${won(paid)}!`);
 }
 ctx.feedback = createFeedback(() => ctx.state.settings);
 ctx.wake = createWakeLock();

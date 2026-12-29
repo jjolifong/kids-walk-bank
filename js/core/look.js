@@ -49,7 +49,7 @@ export const PRIZES = Object.freeze(Object.entries(PARTS).flatMap(([part, list])
 
 // 지금 모습. 모르는 값은 기본 모습으로, 잠긴 것은 '없음'으로 보여 준다.
 export function lookOf(profile) {
-  const base = defaultLook(); const { level } = levelOf(profile.ledger);
+  const base = defaultLook(); const { level } = levelOf(profile);
   return Object.fromEntries(Object.keys(PARTS).map((part) => {
     const o = find(part, profile.look?.[part]);
     return [part, !o ? base[part] : isLocked(o, level, profile.claw?.items) ? 'none' : o.id];
@@ -58,7 +58,7 @@ export function lookOf(profile) {
 
 export function choosePart(profile, part, id) {
   const o = PARTS[part] && find(part, id);
-  if (!o || isLocked(o, levelOf(profile.ledger).level, profile.claw?.items)) return profile;
+  if (!o || isLocked(o, levelOf(profile).level, profile.claw?.items)) return profile;
   return { ...profile, look: { ...lookOf(profile), [part]: id } };
 }
 

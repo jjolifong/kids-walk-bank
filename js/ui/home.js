@@ -50,7 +50,7 @@ function restartBtn(ctx) {
 export function homeScreen(ctx, root) {
   const s = ctx.state.settings;
   const p = ctx.profile;
-  const lv = levelOf(p.ledger);
+  const lv = levelOf(p);
   const dress = (tab) => () => ctx.go('dressup', { tab });
   const simActive = s.simMode && ctx.parentUnlocked;
   const doneToday = missionsUsedToday(p, ctx.now());

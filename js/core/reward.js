@@ -2,6 +2,7 @@
 // 기록 status: 'partial'(칸은 채웠지만 목표 전) → 'success'(목표 달성). 상점·폰 배터리는 success만 센다.
 import { pendingItems } from './state.js';
 import { addCell } from './phoneTime.js';
+import { slotEndM } from './mission.js';
 import { earnLeft } from './earnings.js';
 import { makeEntry, append } from './ledger.js';
 
@@ -11,6 +12,7 @@ function putRecord(profile, mission, { nowMs, sim, status }) {
   const rec = {
     runId: mission.runId, startedAt: mission.startedAt, endedAt: nowMs, status, sim, distanceM: mission.distanceM,
     avgKmh: mission.avgKmh ?? null, slots: mission.slots.length, slotStars: mission.slots.map((x) => x.stars),
+    walkedM: Math.round(slotEndM(mission, mission.slots.length)),   // 채운 칸까지 걸은 거리(레벨 계산용)
   };
   const exists = !!recordOf(profile, mission.runId);
   return exists ? profile.missions.map((m) => (m.runId === mission.runId ? rec : m)) : [...profile.missions, rec];

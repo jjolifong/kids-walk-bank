@@ -44,7 +44,7 @@ function validProfile(p) {
     && (p.goal === null || (isObj(p.goal) && typeof p.goal.name === 'string' && posInt(p.goal.amount)))
     && (p.interestSettledAt === null || Number.isFinite(p.interestSettledAt))
     && Array.isArray(p.coopHalves) && p.coopHalves.every((x) => isObj(x) && Number.isFinite(x.weekStart))
-    && validPhone(p.phone) && validClaw(p.claw);
+    && validPhone(p.phone) && validClaw(p.claw) && posInt(p.levelFloor);
 }
 
 /**
