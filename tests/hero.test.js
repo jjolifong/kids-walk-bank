@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroSvg } from '../js/ui/hero.js';
+import { heroSvg, W as BW, H as BH } from '../js/ui/hero.js';
 import { HAIRS, HAIR_COLORS, OUTFITS, OUTFIT_COLORS, HATS, FACES, BACKS, defaultLook } from '../js/core/look.js';
 
 // SVG를 점판으로 되돌려 테두리가 끊긴 첫 자리를 찾는다. 0 빈칸, 1 테두리, 2 색칠한 점(가장자리 한 칸은 판 밖)
-const W = 40; const INK = '#1d2b3a';
+const W = BW + 2; const INK = '#1d2b3a';
 function brokenAt(svg) {
-  const g = new Uint8Array(W * W);
+  const g = new Uint8Array(W * (BH + 2));
   for (const [, fill, d] of svg.matchAll(/<path fill="([^"]+)" d="([^"]+)"/g)) {
     for (const [, x, y, w] of d.matchAll(/M(\d+) (\d+)h(\d+)/g)) { const at = (+y + 1) * W + +x + 1; g.fill(fill === INK ? 1 : 2, at, at + +w); }
   }
@@ -16,9 +16,11 @@ function brokenAt(svg) {
 }
 
 for (const pose of ['front', 'walk', 'pass', 'run', 'tuck']) test(`모양 조합 전부(${pose}): 그림이 판 밖으로 잘리지 않고 테두리가 끊기지 않는다`, () => {
-  for (const hair of HAIRS) for (const outfit of OUTFITS) for (const hat of HATS) for (const face of FACES) for (const back of BACKS) {
-    const bad = brokenAt(heroSvg({ ...defaultLook(), hair: hair.id, outfit: outfit.id, hat: hat.id, face: face.id, back: back.id }, pose));
-    if (bad) assert.fail(`${hair.id}/${outfit.id}/${hat.id}/${face.id}/${back.id}/${pose} ${bad}`);
+  // 머리 쪽과 몸 쪽은 따로 그려 얹고 테두리는 맨 끝에 한 번 두르므로, 두 쪽의 조합을 나눠서 모두 본다
+  const check = (look) => { const bad = brokenAt(heroSvg({ ...defaultLook(), ...look }, pose)); if (bad) assert.fail(`${JSON.stringify(look)} ${pose} ${bad}`); };
+  for (const face of FACES) {
+    for (const hair of HAIRS) for (const hat of HATS) check({ hair: hair.id, hat: hat.id, face: face.id, back: 'wings', outfit: 'dino' });
+    for (const outfit of OUTFITS) for (const back of BACKS) check({ outfit: outfit.id, back: back.id, face: face.id, hat: 'hornhelm', hair: 'curly' });
   }
 });
 

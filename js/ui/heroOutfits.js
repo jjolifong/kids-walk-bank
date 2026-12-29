@@ -1,11 +1,11 @@
 // 옷 아홉 가지. 별 티셔츠 몸 그림(다섯 자세)의 점을 자리별로 나눠 다시 칠하므로 자세가 그대로 이어진다.
-import { PARTS } from './parts.js';
-import { INK, R, shape } from './draw.js';
+import { PARTS } from './heroParts.js';
+import { INK, R, shape } from './heroDraw.js';
 const LV = { A: 1, S: 1, P: 1, O: 1, W: 1, Y: 1, a: 2, s: 2, b: 2, p: 2, o: 2, w: 2, q: 3, d: 3, R: 3 };
 // 손이 있는 자리 [x, y, 반지름]
 const HAND = { front: [[2, 36, 3.2], [22, 36, 3.2]], walk: [[1, 33, 3.4], [25, 32, 3.4]], pass: [[11, 37, 3]], run: [[-4, 30, 3], [25, 24, 4]], tuck: [[20, 26, 3.4], [3, 28, 1.6]] };
 const WAIST = { front: 36, walk: 35, pass: 35, run: 34, tuck: 34 };
-export function cells(pose) {
+function cells(pose) {
   const b = PARTS[`body_tee_${pose}`]; const out = [];
   b.rows.forEach((row, j) => [...row].forEach((c, i) => {
     if (c === '.') return; const x = b.x + i; const y = b.y + j; let z = 'ink';

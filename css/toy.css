@@ -17,14 +17,14 @@
 .hud { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; padding: 10px 10px 8px; background: var(--c-sand); }
 .hud .key > span { display: flex; align-items: center; gap: 7px; margin: -6px -2px; min-height: 42px; text-align: left; font-size: 19px; line-height: 1.1; }
 .hud .nm { white-space: nowrap; min-width: 0; } .hud .nm.long { font-size: 15px; white-space: normal; overflow-wrap: anywhere; } .hud small { display: block; } .hud small:not(.hot) { color: var(--c-text-dim); }
-.hud .face { width: 44px; height: 44px; border-radius: 50%; border: var(--line); background: var(--c-sky-soft); overflow: hidden; flex: none; } .hud .face img { width: 60px; max-width: none; margin: -1px 0 0 -10px; }
+.hud .face { width: 44px; height: 44px; border-radius: 50%; border: var(--line); background: var(--c-sky-soft); overflow: hidden; flex: none; } .hud .face img { width: 72px; max-width: none; margin: -8px 0 0 -16px; }
 .hud .go { margin-left: auto; font-size: 24px; color: var(--c-primary); }
 .wal { display: flex; align-items: center; gap: 6px; font-size: 18px; white-space: nowrap; }
 .trail { --d: 4.5px; position: relative; height: calc(var(--d) * 56); flex: none; overflow: hidden; contain: paint; border: solid var(--c-ink); border-width: 3px 0; box-sizing: content-box; background: linear-gradient(var(--c-sky) 0 40%, #8fdcf7 40% 58%, #bdecfb 58%); }
 .trail > * { position: absolute; } .trail .wal { right: 10px; top: 12px; }
 .lay { left: 0; top: 0; height: 100%; width: calc(var(--d) * 640); background-size: calc(var(--d) * 160) calc(var(--d) * 56); image-rendering: pixelated; will-change: transform; }
 .toy .trail button.who { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; display: block; bottom: 12px; height: 144px; } .toy .trail button.who:active { transform: none; }
-.trail .hero { left: 50%; width: 126px; } .trail .buddy { left: 8%; width: 144px; }
+.trail .hero { left: 50%; width: 132px; } .trail .buddy { left: 8%; width: 144px; }
 .who .bod { position: relative; display: block; width: 100%; height: 100%; } .who .bod img { position: absolute; left: 0; bottom: 0; height: 100%; width: auto; max-width: none; visibility: hidden; } .who .bod img.on { visibility: visible; }
 .trail .who::after { content: ""; position: absolute; left: 16%; right: 16%; bottom: -3px; height: 9px; border-radius: 50%; background: var(--c-ink); opacity: .3; z-index: -1; }
 .puff { width: 9px; height: 9px; bottom: 14px; opacity: 0; background: var(--c-bg); border: 2px solid var(--c-dot); } .run .puff { animation: puff .5s steps(4) infinite; } .run .puff:nth-of-type(2n) { animation-delay: .25s; }
@@ -84,7 +84,7 @@
 .prize-pic { left: 41%; top: 46%; width: 56%; transform: translate(-50%, -50%); animation: morph 1.2s steps(10) both; } .prize-pic.mid { left: 50%; top: 50%; width: 72%; } .prize-pic.tall { left: 50%; top: 50%; width: auto; height: 76%; }
 @keyframes morph { 0% { transform: translate(-50%, -50%) scale(.3); filter: brightness(0); } 50% { transform: translate(-50%, -50%) scale(1.12); filter: brightness(0); } 65% { filter: brightness(0); } 100% { transform: translate(-50%, -50%); } }
 .bit { width: 10px; height: 10px; border: var(--line); background: var(--c-primary-hi); } .bit:nth-child(3n) { background: var(--c-grass); } .bit:nth-child(3n+1) { background: var(--c-sky); }
-.count { left: 10px; top: 10px; } .wear { right: 6px; bottom: 6px; animation: late .3s steps(3) 1.3s both; } .wear img { height: 122px; } @keyframes late { from { opacity: 0; transform: translateY(12px); } }
+.count { left: 10px; top: 10px; } .wear { right: 6px; bottom: 6px; animation: late .3s steps(3) 1.3s both; } .wear img { height: 145px; } @keyframes late { from { opacity: 0; transform: translateY(12px); } }
 .got { text-align: center; } .got > * { padding: 5px 0; } .got h2 { font-size: 25px; }
 .two { display: flex; gap: 8px; } .toy .two button.key { flex: 2; min-height: 62px; font-size: 18px; } .toy .two button.key:first-child { flex: 3; } .two .key > span { display: flex; justify-content: center; align-items: center; gap: 6px; white-space: nowrap; } .two img { height: 15px; }
 @media (prefers-reduced-motion: reduce) { .toy *, .toy .prize-pic, .toy .wear { animation: none !important; } }

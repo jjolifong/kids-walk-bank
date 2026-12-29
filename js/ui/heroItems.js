@@ -1,9 +1,9 @@
 // 모자·얼굴·등 소품. 머리 자리는 x 0~23, y 0~21 (옆모습은 오른쪽을 봄)
-import { INK, R, shape, mix } from './draw.js';
-export function drawHat(p, px, id, side, cap, oy) {
+import { INK, R, shape } from './heroDraw.js';
+export function drawHat(p, px, id, side, cap, ox, oy) {
   const wipe = (n) => { for (let y = 0; y < oy + n; y += 1) px[y].fill(null); };
   // 머리를 통째로 감싸는 모자: 밖으로 나온 머리카락을 지운다
-  const wrap = (s) => { px.forEach((row, y) => row.forEach((c, x) => { if (c && y < oy + 22 && !s.has(x - 12, y - oy)) row[x] = null; })); };
+  const wrap = (s) => { px.forEach((row, y) => row.forEach((c, x) => { if (c && y < oy + 22 && !s.has(x - ox, y - oy)) row[x] = null; })); };
   if (id === 'cap') { wipe(7); cap(); }
   if (id === 'headphones') {
     const band = shape().oval(11.5, 11, 13.6, 13.4).minus(shape().oval(11.5, 11, 11.2, 11)).keep((x, y) => y < 12);

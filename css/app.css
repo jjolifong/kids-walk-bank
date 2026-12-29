@@ -64,7 +64,7 @@ small, .fine { font-size: var(--fs-small); }
 .pace { padding: 7px 9px; border: 2px solid var(--c-text-dim); color: var(--c-text-dim); background: var(--c-surface); font-weight: 900; text-align: right; max-width: 170px; }
 .pace.ok { background: var(--c-ok-soft); color: var(--c-ok); border-color: var(--c-ok); } .pace.low { background: var(--c-gold); color: var(--c-ink); border-color: var(--c-ink); } .pace.stop { color: var(--c-bad); border-color: var(--c-bad); }
 .walk .scene { border: 0; box-shadow: none; height: 176px; }
-.walk .hero { bottom: 11px; height: 89px; transition: left 1s linear; } .walk .buddy { bottom: 16px; height: 62px; transition: left 1s linear; } .walk .target { right: 4%; bottom: 18px; height: 72px; }
+.walk .hero { bottom: 11px; height: 96px; transition: left 1s linear; } .walk .buddy { bottom: 16px; height: 62px; transition: left 1s linear; } .walk .target { right: 4%; bottom: 18px; height: 72px; }
 .bar-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-top: var(--line); }
 .bar { position: relative; flex: 1; height: 20px; border: var(--line); background: var(--c-bg); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--c-grass); border-right: var(--line); max-width: 100%; }
@@ -103,13 +103,13 @@ button.catch { animation: blink 1s steps(2) infinite; }
 .rarity-common { color: var(--c-common); } .rarity-rare { color: var(--c-rare); } .rarity-legend { color: var(--c-legend); }
 .win { background: var(--c-gold); }
 .win-scene { height: 400px; } .win-scene > .bg { object-position: center; }
-.win-scene .hero { left: 22%; bottom: 81px; height: 100px; } .win-scene .buddy { left: 52%; bottom: 96px; height: 82px; }
-.shut-scene { height: 340px; } .shut-scene .hero { left: 20%; bottom: 11px; height: 100px; } .shut-scene .buddy { left: 54%; bottom: 14px; height: 78px; }
+.win-scene .hero { left: 22%; bottom: 81px; height: 116px; } .win-scene .buddy { left: 52%; bottom: 96px; height: 82px; }
+.shut-scene { height: 340px; } .shut-scene .hero { left: 20%; bottom: 11px; height: 116px; } .shut-scene .buddy { left: 54%; bottom: 14px; height: 78px; }
 .win-scene .crew { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 4%; } .win-scene .crew img { width: 20%; }
 
 /* 짝꿍 고르기 */
-.buddy-scene { height: 170px; } .buddy-scene .hero { left: 18%; bottom: 26px; height: 122px; } .buddy-scene .buddy { left: 56%; bottom: 30px; height: 100px; }
-button.pick { display: block; padding: 6px 2px; } .pick img { height: 84px; width: 100%; object-fit: contain; } .pick b { display: block; } .pick small { color: var(--c-text-dim); }
+.buddy-scene { height: 170px; } .buddy-scene .hero { left: 18%; bottom: 28px; height: 138px; } .buddy-scene .buddy { left: 56%; bottom: 30px; height: 100px; }
+button.pick { display: block; padding: 6px 2px; } .pick img { height: 92px; width: 100%; object-fit: contain; } .pick b { display: block; } .pick small { color: var(--c-text-dim); }
 .pick.on { background: var(--c-gold); } .pick.on small { color: var(--c-ink); }
 
 /* 목록·도감·상점 */

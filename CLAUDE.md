@@ -94,7 +94,7 @@ HTML 시안:
 - 기존 프로토타입: `dragon_radar_bank.html` (있다면 참고만 하고, 새 구조로 옮긴다)
 - 진행 Phase: **Phase 2(디자인) 적용 완료, 사용자 평가 대기** — 브랜치 `phase-2-design`(`phase-4-bank`에서 갈라짐). 디자인은 사용자가 고른 "포켓 게임기"(기준 시안 `design/samples/pixel_v2.html`), 아이 화면 문구·음성은 짝꿍(기본은 로봇 **비피**)의 짧은 반말, 부모 화면은 차분한 해요체. 그림은 `assets/characters/{id}.svg`(12종)와 `assets/ui/`, 불러오는 도우미는 `js/ui/art.js`.
 - 폰이 쓰는 배포 브랜치는 `phase-4-bank`(GitHub Pages). 은행(D 단계), 짝꿍 여섯(비피·아기 악어·댕댕이·고양이·펭귄·아기 순록), 느림 경고 2초 반복, 내 캐릭터 꾸미기·레벨까지 들어 있다. `schemaVersion` 9(배포본은 7).
-- 내 캐릭터 꾸미기·이름 짓기·레벨. 조각 목록 `js/core/look.js`, 레벨 `js/core/level.js`, 그림은 파일이 아니라 `js/ui/hero.js`가 점판에 그린다(조각을 더하면 `tests/hero.test.js`가 모든 조합의 테두리를 검사). 화면은 `js/ui/dressup.js`(나·짝꿍 탭)이고 홈 위쪽 레벨 상자로 들어간다.
+- 내 캐릭터 꾸미기·이름 짓기·레벨. 조각 목록 `js/core/look.js`, 레벨 `js/core/level.js`, 그림은 파일이 아니라 `js/ui/hero.js`가 48×58 점판에 그린다(몸·얼굴 `heroParts.js`, 머리 `heroHair.js`, 옷 `heroOutfits.js`, 소품 `heroItems.js`, 조각을 더하면 `tests/hero.test.js`가 모든 조합의 테두리를 검사). 화면은 `js/ui/dressup.js`(나·짝꿍 탭)이고 홈 위쪽 레벨 상자로 들어간다.
 - 칸을 채우면 바로 친구를 잡고, 상점은 목표를 끝까지 걸은 날만 열림. 아이마다 폰이 따로라 프로필 선택 화면은 만들지 않음.
 - 카메라 돋보기(계획서 v2.7, 배포됨). 설정 `finderOn` 기본 꺼짐(부모 모드에서 켬). 계산 `js/core/finder.js`, 카메라 `js/device/camera.js`, 움직임 `js/device/motion.js`, 화면 `js/ui/finder.js`(부모용 연습 화면 포함). 실제 폰에서 잘 되는 것을 사용자가 확인함.
 - 자동 백업(계획서 v2.8, 배포됨): 규칙 `js/core/autoBackup.js`, 폴더 `js/device/backupFolder.js`, 연결과 부모 화면 `js/ui/autoBackup.js`. 갤럭시 크롬에서 폴더 고르기와 허용 창 빈도는 확인 전.
@@ -108,5 +108,5 @@ HTML 시안:
 - 형제 사이 돈 차이 줄이기(계획서 v2.16, 배포됨): 완주 보너스 330원 + ⭐당 30원, 친구 50/70/120원, 상자 50/100/150원, 묶음 덤 20%/10%. 7일 완주하면 최저 3,710원. 저장된 예전 기본값은 `RULE_REV` 5가 한 번 바꾼다(부모가 바꾼 값은 유지).
 - 레벨을 걸은 거리로(계획서 v2.17, **배포 전**): `js/core/level.js`가 미션 기록에서 계산(4·10·20·40·80·140·200km). 돈으로 오른 레벨은 `levelFloor`로 지킨다(v7 → v8). 레벨 막대는 꾸미기 [이름] 칸, 축하는 목표 완료 화면.
 - 레벨로 열리는 짝꿍과 랜덤박스(계획서 v2.18, **배포 전**): 고슴도치·상어·독수리·아기 용을 Lv.3·5·7·8에 열고 보물 상자에서도 만난다(`profile.buddies`, v8 → v9). 화면 이름 "인형뽑기"는 "랜덤박스"로 바꿈(코드 이름은 `claw` 그대로). 랜덤박스에서 꾸미기 상품·친구·폰 시간 쿠폰(20분/30분)이 나온다.
-- 기존 짝꿍 여섯을 새 짝꿍 넷과 같은 화풍으로 다시 그림(**배포 전**, 비교 화면 `design/samples/companions_redo.html`). 주인공·꾸미기 조각의 새 그림은 `design/samples/hero_new.html`에서 모두 갈아입혀 볼 수 있음(견본, 앱에는 아직). 도감 친구 새 그림은 `design/samples/friends_new.html`(12종 중 6종).
+- 기존 짝꿍 여섯을 새 짝꿍 넷과 같은 화풍으로 다시 그림(**배포 전**, 비교 화면 `design/samples/companions_redo.html`). 주인공과 꾸미기 조각, 랜덤박스 상품 그림도 새 화풍으로 바꿈(**배포 전**, 갈아입혀 보는 화면 `design/samples/hero_new.html`). 도감 친구 새 그림은 `design/samples/friends_new.html`(12종 중 6종).
 - 아직 안 한 것: Phase 3의 나머지(드래곤볼·커스텀 캐릭터), Phase 5의 나머지(2주 실전 튜닝).

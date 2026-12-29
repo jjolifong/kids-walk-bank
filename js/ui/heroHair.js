@@ -1,5 +1,5 @@
-// 머리 모양 다섯 가지 (짧은 머리는 parts.js의 그림을 쓴다). 얼굴 자리: 앞모습 가운데 x=11.5, 옆모습은 오른쪽을 본다.
-import { shape, mix } from './draw.js';
+// 머리 모양 다섯 가지 (짧은 머리는 heroParts.js의 그림을 쓴다). 얼굴 자리: 앞모습 가운데 x=11.5, 옆모습은 오른쪽을 본다.
+import { shape, mix } from './heroDraw.js';
 const skull = (grow = 0) => shape().oval(11.5, 11, 11.9 + grow, 11.4 + grow);
 const strands = (p, r, list) => { for (const [x, y, dx, n] of list) for (let i = 0; i < n; i += 1) if (p.at(Math.round(x + dx * i), y + i)) p.dot(r, Math.round(x + dx * i), y + i); };
 export function drawHair(p, id, r, side) {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { PRIZES, PARTS, defaultLook } from '../js/core/look.js';
-import { heroSvg } from '../js/ui/hero.js';
+import { heroSvg, W, H } from '../js/ui/hero.js';
 
 test('화면 코드와 스타일이 부르는 그림이 모두 저장소에 있다', () => {
   const css = ['app.css', 'toy.css'].flatMap((f) => [...readFileSync(`css/${f}`, 'utf8').matchAll(/url\(\.\.\/(assets\/[^)]+)\)/g)].map((m) => m[1]));
@@ -17,6 +17,6 @@ test('걷고 뛰는 네 자세가 모든 옷에서 서로 다르고 점판을 �
   for (const o of PARTS.outfit) {
     const svgs = ['walk', 'pass', 'run', 'tuck'].map((p) => heroSvg({ ...defaultLook(), outfit: o.id }, p));
     assert.equal(new Set(svgs).size, 4, o.id);
-    for (const s of svgs) for (const m of s.matchAll(/M(\d+) (\d+)h(\d+)/g)) assert.ok(+m[1] + +m[3] <= 28 && +m[2] < 32);
+    for (const s of svgs) for (const m of s.matchAll(/M(\d+) (\d+)h(\d+)/g)) assert.ok(+m[1] + +m[3] <= W && +m[2] < H);
   }
 });
