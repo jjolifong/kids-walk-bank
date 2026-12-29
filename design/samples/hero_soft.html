@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>주인공 부드러운 그림 시안</title>
+<link rel="stylesheet" href="../../css/tokens.css"><style>
+body{margin:auto;padding:14px;background:var(--c-bg);color:var(--c-ink);font:700 17px/1.4 system-ui,sans-serif;max-width:720px}h1{font-size:23px;margin:4px 0}h2{font-size:20px;margin:18px 0 8px}
+.r{display:grid;gap:6px;background:#bdecfb;border:3px solid var(--c-ink);padding:8px;margin:0 0 8px}.r b{grid-column:1/-1}.r img{width:100%;aspect-ratio:1;object-fit:contain}
+</style></head><body><h1>주인공 부드러운 그림 시안</h1><a href="companions_redo.html">짝꿍 보기</a><div id="a"></div><script type="module">
+const row=(t,n,f)=>`<div class="r" style="grid-template-columns:repeat(${n},1fr)"><b>${t}</b>${Array.from({length:n},(_,i)=>`<img src="hero_soft/${f(i)}" alt="">`).join('')}</div>`;
+document.querySelector('#a').innerHTML=`<h2>인사, 걷기, 뛰기</h2>${row('지금',3,i=>`now_a${i}.svg`)}${row('시안',3,i=>`new_a${i}.svg`)}<h2>옷과 소품</h2>${row('지금',4,i=>`now_b${i}.svg`)}${row('시안',4,i=>`new_b${i}.png`)}
+<h2>짝꿍과 나란히</h2><div class="r" style="grid-template-columns:repeat(4,1fr)"><img src="hero_soft/new_a0.svg" alt="">${['dog','penguin','bipi'].map(k=>`<img src="companions_new/r_${k}-stand.svg" alt="">`).join('')}</div>`;
+</script></body></html>

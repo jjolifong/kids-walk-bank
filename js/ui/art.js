@@ -25,7 +25,7 @@ const POSE = { walk: 'walk', pass: 'pass', run: 'run', tuck: 'tuck', cheer: 'che
 export function buddyImg(ctx, pose, cls = '', id = undefined) {
   const c = companionOf(ctx.profile, id);
   const bipi = c.id === 'bipi';
-  return h('img', { src: bipi ? `assets/ui/bipi-${pose}.svg` : `assets/companions/${c.id}-${POSE[pose] || 'stand'}.svg`, alt: '', class: `${cls}${bipi ? '' : ' animal'}` });
+  return h('img', { src: bipi ? `assets/ui/bipi-${pose}.svg` : `assets/companions/${c.id}-${POSE[pose] || 'stand'}.svg`, alt: '', class: `${cls}${bipi && pose === 'face' ? '' : ' animal'}` });
 }
 // 짝꿍이 하는 말
 export function say(ctx, text, pose = 'face') {

@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기존 짝꿍 다시 그리기</title>
+<link rel="stylesheet" href="../../css/tokens.css"><style>
+body{margin:auto;padding:14px;background:var(--c-bg);color:var(--c-ink);font:700 17px/1.4 system-ui,sans-serif;max-width:720px}h1{font-size:23px;margin:4px 0}h2{font-size:20px;margin:20px 0 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c{background:var(--c-surface);border:3px solid var(--c-ink);padding:8px;text-align:center}.c div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.c img,.r img{width:100%}
+.r{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#bdecfb;border:3px solid var(--c-ink);padding:8px}
+.m{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#bdecfb;border:3px solid var(--c-ink);padding:8px;text-align:center}.m img{width:46%}</style></head><body><h1>기존 짝꿍 다시 그리기</h1><a href="hero_soft.html">주인공 시안 보기</a><div id="a"></div><script type="module">
+const N=[['bipi','비피'],['croc','아기 악어'],['dog','댕댕이'],['cat','고양이'],['penguin','펭귄'],['reindeer','아기 순록']],P=['stand','walk','cheer'],D='companions_new/r_',O='companions_old/',A='../../assets/companions/';
+const src=(b,k,p)=>`${b}${k}-${p}.svg`;
+const box=(t,b,k)=>`<div class="c"><b>${t}</b><div>${P.map(p=>`<img src="${src(b,k,p)}" alt="">`).join('')}</div></div>`;
+document.querySelector('#a').innerHTML=N.map(([k,n])=>`<h2>${n}</h2><div class="g">${box('지금',O,k)}${box('새 그림',D,k)}</div>`).join('')
++`<h2>걷기와 뛰기</h2><div class="m">${N.map(([k,n])=>`<div>${[['walk','pass'],['run','tuck']].map(f=>`<img data-k="${k}" data-f="${f}" src="${D}${k}-${f[0]}.svg" alt="">`).join('')}<br>${n}</div>`).join('')}</div>`
++`<h2>새 짝꿍들과 함께</h2><div class="r">${N.map(([k])=>`<img src="${D}${k}-stand.svg">`).join('')}${['hedgehog','shark','eagle','dragon'].map(k=>`<img src="${A}${k}-stand.svg">`).join('')}</div>`;
+let i=0;setInterval(()=>{i^=1;document.querySelectorAll('[data-f]').forEach(e=>{e.src=`${D}${e.dataset.k}-${e.dataset.f.split(',')[i]}.svg`})},220);
+</script></body></html>
