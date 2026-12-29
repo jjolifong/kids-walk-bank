@@ -60,10 +60,9 @@ small, .fine { font-size: var(--fs-small); }
 /* 걷기 */
 .walk { background: var(--c-surface); border: var(--line); box-shadow: var(--shadow); }
 .walk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--c-bg); border-bottom: var(--line); }
-.next-num { font-size: var(--fs-hero); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; } .next-num span { color: var(--c-primary); }
 .pace { padding: 7px 9px; border: 2px solid var(--c-text-dim); color: var(--c-text-dim); background: var(--c-surface); font-weight: 900; text-align: right; max-width: 170px; }
 .pace.ok { background: var(--c-ok-soft); color: var(--c-ok); border-color: var(--c-ok); } .pace.low { background: var(--c-gold); color: var(--c-ink); border-color: var(--c-ink); } .pace.stop { color: var(--c-bad); border-color: var(--c-bad); }
-.walk .scene { border: 0; box-shadow: none; height: 176px; }
+.walk .scene { border: 0; box-shadow: none; height: 216px; }
 .walk .hero { bottom: 11px; height: 96px; transition: left 1s linear; } .walk .buddy { bottom: 16px; height: 62px; transition: left 1s linear; } .walk .target { right: 4%; bottom: 18px; height: 72px; }
 .bar-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-top: var(--line); }
 .bar { position: relative; flex: 1; height: 20px; border: var(--line); background: var(--c-bg); overflow: hidden; }
@@ -78,6 +77,13 @@ small, .fine { font-size: var(--fs-small); }
 .slot u { position: absolute; right: 0; bottom: 0; min-width: 20px; text-align: center; text-decoration: none; color: #fff; font-size: 15px; line-height: 20px; }
 .slot.met { background: var(--c-ok-soft); border: 2px solid var(--c-ok); } .slot.met u { background: var(--c-ok); }
 .slot.now { background: var(--c-surface-2); border: 2px solid var(--c-primary); } .slot.now u { background: var(--c-primary); }
+.walk-stats { position: absolute; top: 8px; left: 8px; right: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; line-height: 1.1; }
+.walk-stats > div { padding: 5px 4px 6px; background: var(--c-surface); border: var(--line); }
+.walk-top .pace { flex: 1; max-width: none; text-align: center; }
+.walk-stats > div > div > b { font-size: 40px; margin-right: 3px; font-variant-numeric: tabular-nums; } .walk-stats small { display: block; } .walk-stats > div:first-child > div > b { color: var(--c-primary); }
+.pace-row { display: grid; grid-template-columns: 60px 1fr 60px; gap: 8px; align-items: center; }
+.pace-row button { min-height: 56px; padding: 0; font-size: 30px; }
+.pace-mid { text-align: center; line-height: 1.25; } .pace-mid b { display: flex; justify-content: center; align-items: center; gap: 6px; } .pace-mid small { display: block; }
 .walk-util { display: flex; gap: 10px; align-items: center; } .walk-util .quit { flex: 0 1 auto; } .walk-util .pocket-btn { flex: 1; }
 button.catch { animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { box-shadow: inset 0 6px 0 var(--c-gold), 0 4px 0 var(--c-ink); } }

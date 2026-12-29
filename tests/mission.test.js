@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMission, applyFix, tick, gaugePct, elapsedSec, forceCharge, abort, avgEffectiveKmh, starsFor, segmentAvgKmh, slotEndM, slotCount, buildTiers, validateRule, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../js/core/mission.js';
+import { targetKmhOf, stepTargetKmh, minutesFor, setWarnKmh, createMission, applyFix, tick, gaugePct, elapsedSec, forceCharge, abort, avgEffectiveKmh, starsFor, segmentAvgKmh, slotEndM, slotCount, buildTiers, validateRule, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../js/core/mission.js';
 import { DEFAULTS } from '../js/core/defaults.js';
 
 const P = { distanceM: 400, minSpeedKmh: 4.0 };       // 400m → 1칸
@@ -375,4 +375,28 @@ test('이어 걸어도 천천히 걸은 시간이 남고, 예전 저장본도 �
   const old = structuredClone(snap); for (const k of ['slowM', 'slowSec', 'segSlowM', 'segSlowSec']) delete old.mission[k];
   let r = restoreMission(old, 300000); close(avgEffectiveKmh(r), 8);
   r = pace(r, 3, 120, 300).m; close(avgEffectiveKmh(r), 14 / 3);
+});
+
+test('목표 속도: 최소 속도와 ⭐⭐ 속도 사이, 안 정했으면 최소 속도', () => {
+  const s = { minSpeedKmh: 3.5, star1Kmh: 4.5, star2Kmh: 5.5 };
+  assert.equal(targetKmhOf(s), 3.5); assert.equal(targetKmhOf({ ...s, targetKmh: null }), 3.5);
+  assert.equal(targetKmhOf({ ...s, targetKmh: 9 }), 5.5); assert.equal(targetKmhOf({ ...s, targetKmh: 1 }), 3.5);
+  assert.equal(stepTargetKmh(s, 1), 4); assert.equal(stepTargetKmh(s, -1), 3.5); assert.equal(stepTargetKmh({ ...s, targetKmh: 5.5 }, 1), 5.5);
+  assert.equal(minutesFor(2000, 4), 30); assert.equal(minutesFor(2000, 4.5), 27);
+});
+
+test('목표 속도보다 느리면 알람이 울리지만, 최소 속도 이상이면 거리는 그대로 올라간다', () => {
+  const run = (warnKmh, kmh) => {
+    let m = createMission({ distanceM: 2000, minSpeedKmh: 3.5, warnKmh }, 0); const seen = [];
+    for (let s = 1; s <= 60; s++) {
+      const a = applyFix(m, { accepted: true, avgKmh: kmh, creditedM: kmh / 3.6, dtSec: 1 }, s * 1000);
+      const b = tick(a.mission, s * 1000); m = b.mission; seen.push(...a.events, ...b.events);
+    }
+    return { m, types: new Set(seen.map((e) => e.type)) };
+  };
+  const slow = run(4.5, 4); assert.ok(slow.types.has('slow')); assert.ok(!slow.types.has('pulse')); assert.ok(Math.abs(slow.m.effectiveM - 4 / 3.6 * 60) < 1e-6); assert.equal(slow.m.slowM, 0);
+  assert.ok(!run(4.5, 4.6).types.has('slow')); assert.ok(!run(undefined, 4).types.has('slow'));
+  const eased = setWarnKmh(slow.m, 3.5); assert.equal(eased.slowSince, null);
+  const { warnKmh, ...old } = createMission({ distanceM: 2000, minSpeedKmh: 3.5 }, 0);   // 예전에 저장한 이어하기 기록
+  assert.equal(applyFix(old, { accepted: true, avgKmh: 4, creditedM: 1, dtSec: 1 }, 1000).mission.slowSince, null);
 });

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyPhone, addCell, chargeFrom, unusedCoupons, useCoupon, clearSimPhone } from '../js/core/phoneTime.js';
+import { emptyPhone, addCell, chargeFrom, unusedCoupons, useCoupon, clearSimPhone, resetCells } from '../js/core/phoneTime.js';
 import { createInitialState, createProfile, migrate, serialize, clearSimData } from '../js/core/state.js';
 import { createMission, forceCharge } from '../js/core/mission.js';
 import { completeMission } from '../js/core/reward.js';
+import { makeBackup, readBackup } from '../js/core/backup.js';
 
 const DAY = 86400000;
 const fill = (phone, ids, sim = false, min = 30) => ids.reduce((p, id) => addCell(p, { runId: id, ts: id * DAY, sim }, min), phone);   // 하루에 하나씩
@@ -72,4 +73,22 @@ test('v5 → v6: 이번 주에 걸은 만큼 칸을 이어받고, 안 연 치킨
   assert.ok(!('coopOn' in s.settings)); assert.equal(s.settings.phoneOn, true);
   p5.pending = { items: [{ kind: 'half', weekStart: 1 }], total: 4 };
   assert.equal(migrate(structuredClone(v5), at(25)).profiles[0].pending, null);
+});
+
+test('배터리 비우기: 0칸부터 다시, 받은 쿠폰은 그대로, 비운 날에는 또 채우지 않는다', () => {
+  const p = fill(emptyPhone(), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const r = resetCells(p, 9 * DAY + 500, 30);
+  assert.equal(r.cells.length, 0); assert.deepEqual(unusedCoupons(r), p.coupons);
+  assert.equal(addCell(r, { runId: 99, ts: 9 * DAY + 1000 }, 30), r);
+  assert.equal(fill(r, [10, 11, 12, 13]).cells.length, 4);
+  assert.equal(unusedCoupons(fill(r, [10, 11, 12, 13, 14])).length, 2);
+  assert.equal(clearSimPhone(r).cells.length, 0);
+});
+
+test('배터리 비우기: 시험용 칸은 버리고, 빈 배터리는 그대로, 백업에서 되살아나지 않는다', () => {
+  const mixed = fill(fill(emptyPhone(), [1, 2]), [3], true);
+  const r = resetCells(mixed, 9, 30); assert.deepEqual(r.coupons[0].cells.map((c) => c.runId), [1, 2]); assert.equal(clearSimPhone(r).cells.length, 0);
+  assert.deepEqual(resetCells(emptyPhone(), 9, 30), emptyPhone());
+  const s = createInitialState(0); s.profiles[0].phone = r;
+  assert.deepEqual(readBackup(makeBackup(s, 1), s, 1).state.profiles[0].phone, r);
 });

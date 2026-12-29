@@ -45,6 +45,13 @@ export const addCoupon = (phone, { id, ts, minutes, sim = false }) => (phone.cou
 export const unusedCoupons = (phone) => phone.coupons.filter((c) => !c.usedAt);
 export const useCoupon = (phone, id, nowMs) => ({ ...phone, coupons: phone.coupons.map((c) => (c.id === id && !c.usedAt ? { ...c, usedAt: nowMs } : c)) });
 
+// 배터리 비우기: 부모가 보상을 이미 주었을 때 0칸부터 다시 시작한다. 모아 둔 쿠폰은 그대로 둔다.
+// 비운 칸은 이미 쓴 쿠폰으로 남겨서, 비운 날 한 번 더 걸어도 하루 한 칸을 지킨다. 시험용 칸은 그냥 버린다.
+export function resetCells(phone, nowMs, minutes) {
+  const cells = phone.cells.filter((c) => !c.sim);
+  return { ...phone, cells: [], coupons: cells.length ? [...phone.coupons, { id: `r${nowMs}`, ts: nowMs, minutes, usedAt: nowMs, cells }] : phone.coupons };
+}
+
 // 시뮬레이션 칸을 지운다. 시험으로 완성된 쿠폰에 섞인 진짜 칸은 배터리로 돌려준다.
 export function clearSimPhone(phone, minutes = DEFAULTS.phone.minutes) {
   const back = phone.coupons.filter((c) => c.sim).flatMap((c) => c.cells);

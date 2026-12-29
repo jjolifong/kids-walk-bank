@@ -12,6 +12,7 @@ import { CHARACTER_POOL } from '../core/characters.js';
 import { levelOf } from '../core/level.js';
 import { art, heroImg } from './art.js';
 import { createTrail } from './trail.js';
+import { paceRow } from './pace.js';
 
 const goBtn = (props, ...text) => h('button', { ...props, class: 'go-btn start' }, h('span', {}, text));
 // 아래쪽 메뉴 단추: 그림 + 이름 + 상태 한마디
@@ -96,6 +97,7 @@ export function homeScreen(ctx, root) {
       simActive && h('span', { class: 'sim-badge' }, '🧪 시뮬레이션'),
       startBtn,
       h('div', { class: 'tip' }, tip),
+      (resumable || (!hasPending && !limitReached)) && paceRow(ctx, { distanceM: distanceM - walkedM }),
       resumable && hasPending && h('button', { class: 'key', onclick: () => ctx.go('collect') }, h('span', {}, '기다리는 친구 먼저 만나기')),
       resumable && !limitReached && restartBtn(ctx),
       h('div', { class: 'menu', style: { gridTemplateColumns: `repeat(${claw ? 3 : 2}, 1fr)` } },

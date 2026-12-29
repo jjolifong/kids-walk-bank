@@ -11,6 +11,7 @@ export const DEFAULTS = Object.freeze({
     distanceM: 2000,          // 하루 목표 약 2km (4.5km/h로 약 27분)
     slotM: 500,               // 이 거리마다 "신호 포착" 한 칸 — 칸마다 친구 한 마리(또는 보물 상자)
     minSpeedKmh: 3.5,         // 이 속도 이상으로 걸어야 충전 (아이 걸음 기준 중강도의 아래쪽 경계)
+    targetStepKmh: 0.5,       // 아이가 목표 속도(알람 기준)를 바꾸는 간격
     maxSlots: 10,             // 칸 수 상한 (칸이 너무 많으면 보상이 지나치게 늘어남)
     resumeMaxAgeSec: 600,     // 걷던 미션은 그날 안에 이어 걷는다. 자정을 막 넘겼어도 이 시간 안이면 이어짐
     checkpointEverySec: 5,    // 진행 상황 임시 저장 간격
@@ -209,6 +210,7 @@ export function defaultSettings() {
   return {
     distanceM: DEFAULTS.mission.distanceM,
     minSpeedKmh: DEFAULTS.mission.minSpeedKmh,
+    targetKmh: null,             // 아이가 정한 목표 속도: 이보다 느리면 알람 (null이면 최소 속도와 같음)
     slotM: DEFAULTS.mission.slotM,
     star1Kmh: DEFAULTS.speedTiers.find((t) => t.stars === 1).minKmh,
     star2Kmh: DEFAULTS.speedTiers.find((t) => t.stars === 2).minKmh,

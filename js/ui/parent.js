@@ -9,7 +9,7 @@ import { approveWithdraw, rejectWithdraw, checkWithdraw, withdrawLimitLeft } fro
 import { addKey } from '../core/claw.js';
 import { recordStats, monthlyBudget } from '../core/budget.js';
 import { minWeekly, earnedThisWeek } from '../core/earnings.js';
-import { addCell, unusedCoupons, useCoupon } from '../core/phoneTime.js';
+import { addCell, resetCells, unusedCoupons, useCoupon } from '../core/phoneTime.js';
 import { batteryRow } from './battery.js';
 import { lockedCompanions } from '../core/companions.js';
 import { validateRule, slotCount } from '../core/mission.js';
@@ -87,9 +87,17 @@ function withdrawCard(ctx) {
 function phoneCard(ctx, { num, toggle, field }) {
   const s = ctx.state.settings; const { phone } = ctx.profile; const L = DEFAULTS.limits.phoneMinutes; const mine = unusedCoupons(phone);
   const save = (fn, msg) => { ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, phone: fn(p.phone) }))); ctx.toast(msg); ctx.go('parent', { verified: true }); };
+  // 실수로 비우지 않게 한 번 더 묻는다
+  const reset = h('div', { class: 'list' });
+  const askReset = () => reset.replaceChildren(
+    h('div', { class: 'banner' }, `지금 ${phone.cells.length}칸을 비우고 0칸부터 다시 시작할까요? 되돌릴 수 없어요. 모아 둔 쿠폰은 그대로예요.`),
+    h('div', { class: 'row' }, h('button', { onclick: showReset }, '취소'),
+      h('button', { class: 'danger', onclick: () => save((x) => resetCells(x, ctx.now(), s.phoneMinutes), '배터리를 비웠어요') }, '비우기')));
+  const showReset = () => reset.replaceChildren(h('button', { onclick: askReset }, '🔄 배터리 비우기 (보상을 이미 줬을 때)'));
+  if (phone.cells.length) showReset();
   return h('div', { class: 'card list' },
     h('h3', {}, '📱 폰 시간 보상'),
-    batteryRow(phone.cells.length),
+    batteryRow(phone.cells.length), phone.cells.length > 0 && reset,
     mine.length === 0 && h('div', { class: 'dim' }, '아직 쓰지 않은 쿠폰이 없어요'),
     mine.map((c) => h('div', { class: 'entry' }, h('b', {}, `폰 ${c.minutes}분${c.sim ? ' 🧪' : ''}`), h('small', {}, clock(c.ts)),
       h('button', { onclick: () => save((x) => useCoupon(x, c.id, ctx.now()), '사용했다고 표시했어요') }, '사용함'))),

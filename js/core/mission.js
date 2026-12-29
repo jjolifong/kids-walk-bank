@@ -25,11 +25,25 @@ export function validateRule({ distanceM, slotM, minSpeedKmh, star1Kmh, star2Kmh
   return { ok: true, message: '' };
 }
 
+// 아이가 정한 목표 속도(알람 기준). 최소 속도보다 낮거나 ⭐⭐ 속도보다 높을 수 없다(그 위로는 더 좋아지는 것이 없어 지치기만 한다).
+export function targetKmhOf({ targetKmh, minSpeedKmh, star2Kmh }) {
+  return Number.isFinite(targetKmh) ? Math.min(Math.max(minSpeedKmh, star2Kmh), Math.max(minSpeedKmh, targetKmh)) : minSpeedKmh;
+}
+// 한 단계 올리거나(1) 내린(-1) 목표 속도
+export const stepTargetKmh = (settings, dir, step = DEFAULTS.mission.targetStepKmh) =>
+  targetKmhOf({ ...settings, targetKmh: Math.round((targetKmhOf(settings) + dir * step) * 10) / 10 });
+
+// 그 속도로 그만큼 걷는 데 걸리는 시간(분, 올림)
+export const minutesFor = (meters, kmh) => Math.ceil((meters / 1000 / kmh) * 60 - 1e-9);
+
+// 걷는 도중 목표 속도를 바꾼다. 새 기준으로 느림을 처음부터 다시 센다.
+export const setWarnKmh = (m, warnKmh) => ({ ...clearSlow(m), warnKmh });
+
 // 느림 경고 상태의 처음 값: 느려진 시각, 다시 제 속도가 된 시각, 멈춘 시각, 마지막 경고 시각, 이번 느림에서 울린 횟수
 const NOT_SLOW = Object.freeze({ slowSince: null, okSince: null, stoppedSince: null, lastSlowWarnAt: null, slowWarnCount: 0 });
 export const clearSlow = (m) => ({ ...m, ...NOT_SLOW });
 
-// params: { distanceM, minSpeedKmh, slotM?, maxDurationSec? }
+// params: { distanceM, minSpeedKmh, warnKmh?(알람 기준, 없으면 최소 속도), slotM?, maxDurationSec? }
 export function createMission(params, nowMs, fb = DEFAULTS.feedback, tiers = DEFAULTS.speedTiers) {
   const slotM = params.slotM ?? DEFAULTS.mission.slotM;
   const slotsTotal = slotCount(params.distanceM, slotM);
@@ -37,6 +51,7 @@ export function createMission(params, nowMs, fb = DEFAULTS.feedback, tiers = DEF
     status: 'running',            // running | success | failed
     distanceM: params.distanceM,
     minSpeedKmh: params.minSpeedKmh,
+    warnKmh: params.warnKmh ?? params.minSpeedKmh,
     maxDurationSec: params.maxDurationSec ?? DEFAULTS.mission.maxDurationSec,
     startedAt: nowMs,
     endedAt: null,
@@ -143,13 +158,21 @@ export function applyFix(m, result, nowMs) {
   if (result.avgKmh == null) return { mission: next, events }; // 준비 단계(측정 1개)
 
   next.lastAvgKmh = result.avgKmh;
-  const fastEnough = result.avgKmh >= m.minSpeedKmh;
+  const fastEnough = result.avgKmh >= m.minSpeedKmh;                              // 거리가 올라가는 속도
+  const onPace = fastEnough && result.avgKmh >= (m.warnKmh ?? m.minSpeedKmh);     // 아이가 정한 목표 속도(알람 기준)
 
   next.stoppedSince = result.avgKmh < fb.stoppedKmh ? (m.stoppedSince ?? nowMs) : null;
 
   if (fastEnough) {
     next.effectiveM = m.effectiveM + result.creditedM; // 게이지는 줄지 않음
     next.effectiveSec = m.effectiveSec + (result.dtSec || 0);
+  } else if (result.avgKmh >= fb.stoppedKmh) {   // 천천히 걷는 중. 신호등 앞처럼 멈춘 시간은 넣지 않는다(재촉 금지)
+    const sec = result.dtSec || 0;
+    next.slowM = (m.slowM || 0) + result.creditedM; next.slowSec = (m.slowSec || 0) + sec;
+    next.segSlowM = (m.segSlowM || 0) + result.creditedM; next.segSlowSec = (m.segSlowSec || 0) + sec;
+  }
+
+  if (onPace) {
     if (next.slowSince != null) {
       // 잠깐 빨라진 것으로는 풀지 않는다: 제 속도가 slowRecoverSec 동안 이어져야 회복
       if (next.okSince == null) next.okSince = nowMs;
@@ -165,11 +188,6 @@ export function applyFix(m, result, nowMs) {
   } else {
     next.okSince = null;
     if (next.slowSince == null) next.slowSince = nowMs;
-    if (result.avgKmh >= fb.stoppedKmh) {   // 천천히 걷는 중. 신호등 앞처럼 멈춘 시간은 넣지 않는다(재촉 금지)
-      const sec = result.dtSec || 0;
-      next.slowM = (m.slowM || 0) + result.creditedM; next.slowSec = (m.slowSec || 0) + sec;
-      next.segSlowM = (m.segSlowM || 0) + result.creditedM; next.segSlowSec = (m.segSlowSec || 0) + sec;
-    }
   }
 
   const crossed = crossSlots(next, m.effectiveM, m.effectiveSec);
@@ -198,7 +216,7 @@ export function tick(m, nowMs) {
     next = { ...clearSlow(next), gpsWeakFired: true };
     events.push({ type: 'gpsWeak' });
   }
-  // 느림: 유효 측정이 계속 들어오는데 최소 속도 미만인 상태가 오래 지속 (출발 직후에는 유예)
+  // 느림: 유효 측정이 계속 들어오는데 목표 속도(warnKmh) 미만인 상태가 오래 지속 (출발 직후에는 유예)
   // 완전히 멈춘 동안은 한 번만 울린다(신호등 앞에서 재촉 금지). 측정이 끊겼으면 느린지 알 수 없으니 울리지 않는다.
   const stopped = next.stoppedSince != null && nowMs - next.stoppedSince >= fb.stopConfirmSec * 1000;
   if (next.slowSince != null && next.okSince == null && !(stopped && next.slowWarnCount > 0) &&

@@ -4,7 +4,8 @@ import { art, buddyImg, heroImg, friendImg, say, starRow } from './art.js';
 import { collectScreen } from './collect.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { createTracker, addFix } from '../core/speed.js';
-import { createMission, clearSlow, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, slotEndM, forceCharge, abort, buildTiers, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../core/mission.js';
+import { createMission, clearSlow, targetKmhOf, setWarnKmh, minutesFor, avgEffectiveKmh, applyFix, tick, gaugePct, elapsedSec, segmentAvgKmh, starsFor, slotEndM, forceCharge, abort, buildTiers, snapshotMission, pauseSnapshot, isResumable, restoreMission } from '../core/mission.js';
+import { paceRow } from './pace.js';
 import { rollSlotReward } from '../core/spawn.js';
 import { grantSlots, completeMission } from '../core/reward.js';
 import { earnLeft, finishBonusFor } from '../core/earnings.js';
@@ -25,6 +26,7 @@ export function missionScreen(ctx, root, args = {}) {
   const snap = args.resume ? loadCheckpoint() : null;
   const resumed = !!snap && isResumable(snap, ctx.now()) && !useSim;
   let mission = resumed ? restoreMission(snap, ctx.now(), DEFAULTS.feedback, tiers) : createMission(params, ctx.now(), DEFAULTS.feedback, tiers);
+  mission = setWarnKmh(mission, targetKmhOf(settings));     // 이어 걸을 때도 지금 고른 목표 속도로
   // runId: 이 미션의 번호. 칸 보상을 두 번 주지 않도록 기록과 짝을 맞춘다(이어해도 유지)
   mission = { ...mission, runId: mission.runId ?? ctx.now() };
   usedTestTool = !!mission.testTool;                       // 강제 충전을 쓴 미션은 쉬었다 이어도 테스트로 남는다
@@ -53,12 +55,12 @@ export function missionScreen(ctx, root, args = {}) {
 
   /* ---------- 화면 요소 ---------- */
   const el = {
-    next: h('span', {}, '-'), nextLabel: h('div', { class: 'dim fine' }, '다음 친구까지'),
+    next: h('b', {}, '-'),
     pace: h('div', { class: 'pace', role: 'status' }, '준비 중…'),
     hero: heroImg(ctx, 'walk', 'who hero'), buddy: buddyImg(ctx, 'walk', 'who buddy bounce'), target: art('mystery', 0, 'who target'),
-    fill: h('i', {}), dist: h('b', {}, ''),
+    fill: h('i', {}), dist: h('b', {}, ''), eta: h('small', {}, ''), avg: h('b', {}, '-'),
     slots: h('div', { class: 'slots', style: {} }),
-    say: h('div', {}), time: h('span', {}, '00:00'), speed: h('span', {}, '-'),
+    say: h('div', {}), time: h('span', {}, '00:00'), speed: h('b', {}, '-'),
     notice: h('div', { class: 'banner', style: { display: 'none' } }),
   };
   el.slots.style.setProperty('--n', mission.slotsTotal > 5 ? Math.ceil(mission.slotsTotal / 2) : mission.slotsTotal);
@@ -74,14 +76,19 @@ export function missionScreen(ctx, root, args = {}) {
       h('span', { class: 'pill gold' }, `목표 ${params.distanceM}m`)),
     el.notice,
     h('div', { class: 'walk' },
-      h('div', { class: 'walk-top' }, h('div', {}, el.nextLabel, h('div', { class: 'next-num' }, el.next, 'm')), el.pace),
-      h('div', { class: 'scene' }, art('scene-walk', 0, 'bg'), el.target, el.hero, el.buddy),
+      h('div', { class: 'walk-top' }, el.pace),
+      h('div', { class: 'scene' }, art('scene-walk', 0, 'bg'), el.target, el.hero, el.buddy,
+        // 하늘에 크게: 다음 친구까지 남은 거리와 평균 속도
+        h('div', { class: 'walk-stats' },
+          h('div', {}, h('small', {}, '다음 친구까지'), h('div', {}, el.next, 'm'), el.eta),
+          h('div', {}, h('small', {}, '평균 속도'), h('div', {}, el.avg, 'km/h'), h('small', {}, '지금 ', el.speed)))),
       h('div', { class: 'bar-row' }, h('div', { class: 'bar' }, el.fill), el.dist)),
-    h('div', { class: 'walk-info' }, h('span', {}, '지금 ', el.speed, 'km/h'), el.time),
+    paceRow(ctx, { onChange: (kmh) => { mission = setWarnKmh(mission, kmh); render(); } }),
     el.slots,
     el.say,
     catchBtn,
     h('div', { class: 'walk-util' }, pocketBtn, abortBtn),
+    h('div', { class: 'walk-info' }, el.time),
     testBar,
   );
 
@@ -190,7 +197,11 @@ export function missionScreen(ctx, root, args = {}) {
     if (sinceOk > 5) return ['위치 찾는 중…', ''];
     if (lastResult && lastResult.tooFast) return ['바퀴 감지! 걸어야 올라가', 'stop'];
     if (mission.lastAvgKmh == null) return ['준비 중…', ''];
-    return mission.lastAvgKmh >= mission.minSpeedKmh ? ['속도 좋아!', 'ok'] : ['조금만 더 빠르게 걷자!', 'low'];
+    if (mission.lastAvgKmh < mission.minSpeedKmh) return ['조금만 더 빠르게 걷자!', 'low'];
+    if (mission.lastAvgKmh < mission.warnKmh) return ['목표보다 느려!', 'low'];
+    // ⭐⭐를 이미 채운 채 더 빨리 뛰면 얻는 것 없이 지치기만 한다
+    const top = mission.tiers[0]; if (mission.lastAvgKmh > top.minKmh && starsFor(segmentAvgKmh(mission), mission.tiers) === top.stars) return ['별 둘! 천천히 가도 돼', 'ok'];
+    return ['속도 좋아!', 'ok'];
   }
 
   function renderSlots(items) {
@@ -225,6 +236,11 @@ export function missionScreen(ctx, root, args = {}) {
     const pct = gaugePct(mission);
     el.fill.style.width = `${pct}%`;
     el.dist.textContent = `${Math.floor(mission.effectiveM)}m / ${mission.distanceM}m`;
+    // 다음 친구까지 걸리는 시간: 지금까지의 평균 속도로 어림한다(아직 모르면 목표 속도)
+    el.eta.textContent = left > 0 ? `약 ${minutesFor(left, Math.max(mission.minSpeedKmh, segmentAvgKmh(mission) ? avgEffectiveKmh(mission) : mission.warnKmh))}분 더` : '다 걸었어!';
+    // 별은 칸마다 평균으로 정해지므로 지금 칸의 평균을 보여 준다(칸이 막 바뀌었으면 전체 평균)
+    const avg = segmentAvgKmh(mission) ?? avgEffectiveKmh(mission);
+    el.avg.textContent = avg == null ? '-' : avg.toFixed(1);
     el.time.textContent = `걸은 시간 ${mmss(elapsedSec(mission, ctx.now()))}`;
     el.speed.textContent = mission.lastAvgKmh == null ? '-' : mission.lastAvgKmh.toFixed(1);
     const segStars = starsFor(segmentAvgKmh(mission), mission.tiers);
@@ -235,7 +251,7 @@ export function missionScreen(ctx, root, args = {}) {
       sayKey = sk;
       show(el.say, waiting ? say(ctx, last ? `삐빅! ${last}번 친구 등장. 멈추고 확인!` : '친구가 기다려. 멈추고 확인!', 'cheer')
         : segStars ? say(ctx, [starRow(segStars, 22), segStars >= 2 ? ' 전설 친구 확률 업!' : ' 희귀 친구 확률 업!'], 'cheer')
-          : say(ctx, `시속 ${settings.star1Kmh}km를 넘으면 별이 떠!`));
+          : say(ctx, `평균 시속 ${settings.star1Kmh}km면 별이 떠! 꾸준히 걷자!`));
     }
     pocketPct.textContent = `${Math.floor(pct)}%`;
   }
