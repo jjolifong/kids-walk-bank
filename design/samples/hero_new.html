@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>새 주인공 옷장</title>
+<link rel="stylesheet" href="../../css/tokens.css"><style>
+body{margin:auto;padding:14px;background:var(--c-bg);color:var(--c-ink);font:700 17px/1.4 system-ui,sans-serif;max-width:720px}h1{font-size:23px;margin:4px 0 10px}h2{font-size:19px;margin:16px 0 6px}
+.r{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#bdecfb;border:3px solid var(--c-ink);padding:8px;text-align:center}.r img{width:100%}.top{position:sticky;top:0;z-index:1}
+.b{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.b img{width:64px;display:block;margin:auto}
+button{font:inherit;font-size:15px;min-height:48px;padding:4px;border:3px solid var(--c-ink);background:var(--c-surface);color:var(--c-ink)}button.on{background:var(--c-gold,#ffd43b)}
+</style></head><body><h1>새 주인공 옷장</h1>
+<div class="r top"><div><img id="f" alt="">앞모습</div><div><img id="w" alt="">걷기</div><div><img id="n" alt="">뛰기</div><div><img id="o" alt="">지금 앱</div></div>
+<p><button id="rnd" style="padding:0 18px">아무거나 입혀 보기</button> <a href="friends_new.html">도감 친구 보기</a></p><div id="parts"></div>
+<script type="module">
+import { heroSvg } from './hero_new/hero.js'; import { heroSvg as oldSvg } from '../../js/ui/hero.js'; import { PARTS } from '../../js/core/look.js';
+const $=(s)=>document.querySelector(s), src=(s)=>`data:image/svg+xml,${encodeURIComponent(s)}`;
+const look={hair:'short',hairColor:'brown',outfit:'tee',outfitColor:'sky',hat:'none',face:'none',back:'none'}; let i=0, fr={};
+const NAMES={hair:'머리',hairColor:'머리색',outfit:'옷',outfitColor:'옷색',hat:'모자',face:'얼굴',back:'등'};
+const tick=()=>{ $('#w').src=fr[i?'walk':'pass']; $('#n').src=fr[i?'run':'tuck']; };
+function draw(){ for(const p of ['front','walk','pass','run','tuck']) fr[p]=src(heroSvg(look,p)); $('#f').src=fr.front; $('#o').src=src(oldSvg(look)); tick();
+ $('#parts').replaceChildren(...Object.entries(PARTS).flatMap(([k,list])=>{ const h=document.createElement('h2'); h.textContent=NAMES[k]; const d=document.createElement('div'); d.className='b';
+  d.append(...list.map(o=>{const b=document.createElement('button'); b.innerHTML=`<img alt="" src="${src(heroSvg({...look,[k]:o.id}))}">${o.name}`; b.className=look[k]===o.id?'on':''; b.onclick=()=>{look[k]=o.id;draw()}; return b;})); return [h,d]; })); }
+$('#rnd').onclick=()=>{ for(const [k,l] of Object.entries(PARTS)) look[k]=l[Math.floor(Math.random()*l.length)].id; draw(); };
+draw(); setInterval(()=>{i^=1;tick()},230);
+</script></body></html>

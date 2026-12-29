@@ -1,0 +1,8 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도감 친구 다시 그리기</title>
+<link rel="stylesheet" href="../../css/tokens.css"><style>
+body{margin:auto;padding:14px;background:var(--c-bg);color:var(--c-ink);font:700 17px/1.4 system-ui,sans-serif;max-width:720px}h1{font-size:23px;margin:4px 0 10px}
+#a{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.c{background:var(--c-surface);border:3px solid var(--c-ink);padding:8px;text-align:center}.c div{display:grid;grid-template-columns:1fr 1.4fr;align-items:end;gap:6px}.c img{width:100%}.c small{display:block}
+</style></head><body><h1>도감 친구 다시 그리기</h1><a href="hero_new.html">새 주인공 보기</a><div id="a"></div><script type="module">
+import { CHARACTER_POOL } from '../../js/core/characters.js';
+document.querySelector('#a').innerHTML=CHARACTER_POOL.map(c=>`<div class="c"><b>${c.name}</b><div><span><img src="../../assets/characters/${c.id}.svg" alt=""><small>지금</small></span><span><img src="friends_new/${c.id}.svg" alt="" onerror="this.closest('.c').remove()"><small>새 그림</small></span></div></div>`).join('');
+</script></body></html>
