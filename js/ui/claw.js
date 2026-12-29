@@ -1,4 +1,4 @@
-// 인형뽑기 화면: 위에서 내려다본 기계. [오른쪽]과 [위로]를 한 번씩만 누르고 있다가 떼어 랜덤박스를 잡고,
+// 랜덤박스 화면: 위에서 내려다본 기계. [오른쪽]과 [위로]를 한 번씩만 누르고 있다가 떼어 랜덤박스를 잡고,
 // 잡은 상자를 세 번 두드리면 빛이 새어 나오다가 상품으로 변한다. 규칙과 저장은 js/core/claw.js.
 import { h, show } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
@@ -31,8 +31,9 @@ export function clawScreen(ctx, root) {
   // 나올 수 있는 상품을 미리 보여 준다
   function prizeList() {
     const { claw } = ctx.profile; const left = missingPrizes(claw).length;
-    return h('div', { class: 'nine' }, h('div', {}, h('div', { class: 'shelf-top' }, h('b', {}, left ? '상자 속 상품' : '다 모았어! 이제 친구가 나와'), h('b', {}, `${PRIZES.length - left}/${PRIZES.length}`)),
-      h('div', { class: 'shelf' }, PRIZES.map((p) => { const mine = claw.items.some((x) => x.id === p.id); return h('div', { class: mine ? 'mine' : '' }, art(`prize-${p.id}`), mine ? '✓ ' : '', p.name); }))));
+    return h('div', { class: 'nine' }, h('div', {}, h('div', { class: 'shelf-top' }, h('b', {}, left ? '상자 속 상품' : '다 모았어!'), h('b', {}, `${PRIZES.length - left}/${PRIZES.length}`)),
+      h('div', { class: 'shelf' }, PRIZES.map((p) => { const mine = claw.items.some((x) => x.id === p.id); return h('div', { class: mine ? 'mine' : '' }, art(`prize-${p.id}`), mine ? '✓ ' : '', p.name); })),
+      h('div', { class: 'center fine' }, `희귀한 친구${ctx.state.settings.phoneOn ? '나 폰 시간 쿠폰' : ''}도 숨어 있어!`)));
   }
 
   function machine() {
@@ -46,8 +47,8 @@ export function clawScreen(ctx, root) {
       target: h('div', { class: 'target' }, h('i'), h('i'), h('i'), h('i')), beam: h('div', { class: 'beam' }), claw: art('claw-open', 0, 'arm'),
       gx: h('i', { class: 'guide x' }), gy: h('i', { class: 'guide y' }), text: h('p', {}), deck: h('div', { class: 'deck' }), top: h('div', {}),
     };
-    const board = h('div', { class: 'board', role: 'img', 'aria-label': '위에서 본 인형뽑기 기계' }, h('div', { class: 'wall' }), hole, shades, boxEls, el.gx, el.gy, el.target, el.beam, el.claw, h('div', { class: 'glass' }));
-    const cabinet = h('div', { class: 'cabinet' }, board, art('claw-cabinet', 0, 'skin'), h('div', { class: 'sign' }, '인형뽑기'),
+    const board = h('div', { class: 'board', role: 'img', 'aria-label': '위에서 본 랜덤박스 기계' }, h('div', { class: 'wall' }), hole, shades, boxEls, el.gx, el.gy, el.target, el.beam, el.claw, h('div', { class: 'glass' }));
+    const cabinet = h('div', { class: 'cabinet' }, board, art('claw-cabinet', 0, 'skin'), h('div', { class: 'sign' }, '랜덤박스'),
       h('div', { class: 'msg', role: 'status' }, buddyImg(ctx, 'face'), el.text), el.deck);
     const talk = (text) => { el.text.textContent = text; };
     const btn = Object.fromEntries([['x', '오른쪽'], ['y', '위로']].map(([a, name]) => [a, h('button', { class: 'push' }, art(`claw-btn-${a}`), name)]));
@@ -95,7 +96,7 @@ export function clawScreen(ctx, root) {
     async function drop() {
       step = 'busy'; draw();
       const got = aim(boxes, x, y, help.magnet);
-      save((p) => ({ ...p, claw: playRound(p.claw, got.hit, { rng: Math.random, pool: CHARACTER_POOL }) }));   // 결과를 먼저 저장한다
+      save((p) => ({ ...p, claw: playRound(p.claw, got.hit, { rng: Math.random, pool: CHARACTER_POOL, phoneOn: ctx.state.settings.phoneOn }) }));   // 결과를 먼저 저장한다
       show(el.top, status()); talk('내려간다!');
       if (help.magnet) { const a = { x, y }; const b = boxes[got.index]; await slide(300, (k) => { x = a.x + (b.x - a.x) * k; y = a.y + (b.y - a.y) * k; draw(); }); }
       await slide(650, (k) => draw(1 - k)); if (gone) return;
@@ -133,7 +134,8 @@ export function clawScreen(ctx, root) {
   function opening() {
     const { prize } = ctx.profile.claw;
     const item = prize.kind === 'item' ? PRIZES.find((p) => p.id === prize.id) : null;
-    const friend = item ? null : CHARACTER_POOL.find((c) => c.id === prize.charId);
+    const phone = prize.kind === 'phone';
+    const friend = item || phone ? null : CHARACTER_POOL.find((c) => c.id === prize.charId);
     let taps = 0;
     const target = h('button', { class: 'open-box', 'aria-label': '상자 두드리기' }, h('i', { class: 'glow' }), art('box-big', 0, 'body'), art('box-big-lid', 0, 'lid'));
     const hand = art('tap-hand', 0, 'tap-hand');
@@ -155,13 +157,13 @@ export function clawScreen(ctx, root) {
       save((p) => openPrize(p, ctx.now()));
       ctx.feedback.play('fanfare'); ctx.feedback.vibrate([120, 60, 200]);
       const bits = [[14, 30], [80, 14], [88, 40], [10, 66], [28, 84], [52, 8], [34, 14], [62, 88]].map(([left, top]) => h('i', { class: 'bit', style: { left: `${left}%`, top: `${top}%` } }));
-      const pic = item ? art(`prize-${item.id}`, 0, 'prize-pic') : friendImg(friend.id, { cls: 'prize-pic mid' });
+      const pic = item ? art(`prize-${item.id}`, 0, 'prize-pic') : phone ? art('phone', 0, 'prize-pic tall') : friendImg(friend.id, { cls: 'prize-pic mid' });
       const mine = PRIZES.length - missingPrizes(ctx.profile.claw).length; const left = ctx.profile.claw.keys.length;
       steps.hidden = true;
       show(frame, h('div', { class: 'prize-stage' }, bits, pic,
         item && h('div', { class: 'nine gold tag count' }, h('span', {}, `모은 상품 ${mine}/${PRIZES.length}`)),
         item && h('div', { class: 'nine wear' }, h('div', {}, h('img', { src: wearing(item), alt: `${item.name} 꾸민 모습` })))));
-      show(talk, h('div', { class: 'nine got' }, h('div', {}, h('h2', {}, `${item ? item.name : friend.name} 나왔다!`), friend && h('div', {}, `${RARITY_LABEL[friend.rarity]} 친구가 도감에 왔어`))));
+      show(talk, h('div', { class: 'nine got' }, h('div', {}, h('h2', {}, `${item ? item.name : phone ? `폰 ${prize.minutes}분 쿠폰` : friend.name} 나왔다!`), phone && h('div', {}, '홈에서 부모님께 보여 드려!'), friend && h('div', {}, `${RARITY_LABEL[friend.rarity]} 친구가 도감에 왔어`))));
       const more = left > 0 && h('button', { class: 'key', onclick: machine }, h('span', {}, art('key', 0), `한 판 더! (${left}개)`));
       const home = h('button', { class: 'key', onclick: () => ctx.go('home') }, h('span', {}, '홈으로'));
       show(foot,

@@ -9,8 +9,8 @@ import { quoteSale } from '../js/core/shop.js';
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b}`);
 
 test('한 칸 기대값은 손계산과 같다', () => {
-  // 0.9 × (0.6×50 + 0.3×70 + 0.1×120) + 0.1 × 75 = 64.2
-  near(missionExpectation({ slots: 1, chances: DEFAULTS.rarityChances, pouchOn: true, pouchChancePct: 10 }), 64.2, 1e-9);
+  // 0.9 × (0.6×50 + 0.3×70 + 0.1×120) + 0.1 × (친구 0.3 × 82.5 + 돈 0.7 × 75) = 64.425
+  near(missionExpectation({ slots: 1, chances: DEFAULTS.rarityChances, pouchOn: true, pouchChancePct: 10 }), 64.425, 1e-9);
   near(missionExpectation({ slots: 1, chances: DEFAULTS.rarityChances, pouchOn: false, pouchChancePct: 10 }), 63, 1e-9);
 });
 

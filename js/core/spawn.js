@@ -55,13 +55,17 @@ export function rollPouchAmount(rng, table = DEFAULTS.economy.pouch.amounts) {
 
 /**
  * 칸 하나의 보상을 뽑는다. 보물 상자(켜져 있고 chancePct 확률) 또는 친구(칸의 ⭐ 등급에 따른 등급 확률).
- * keysOn이면 상자의 일부에 돈 대신 황금열쇠와 동전이 든다. moneyOn이 거짓(이번 주에 다 벌었음)이면 돈만 든 상자는 나오지 않고 열쇠 상자만 제 확률대로 나온다.
- * 반환: { kind: 'pouch', amount, key?, stars } | { kind: 'char', charId, stars }
+ * 상자에는 황금열쇠+동전 / 친구(희귀·전설) / 짝꿍+동전 / 돈이 든다. keysOn이 거짓이면 열쇠 몫은 돈으로, buddies(아직 안 열린 짝꿍 id들)가 비었으면 짝꿍 몫은 친구로 간다.
+ * moneyOn이 거짓(이번 주에 다 벌었음)이면 돈만 든 상자는 나오지 않고 나머지는 제 확률대로 나온다.
+ * 반환: { kind: 'pouch', amount, key?, buddy?, stars } | { kind: 'pouch', charId, stars } | { kind: 'char', charId, stars }
  */
-export function rollSlotReward(rng, stars, { pool, pouchOn = true, pouchChancePct = DEFAULTS.economy.pouch.chancePct, keysOn = false, moneyOn = true } = {}) {
+export function rollSlotReward(rng, stars, { pool, pouchOn = true, pouchChancePct = DEFAULTS.economy.pouch.chancePct, keysOn = false, moneyOn = true, buddies = [] } = {}) {
   if (pouchOn && rng() * 100 < pouchChancePct) {
-    const { keyShare, keyCoins } = DEFAULTS.economy.pouch;
-    if (keysOn && rng() < keyShare) return { kind: 'pouch', amount: keyCoins, key: true, stars };
+    const { keyShare, friendShare, buddyShare, friendChances, keyCoins } = DEFAULTS.economy.pouch;
+    const r = rng();
+    if (r < buddyShare && buddies.length) return { kind: 'pouch', amount: keyCoins, buddy: buddies[Math.floor(rng() * buddies.length)], stars };
+    if (r < buddyShare + friendShare) return { kind: 'pouch', charId: rollCharacter(rng, pool, friendChances).id, stars };
+    if (keysOn && r < buddyShare + friendShare + keyShare) return { kind: 'pouch', amount: keyCoins, key: true, stars };
     if (moneyOn) return { kind: 'pouch', amount: rollPouchAmount(rng), stars };
   }
   const ch = rollCharacter(rng, pool, chancesForStars(stars));

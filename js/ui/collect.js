@@ -14,6 +14,7 @@ import { earnLeft } from '../core/earnings.js';
 import { addKey } from '../core/claw.js';
 import { batteryRow } from './battery.js';
 import { createFinderStage } from './finder.js';
+import { isCompanionOpen, meetCompanion, companionOf } from '../core/companions.js';
 import { levelOf, levelBefore } from '../core/level.js';
 import { levelUpOverlay } from './level.js';
 import { art, buddyImg, heroImg, friendImg, say, scene, starRow } from './art.js';
@@ -115,7 +116,7 @@ export function collectScreen(ctx, root, args = {}) {
     const item = items[0];
     const number = item.slot ?? total - items.length + 1;
     const isPouch = item.kind === 'pouch';
-    const ch = isPouch ? null : byId(item.charId);
+    const ch = item.charId ? byId(item.charId) : null;   // 보물 상자에도 친구가 들어 있을 수 있다
     const need = isPouch ? 1 : DEFAULTS.collectTapsNeeded;
     let taps = 0;
 
@@ -143,13 +144,15 @@ export function collectScreen(ctx, root, args = {}) {
 
     function collected() {
       // 상자 속 돈도 이번 주에 남은 금액까지만
-      const found = isPouch ? Math.min(item.amount, earnLeft(ctx.profile.ledger, ctx.now(), ctx.state.settings.weeklyEarnLimit, sim)) : 0;
-      const wasNew = !isPouch && !(ctx.profile.collection[ch.id] > 0);
+      const found = item.amount ? Math.min(item.amount, earnLeft(ctx.profile.ledger, ctx.now(), ctx.state.settings.weeklyEarnLimit, sim)) : 0;
+      const buddyNew = !!item.buddy && !isCompanionOpen(ctx.profile, item.buddy);
+      const wasNew = !!ch && !(ctx.profile.collection[ch.id] > 0);
       ctx.update((st) => updateActiveProfile(st, (p) => ({
         ...p,
         pending: takeFirst(p.pending),
         claw: item.key ? addKey(p.claw, { id: `k${ctx.now()}-${items.length}`, ts: ctx.now(), sim }) : p.claw,
-        collection: isPouch ? p.collection : { ...p.collection, [ch.id]: (p.collection[ch.id] || 0) + 1 },
+        ...(buddyNew ? { buddies: meetCompanion(p, { id: item.buddy, ts: ctx.now(), sim }).buddies } : {}),
+        collection: !ch ? p.collection : { ...p.collection, [ch.id]: (p.collection[ch.id] || 0) + 1 },
         ledger: found > 0 ? append(p.ledger, makeEntry({ type: 'find', amount: found, ts: ctx.now(), note: '보물 상자', sim, account: 'wallet' })) : p.ledger,
       })));
       ctx.feedback.play('fanfare'); ctx.feedback.vibrate([100, 60, 100, 60, 300]);
@@ -157,10 +160,11 @@ export function collectScreen(ctx, root, args = {}) {
       setTimeout(() => {
         closeFinder();
         show(root,
-          h('div', { class: `reveal card center bg-${isPouch ? 'legend' : ch.rarity}` },
-            isPouch
-              ? [h('h2', {}, item.key ? '황금열쇠 발견!' : '돈이 들었어!'), art(item.key ? 'key' : 'chest'), item.key && h('b', {}, '홈에서 인형뽑기 한 판!'), found > 0 && h('div', { class: 'big-money' }, `+${won(found)}`), h('div', { class: 'dim' }, found < item.amount ? '이번 주에 벌 수 있는 돈을 다 벌었어!' : '돈은 지갑에 쏙 넣었어')]
-              : [h('h2', {}, wasNew ? '새 친구 저장 완료!' : '또 만났네!'), friendImg(ch.id), h('h2', {}, ch.name),
+          h('div', { class: `reveal card center bg-${ch ? ch.rarity : 'legend'}` },
+            !ch
+              ? [h('h2', {}, item.buddy ? (buddyNew ? '새 짝꿍을 만났어!' : '벌써 네 짝꿍이야!') : item.key ? '황금열쇠 발견!' : '돈이 들었어!'), item.buddy ? buddyImg(ctx, 'cheer', '', item.buddy) : art(item.key ? 'key' : 'chest'),
+                 item.buddy && h('h2', {}, companionOf(ctx.profile, item.buddy).name), buddyNew && h('b', {}, '꾸미기에서 함께 걸을 수 있어!'), item.key && h('b', {}, '홈에서 랜덤박스 한 판!'), found > 0 && h('div', { class: 'big-money' }, `+${won(found)}`), h('div', { class: 'dim' }, found < item.amount ? '이번 주에 벌 수 있는 돈을 다 벌었어!' : '돈은 지갑에 쏙 넣었어')]
+              : [h('h2', {}, isPouch ? '상자에서 친구가 나왔어!' : wasNew ? '새 친구 저장 완료!' : '또 만났네!'), friendImg(ch.id), h('h2', {}, ch.name),
                  h('span', { class: `pill rarity-${ch.rarity}` }, RARITY_LABEL[ch.rarity]),
                  !wasNew && h('div', { class: 'dim' }, `지금 ${ctx.profile.collection[ch.id]}마리 있어`)],
             !isPouch && item.stars > 0 && h('div', { class: 'banner' }, starRow(item.stars), ' 빠르게 걸어서 확률 업된 칸이었어!')),

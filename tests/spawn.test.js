@@ -95,7 +95,7 @@ test('하루 4칸 기대 수입 시뮬레이션: ⭐ 없음 평균 250~300원, 4
   const rng = mulberry32(2026); let sum = 0, over = 0, mx = 0; const N = 40000;
   for (let i = 0; i < N; i++) {
     let pouch = 0; const chars = [];
-    for (let k = 0; k < 4; k++) { const r = rollSlotReward(rng, 0, { pool: POOL }); if (r.kind === 'pouch') pouch += r.amount; else chars.push(POOL.find((c) => c.id === r.charId)); }
+    for (let k = 0; k < 4; k++) { const r = rollSlotReward(rng, 0, { pool: POOL }); if (r.amount) pouch += r.amount; else chars.push(POOL.find((c) => c.id === r.charId)); }
     const t = pouch + quoteSale(chars).total; sum += t; if (t > 400) over++; if (t > mx) mx = t;
   }
   assert.ok(sum / N > 250 && sum / N < 300, `avg ${sum / N}`);

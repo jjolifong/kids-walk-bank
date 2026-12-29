@@ -42,9 +42,9 @@ export const PARTS = Object.freeze({ hair: HAIRS, hairColor: HAIR_COLORS, outfit
 
 const DEFAULT_NAME = '용사';
 const find = (part, id) => PARTS[part].find((o) => o.id === id);
-// 레벨이 모자란 선물이거나, 아직 인형뽑기에서 못 뽑은 상품이면 잠긴다
+// 레벨이 모자란 선물이거나, 아직 랜덤박스에서 못 뽑은 상품이면 잠긴다
 export const isLocked = (option, level, items = []) => (option.level || 1) > level || (!!option.prize && !items.some((x) => x.id === option.id));
-// 인형뽑기 상품: 어느 칸(part)에 입는지도 함께
+// 랜덤박스 상품: 어느 칸(part)에 입는지도 함께
 export const PRIZES = Object.freeze(Object.entries(PARTS).flatMap(([part, list]) => list.filter((o) => o.prize).map((o) => ({ ...o, part }))));
 
 // 지금 모습. 모르는 값은 기본 모습으로, 잠긴 것은 '없음'으로 보여 준다.

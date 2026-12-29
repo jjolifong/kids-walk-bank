@@ -3,6 +3,7 @@ import { migrate, activeProfile, dateKey } from './state.js';
 import { LEDGER_TYPES, ACCOUNTS, balance } from './ledger.js';
 import { CHARACTER_POOL } from './characters.js';
 import { PRIZES } from './look.js';
+import { COMPANIONS } from './companions.js';
 
 const APP_ID = 'dragon-radar-bank';
 
@@ -18,11 +19,13 @@ export function backupFileName(nowMs) {
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const knownChar = (id) => CHARACTER_POOL.some((c) => c.id === id);
+const knownBuddy = (id) => COMPANIONS.some((c) => c.id === id);
 const posInt = (n) => Number.isInteger(n) && n > 0;
 
 function validItem(x) {
   if (!isObj(x)) return false;
-  return x.kind === 'pouch' ? posInt(x.amount) : x.kind === 'char' && knownChar(x.charId);
+  if (x.kind === 'pouch' && x.buddy !== undefined && !knownBuddy(x.buddy)) return false;
+  return x.kind === 'pouch' ? posInt(x.amount) || knownChar(x.charId) : x.kind === 'char' && knownChar(x.charId);
 }
 
 const validCells = (list) => Array.isArray(list) && list.every((c) => isObj(c) && Number.isFinite(c.runId));
@@ -31,7 +34,7 @@ const validPhone = (x) => isObj(x) && validCells(x.cells) && Array.isArray(x.cou
 
 const validIds = (list) => Array.isArray(list) && list.every((x) => isObj(x) && typeof x.id === 'string');
 const validClaw = (x) => isObj(x) && validIds(x.keys) && validIds(x.items) && x.items.every((i) => PRIZES.some((p) => p.id === i.id)) && Number.isInteger(x.misses) && x.misses >= 0
-  && (x.prize === null || (isObj(x.prize) && (x.prize.kind === 'item' ? PRIZES.some((p) => p.id === x.prize.id) : x.prize.kind === 'char' && knownChar(x.prize.charId))));
+  && (x.prize === null || (isObj(x.prize) && (x.prize.kind === 'item' ? PRIZES.some((p) => p.id === x.prize.id) : x.prize.kind === 'phone' ? posInt(x.prize.minutes) : x.prize.kind === 'char' && knownChar(x.prize.charId))));
 
 function validProfile(p) {
   return isObj(p) && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.avatar === 'string'
@@ -44,7 +47,7 @@ function validProfile(p) {
     && (p.goal === null || (isObj(p.goal) && typeof p.goal.name === 'string' && posInt(p.goal.amount)))
     && (p.interestSettledAt === null || Number.isFinite(p.interestSettledAt))
     && Array.isArray(p.coopHalves) && p.coopHalves.every((x) => isObj(x) && Number.isFinite(x.weekStart))
-    && validPhone(p.phone) && validClaw(p.claw) && posInt(p.levelFloor);
+    && validPhone(p.phone) && validClaw(p.claw) && validIds(p.buddies) && p.buddies.every((x) => knownBuddy(x.id)) && posInt(p.levelFloor);
 }
 
 /**

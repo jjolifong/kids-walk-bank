@@ -18,11 +18,11 @@ const goBtn = (props, ...text) => h('button', { ...props, class: 'go-btn start' 
 const menuBtn = ({ icon, name, note, hot = false, off = false, badge = null }, onclick) => h('button', { class: `key${off ? ' off' : ''}`, onclick },
   h('span', {}, art(icon, 0, 'i'), name, h('small', { class: hot ? 'hot' : '' }, note)), badge && h('i', { class: 'badge', 'aria-hidden': 'true' }, badge));
 
-// 황금열쇠로 하는 인형뽑기. 꺼 두었어도 남은 열쇠나 상자가 있으면 보인다.
+// 황금열쇠로 하는 랜덤박스. 꺼 두었어도 남은 열쇠나 상자가 있으면 보인다.
 function clawButton(ctx) {
   const { claw } = ctx.profile; const n = claw.keys.length;
   if (!ctx.state.settings.clawOn && !n && !claw.prize) return null;
-  return menuBtn({ icon: 'menu-claw', name: '인형뽑기', note: claw.prize ? '상자 열기!' : `열쇠 ${n}개`, hot: !!(n || claw.prize), badge: claw.prize ? '!' : n || null }, () => ctx.go('claw'));
+  return menuBtn({ icon: 'menu-claw', name: '랜덤박스', note: claw.prize ? '상자 열기!' : `열쇠 ${n}개`, hot: !!(n || claw.prize), badge: claw.prize ? '!' : n || null }, () => ctx.go('claw'));
 }
 
 // 폰 시간 배터리와, 부모가 [사용함]을 누를 때까지 남아 있는 쿠폰

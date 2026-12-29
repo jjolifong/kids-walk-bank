@@ -38,6 +38,10 @@ export function chargeFrom(phone, runId) {
   return null;
 }
 
+// 랜덤박스에서 나온 쿠폰. 배터리 칸과는 상관없다.
+export const addCoupon = (phone, { id, ts, minutes, sim = false }) => (phone.coupons.some((c) => c.id === id) ? phone
+  : { ...phone, coupons: [...phone.coupons, { id, ts, minutes, usedAt: null, cells: [], ...(sim ? { sim: true } : {}) }] });
+
 export const unusedCoupons = (phone) => phone.coupons.filter((c) => !c.usedAt);
 export const useCoupon = (phone, id, nowMs) => ({ ...phone, coupons: phone.coupons.map((c) => (c.id === id && !c.usedAt ? { ...c, usedAt: nowMs } : c)) });
 

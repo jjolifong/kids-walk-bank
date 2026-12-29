@@ -1,7 +1,7 @@
 // 모든 수치(속도 기준, 확률, 보상액)는 이 파일 한 곳에서만 정한다. (계획서 3·5장)
 // 단위: 거리 m, 시간 초(sec) 또는 밀리초(ms, 이름에 Ms), 속도 km/h, 돈 원.
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 // 미션 규칙 개정 번호: 설정에 저장된 값이 이보다 낮으면 거리·하루 횟수를 새 기본값으로 한 번 바꾼다(구조 변경 아님)
 export const RULE_REV = 5;
 
@@ -118,12 +118,15 @@ export const DEFAULTS = Object.freeze({
     weeklyEarnLimit: 5000,      // 한 주에 벌 수 있는 최대 금액(이자는 따로)
     // 상점은 오늘 미션을 성공한 날만 열린다.
     sellPrice: Object.freeze({ common: 50, rare: 70, legend: 120 }), // 상점 판매가
-    // 보물 상자(기록의 이름은 예전 그대로 pouch): 칸마다 이 확률로 친구 대신 나온다. 돈이 들었거나, 황금열쇠와 동전이 들었다.
-    // 돈은 weight 비율로 뽑는다. keyCoins는 7일 최저 금액을 지키려고 가장 싼 친구 값과 같게 둔다.
+    // 보물 상자(기록의 이름은 예전 그대로 pouch): 칸마다 이 확률로 친구 대신 나온다. 황금열쇠·돈·친구(희귀나 전설)·짝꿍 가운데 하나가 들었다.
+    // 돈은 weight 비율로 뽑는다. 나머지(1 − 세 비율)는 돈. 열쇠와 짝꿍 상자에는 동전도 든다. keyCoins는 7일 최저 금액을 지키려고 가장 싼 친구 값과 같게 둔다.
     pouch: Object.freeze({
       chancePct: 15,
-      keyShare: 0.5,            // 상자 가운데 황금열쇠가 든 비율
-      keyCoins: 50,             // 황금열쇠와 함께 든 돈
+      keyShare: 0.4,            // 상자 가운데 황금열쇠가 든 비율
+      friendShare: 0.2,         // 친구가 든 비율
+      buddyShare: 0.1,          // 아직 안 열린 짝꿍이 든 비율(다 열렸으면 친구가 대신 나온다)
+      friendChances: Object.freeze({ common: 0, rare: 0.75, legend: 0.25 }),
+      keyCoins: 50,             // 황금열쇠나 짝꿍과 함께 든 돈
       amounts: Object.freeze([
         Object.freeze({ amount: 50, weight: 60 }),
         Object.freeze({ amount: 100, weight: 30 }),
@@ -162,7 +165,7 @@ export const DEFAULTS = Object.freeze({
     minutes: 30,                // 쿠폰 한 장의 기본 시간(분) — 부모가 바꿈
   }),
 
-  // 인형뽑기 (계획서 4.3). 위에서 내려다본 320×320 판의 좌표로 센다.
+  // 랜덤박스 (계획서 4.3). 위에서 내려다본 320×320 판의 좌표로 센다.
   claw: Object.freeze({
     size: 320,
     home: Object.freeze({ x: 48, y: 272 }),                               // 집게의 출발점이자 상품 구멍
@@ -174,6 +177,9 @@ export const DEFAULTS = Object.freeze({
     minMove: 5,                 // 이보다 짧게 스친 누름은 세지 않는다
     guideAfter: 1, magnetAfter: 2,   // 연속 꽝이 이만큼이면 안내선 / 꼭 잡는 자석
     taps: 3,                    // 뽑은 상자를 두드리는 횟수
+    prizeShare: Object.freeze({ item: 0.5, phone: 0.2 }),   // 상자 속 비율. 나머지는 친구
+    friendChances: Object.freeze({ common: 0, rare: 0.75, legend: 0.25 }),
+    phoneMinutes: Object.freeze([20, 30]),   // 폰 시간 쿠폰의 분(같은 확률)
   }),
 
   // 예산 시뮬레이터 (계획서 5.5)
@@ -215,7 +221,7 @@ export function defaultSettings() {
     interestRatePct: DEFAULTS.bank.interestRatePct,
     interestCap: DEFAULTS.bank.interestCap,
     budgetChildren: DEFAULTS.budget.children,
-    clawOn: true,                // 황금열쇠와 인형뽑기 켜기
+    clawOn: true,                // 황금열쇠와 랜덤박스 켜기
     phoneOn: true,               // 폰 시간 보상(배터리) 켜기
     phoneMinutes: DEFAULTS.phone.minutes,
     ruleRev: RULE_REV,

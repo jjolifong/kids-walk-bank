@@ -17,7 +17,7 @@ const emptyBankFields = () => ({
 });
 
 export function createProfile(id, name, avatar) {
-  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), levelFloor: 1 }; // levelFloor: 이보다 낮은 레벨로는 내려가지 않는다 · pending: 아직 터치해서 수집하지 않은 캐릭터
+  return { id, name, avatar, ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), buddies: [], levelFloor: 1 }; // levelFloor: 이보다 낮은 레벨로는 내려가지 않는다 · pending: 아직 터치해서 수집하지 않은 캐릭터
 }
 
 export function createInitialState(nowMs) {
@@ -67,7 +67,7 @@ const MIGRATIONS = {
     schemaVersion: 6,
     profiles: (s.profiles || []).map((p) => ({ phone: weekCells(p.missions || [], nowMs), ...p, pending: withoutHalf(p.pending) })),
   }),
-  // v6 → v7: 황금열쇠·인형뽑기 칸 추가. 다른 것은 건드리지 않는다.
+  // v6 → v7: 황금열쇠·랜덤박스 칸 추가. 다른 것은 건드리지 않는다.
   6: (s) => ({
     ...s,
     schemaVersion: 7,
@@ -78,6 +78,12 @@ const MIGRATIONS = {
     ...s,
     schemaVersion: 8,
     profiles: (s.profiles || []).map((p) => ({ levelFloor: moneyLevel(p.ledger), ...p })),
+  }),
+  // v8 → v9: 보물 상자에서 만난 짝꿍 칸 추가. 다른 것은 건드리지 않는다.
+  8: (s) => ({
+    ...s,
+    schemaVersion: 9,
+    profiles: (s.profiles || []).map((p) => ({ buddies: [], ...p })),
   }),
 };
 
@@ -107,7 +113,7 @@ export function migrate(raw, nowMs) {
     ...s,
     settings: fixSettings(s.settings),
     parent: { pinHash: null, ...(s.parent || {}) },
-    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), levelFloor: 1, ...p })),
+    profiles: (s.profiles || []).map((p) => ({ ledger: [], collection: {}, missions: [], pending: null, ...emptyBankFields(), companion: emptyCompanion(), look: defaultLook(), phone: emptyPhone(), claw: emptyClaw(), buddies: [], levelFloor: 1, ...p })),
   };
 }
 
@@ -182,6 +188,7 @@ export function clearSimData(profile, nowMs) {
     coopHalves: profile.coopHalves.filter((x) => !x.sim),
     phone: clearSimPhone(profile.phone),
     claw: clearSimClaw(profile.claw),
+    buddies: profile.buddies.filter((x) => !x.sim),
   };
 }
 

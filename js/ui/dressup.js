@@ -1,7 +1,7 @@
-// 꾸미기: [나]는 이름·머리·옷·소품, [짝꿍]은 함께 걸을 짝꿍과 이름. 인형뽑기 상품은 뽑아야 열리고, 나머지는 모두 공짜다. 언제든 바꿀 수 있다.
+// 꾸미기: [나]는 이름·머리·옷·소품, [짝꿍]은 함께 걸을 짝꿍과 이름. 랜덤박스 상품은 뽑아야 열리고, 나머지는 모두 공짜다. 언제든 바꿀 수 있다.
 import { h, show } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
-import { COMPANIONS, companionOf, chooseCompanion, renameCompanion } from '../core/companions.js';
+import { COMPANIONS, companionOf, isCompanionOpen, chooseCompanion, renameCompanion } from '../core/companions.js';
 import { PARTS, lookOf, choosePart, renameProfile, isLocked } from '../core/look.js';
 import { levelOf } from '../core/level.js';
 import { updateActiveProfile } from '../core/state.js';
@@ -37,8 +37,8 @@ export function dressupScreen(ctx, root, args = {}) {
   function optionCell(o, look, level) {
     const { part } = group; const on = look[part] === o.id;
     if (o.prize && isLocked(o, level, ctx.profile.claw.items)) {
-      return h('button', { class: 'cell pick lock', onclick: () => ctx.toast('인형뽑기에서 뽑으면 입을 수 있어!') },
-        h('img', { src: heroSrc({ ...look, [part]: o.id }), alt: '' }), h('b', {}, art('lock', 18), o.name), h('small', {}, '뽑기 상품'));
+      return h('button', { class: 'cell pick lock', onclick: () => ctx.toast('랜덤박스에서 뽑으면 입을 수 있어!') },
+        h('img', { src: heroSrc({ ...look, [part]: o.id }), alt: '' }), h('b', {}, art('lock', 18), o.name), h('small', {}, '랜덤박스 상품'));
     }
     if (isLocked(o, level, ctx.profile.claw.items)) {
       return h('button', { class: 'cell pick lock', onclick: () => ctx.toast(`모두 ${km(DEFAULTS.levels[o.level - 1].needM)} 걸으면 열려!`) },
@@ -66,6 +66,10 @@ export function dressupScreen(ctx, root, args = {}) {
     const now = companionOf(ctx.profile);
     return [
       h('div', { class: 'grid' }, COMPANIONS.map((c) => {
+        if (!isCompanionOpen(ctx.profile, c.id)) {
+          return h('button', { class: 'cell pick lock', onclick: () => ctx.toast(`모두 ${km(DEFAULTS.levels[c.level - 1].needM)} 걸으면 열려! 보물 상자에서 먼저 만날 수도 있어!`) },
+            buddyImg(ctx, 'wave', '', c.id), h('b', {}, art('lock', 18), c.name), h('small', {}, `Lv.${c.level} 짝꿍`));
+        }
         const mine = companionOf(ctx.profile, c.id); const on = c.id === now.id;
         return h('button', { class: `cell pick${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick: () => { save((p) => chooseCompanion(p, c.id)); pop(); render(); } },
           buddyImg(ctx, 'wave', '', c.id), h('b', {}, mine.name), h('small', {}, on ? '내 짝꿍!' : '고르기'));

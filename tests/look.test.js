@@ -40,7 +40,7 @@ test('v7 → v8: 돈으로 오른 레벨은 내려가지 않고, 돈·도감·�
   Object.assign(p, { ledger: spend(saved(6000), 5000), collection: { c01: 2 }, missions: days(3), look: { ...p.look, back: 'cape' } });
   const v7 = structuredClone({ ...s, schemaVersion: 7, parent: { pinHash: 'abc' } });
   const out = migrate(v7, 9); const { levelFloor, ...rest } = activeProfile(out);
-  assert.equal(out.schemaVersion, 8); assert.equal(levelFloor, 4); assert.deepEqual(rest, v7.profiles[0]); assert.equal(out.parent.pinHash, 'abc');
+  assert.equal(out.schemaVersion, 9); assert.equal(levelFloor, 4); assert.deepEqual(rest, v7.profiles[0]); assert.equal(out.parent.pinHash, 'abc');
   const v = levelOf(activeProfile(out));
   assert.equal(v.level, 4); assert.equal(v.next.leftM, 34000); assert.equal(lookOf(activeProfile(out)).back, 'cape');
   assert.equal(moneyLevel([{ account: 'bank', amount: 9000, sim: true }, { account: 'wallet', amount: 9000 }]), 1);
@@ -77,7 +77,7 @@ test('v4 → v5: 돈·도감·동행 이름은 그대로, 모습 칸만 생긴�
   Object.assign(p, { ledger: saved(7000), collection: { [Object.keys({ x: 1 })[0]]: 2 }, companion: { id: 'dog', names: { dog: '초코' } } });
   const v4 = structuredClone({ ...s, schemaVersion: 4, parent: { pinHash: 'abc' } });
   const out = migrate(v4, 9); const { look, ...rest } = activeProfile(out);
-  assert.equal(out.schemaVersion, 8); assert.deepEqual(look, defaultLook()); assert.deepEqual(rest, v4.profiles[0]); assert.equal(out.parent.pinHash, 'abc');
+  assert.equal(out.schemaVersion, 9); assert.deepEqual(look, defaultLook()); assert.deepEqual(rest, v4.profiles[0]); assert.equal(out.parent.pinHash, 'abc');
 });
 
 test('백업했다가 되돌려도 이름과 모습이 남는다', () => {

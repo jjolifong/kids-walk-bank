@@ -13,15 +13,18 @@ const factorial = (n) => (n <= 1 ? 1 : n * factorial(n - 1));
  * 미션 한 번의 기대 수입(원). 그날 얻은 친구를 한꺼번에 모두 판다고 보고 묶음 보너스까지
  * 모든 경우(흔함·희귀·전설·보물 상자 개수 조합)를 더해 정확히 계산한다.
  */
-export function missionExpectation({ slots, chances, pouchOn, pouchChancePct, keysOn = false, econ = DEFAULTS.economy }) {
+export function missionExpectation({ slots, chances, pouchOn, pouchChancePct, keysOn = false, buddiesLeft = false, econ = DEFAULTS.economy }) {
   const pouch = pouchOn ? pouchChancePct / 100 : 0;
-  const pr = { common: (1 - pouch) * chances.common, rare: (1 - pouch) * chances.rare, legend: (1 - pouch) * chances.legend };
-  const share = keysOn ? econ.pouch.keyShare : 0;   // 열쇠가 든 상자는 돈이 적다
-  let sum = slots * pouch * (share * econ.pouch.keyCoins + (1 - share) * pouchAverage(econ.pouch.amounts));
+  const box = econ.pouch;
+  const buddy = buddiesLeft ? box.buddyShare : 0; const friend = box.friendShare + box.buddyShare - buddy;   // 짝꿍이 다 열렸으면 친구가 대신 나온다
+  const few = buddy + (keysOn ? box.keyShare : 0);  // 열쇠나 짝꿍이 든 상자는 돈이 적다
+  const pr = Object.fromEntries(['common', 'rare', 'legend'].map((k) => [k, (1 - pouch) * chances[k] + pouch * friend * box.friendChances[k]]));
+  const noFriend = pouch * (1 - friend);
+  let sum = slots * pouch * (few * box.keyCoins + (1 - friend - few) * pouchAverage(box.amounts));
   for (let c = 0; c <= slots; c++) for (let r = 0; c + r <= slots; r++) for (let l = 0; c + r + l <= slots; l++) {
     const p = slots - c - r - l;
     const ways = factorial(slots) / (factorial(c) * factorial(r) * factorial(l) * factorial(p));
-    const prob = ways * pr.common ** c * pr.rare ** r * pr.legend ** l * pouch ** p;
+    const prob = ways * pr.common ** c * pr.rare ** r * pr.legend ** l * noFriend ** p;
     if (!prob) continue;
     const chars = [['common', c], ['rare', r], ['legend', l]].flatMap(([rarity, n]) => Array.from({ length: n }, () => ({ rarity })));
     sum += prob * quoteSale(chars, econ).total;
@@ -62,8 +65,8 @@ function mixedChances(starShare) {
 }
 
 // 한 달 예상. slots = 칸 수, bankBalance = 지금 은행 잔고(이자 예상용)
-export function monthlyBudget({ settings, slots, stats, bankBalance, children, cfg = DEFAULTS.budget }) {
-  const base = { slots, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct, keysOn: settings.clawOn };
+export function monthlyBudget({ settings, slots, stats, bankBalance, children, buddiesLeft = false, cfg = DEFAULTS.budget }) {
+  const base = { slots, pouchOn: settings.pouchOn, pouchChancePct: settings.pouchChancePct, keysOn: settings.clawOn, buddiesLeft };
   const bonus = [0, 1, 2].map((s) => finishBonusFor(s, settings));
   const perMission = missionExpectation({ ...base, chances: mixedChances(stats.starShare) }) + bonus.reduce((sum, b, s) => sum + b * stats.starShare[s], 0);
   const missions = settings.dailyMissionLimit * stats.successRate * cfg.monthDays;
@@ -75,6 +78,9 @@ export function monthlyBudget({ settings, slots, stats, bankBalance, children, c
     missions, earn, interest, interestMax: settings.interestCap * weeks,
     perChild: earn + interest, total: (earn + interest) * children,
     phoneCoupons: settings.phoneOn ? missions / DEFAULTS.phone.cells : 0,   // 아이 한 명이 한 달에 받을 폰 시간 쿠폰 수
+    // 랜덤박스에서 더 나올 수 있는 폰 시간(분): 열쇠를 모두 성공했을 때
+    clawPhoneMinutes: settings.phoneOn && settings.clawOn && settings.pouchOn
+      ? missions * slots * (settings.pouchChancePct / 100) * DEFAULTS.economy.pouch.keyShare * DEFAULTS.claw.prizeShare.phone * (DEFAULTS.claw.phoneMinutes.reduce((a, b) => a + b, 0) / DEFAULTS.claw.phoneMinutes.length) : 0,
     withdrawMax: settings.weeklyWithdrawLimit * weeks * children,
   };
 }

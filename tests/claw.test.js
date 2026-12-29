@@ -12,10 +12,12 @@ import { DEFAULTS, defaultSettings } from '../js/core/defaults.js';
 const C = DEFAULTS.claw; const rng = mulberry32(1);
 const withKeys = (n, sim) => { let c = emptyClaw(); for (let i = 0; i < n; i++) c = addKey(c, { id: `k${i}`, ts: i, sim }); return c; };
 
-test('보물 상자: 절반은 황금열쇠와 50원, 상한이면 돈 상자는 안 나오고 열쇠만 제 확률대로', () => {
-  const count = (o) => { const r = mulberry32(4); const n = { key: 0, money: 0 }; for (let i = 0; i < 100000; i++) { const x = rollSlotReward(r, 0, { pool, keysOn: true, ...o }); if (x.kind === 'pouch') { n[x.key ? 'key' : 'money']++; if (x.key) assert.equal(x.amount, 50); } } return n; };
-  const a = count({}); assert.ok(Math.abs(a.key / 1e5 - 0.075) < 0.005); assert.ok(Math.abs(a.money / 1e5 - 0.075) < 0.005);
-  const full = count({ moneyOn: false }); assert.equal(full.money, 0); assert.ok(Math.abs(full.key / 1e5 - 0.075) < 0.005);
+test('보물 상자: 열쇠 40%·돈 30%·친구 20%·짝꿍 10%, 상한이면 돈 상자만 안 나온다', () => {
+  const count = (o) => { const r = mulberry32(4); const n = { key: 0, money: 0, char: 0, buddy: 0 }; for (let i = 0; i < 100000; i++) { const x = rollSlotReward(r, 0, { pool, keysOn: true, ...o }); if (x.kind === 'pouch') { n[x.key ? 'key' : x.buddy ? 'buddy' : x.charId ? 'char' : 'money']++; if (x.charId) assert.notEqual(pool.find((c) => c.id === x.charId).rarity, 'common'); if (x.key || x.buddy) assert.equal(x.amount, 50); } } return n; };
+  const near = (n, share) => assert.ok(Math.abs(n / 1e5 - 0.15 * share) < 0.005, `${n} ${share}`); const buddies = ['shark', 'dragon'];
+  const a = count({ buddies }); near(a.key, 0.4); near(a.money, 0.3); near(a.char, 0.2); near(a.buddy, 0.1);
+  const none = count({}); assert.equal(none.buddy, 0); near(none.char, 0.3); near(none.key, 0.4);
+  const full = count({ moneyOn: false, buddies }); assert.equal(full.money, 0); near(full.key, 0.4); near(full.buddy, 0.1);
   assert.equal(count({ keysOn: false }).key, 0);
 });
 
@@ -46,17 +48,30 @@ test('한 판에 열쇠 하나. 꽝이 쌓이면 안내선 → 자석, 잡으면
   assert.equal(addKey(c, { id: 'k3', ts: 9 }), c);
 });
 
-test('상품은 겹치지 않고 8판이면 다 모인다. 그 뒤에는 친구가 나온다. 두 번 열어도 한 번만 받는다', () => {
+test('상품은 겹치지 않고 여덟 번 나오면 다 모인다. 그 뒤에는 친구가 나온다. 두 번 열어도 한 번만 받는다', () => {
   let p = { ...createProfile('p', 'a', 'x'), claw: withKeys(9) };
-  for (let i = 0; i < 8; i++) { p = { ...p, claw: playRound(p.claw, true, { rng, pool }) }; assert.equal(p.claw.prize.kind, 'item'); p = openPrize(p, i); assert.equal(openPrize(p, i), p); assert.equal(p.claw.items.length, i + 1); }
+  const item = () => { const list = [0.4, 0.5]; return () => list.shift() ?? 0; };   // 0.4 → 꾸미기 상품
+  for (let i = 0; i < 8; i++) { p = { ...p, claw: playRound(p.claw, true, { rng: item(), pool }) }; assert.equal(p.claw.prize.kind, 'item'); p = openPrize(p, i); assert.equal(openPrize(p, i), p); assert.equal(p.claw.items.length, i + 1); }
   assert.equal(missingPrizes(p.claw).length, 0); assert.equal(new Set(p.claw.items.map((x) => x.id)).size, PRIZES.length);
-  p = { ...p, claw: playRound(p.claw, true, { rng, pool }) }; assert.equal(p.claw.prize.kind, 'char');
+  p = { ...p, claw: playRound(p.claw, true, { rng: item(), pool }) }; assert.equal(p.claw.prize.kind, 'char');
   const { charId } = p.claw.prize; p = openPrize(p, 9); assert.equal(p.collection[charId], 1);
 });
 
-test('첫 상품은 여덟 가지가 고르게 나온다', () => {
-  const n = {}; for (let i = 0; i < 40000; i++) { const { id } = playRound(withKeys(1), true, { rng, pool }).prize; n[id] = (n[id] || 0) + 1; }
-  assert.equal(Object.keys(n).length, 8); for (const v of Object.values(n)) assert.ok(Math.abs(v / 40000 - 1 / 8) < 0.01);
+test('랜덤박스 속: 꾸미기 상품 50%(여덟 가지 고르게)·희귀나 전설 친구 30%·폰 시간 20분이나 30분 20%', () => {
+  const count = (o) => { const n = {}; for (let i = 0; i < 40000; i++) { const z = playRound(withKeys(1), true, { rng, pool, ...o }).prize; if (z.charId) assert.notEqual(pool.find((c) => c.id === z.charId).rarity, 'common'); for (const k of [z.kind, z.id ?? z.minutes]) if (k) n[k] = (n[k] || 0) + 1; } return n; };
+  const near = (v, share) => assert.ok(Math.abs((v || 0) / 40000 - share) < 0.01, `${v} ${share}`);
+  const n = count({}); near(n.item, 0.5); near(n.char, 0.3); near(n.phone, 0.2); near(n[20], 0.1); near(n[30], 0.1); for (const p of PRIZES) near(n[p.id], 1 / 16);
+  const off = count({ phoneOn: false }); assert.equal(off.phone, undefined); near(off.item, 0.7); near(off.char, 0.3);
+});
+
+test('폰 시간 상자를 열면 쿠폰이 한 장만 생기고 배터리 칸은 그대로. 시험 쿠폰은 지워진다', () => {
+  const base = createProfile('p', 'a', 'x'); const cells = [{ runId: 1, ts: 1 }];
+  const p = { ...base, phone: { cells, coupons: [] }, claw: { ...emptyClaw(), prize: { kind: 'phone', minutes: 20 } } };
+  const q = openPrize(p, 9); assert.equal(openPrize(q, 9), q); assert.equal(q.claw.prize, null); assert.deepEqual(q.phone.cells, cells);
+  assert.deepEqual(q.phone.coupons, [{ id: 'r9', ts: 9, minutes: 20, usedAt: null, cells: [] }]);
+  const t = openPrize({ ...q, claw: { ...emptyClaw(), prize: { kind: 'phone', minutes: 30, sim: true } } }, 10); assert.equal(t.phone.coupons.length, 2);
+  assert.deepEqual(clearSimData(t, 11).phone, q.phone);
+  const s = createInitialState(1); s.profiles[0] = { ...p, id: 'p1' }; assert.deepEqual(activeProfile(readBackup(makeBackup(s, 2), createInitialState(1), 3).state).claw, p.claw);
 });
 
 test('못 뽑은 상품은 입을 수 없고, 뽑으면 입는다', () => {

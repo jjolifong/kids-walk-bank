@@ -9,7 +9,7 @@ import { rollSlotReward } from '../core/spawn.js';
 import { grantSlots, completeMission } from '../core/reward.js';
 import { earnLeft, finishBonusFor } from '../core/earnings.js';
 import { CHARACTER_POOL } from '../core/characters.js';
-import { companionOf, withName } from '../core/companions.js';
+import { companionOf, withName, lockedCompanions } from '../core/companions.js';
 import { updateActiveProfile, missionsUsedToday, pendingItems } from '../core/state.js';
 import { createGps } from '../device/gps.js';
 import { saveCheckpoint, loadCheckpoint, clearCheckpoint } from '../device/storage.js';
@@ -165,7 +165,9 @@ export function missionScreen(ctx, root, args = {}) {
   function awardSlots() {
     // 이번 주에 다 벌었으면 돈이 든 상자는 나오지 않고 황금열쇠 상자만 나온다
     const moneyOn = earnLeft(ctx.profile.ledger, ctx.now(), settings.weeklyEarnLimit, isSimRun()) > 0;
-    const roll = (stars) => rollSlotReward(Math.random, stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, moneyOn, keysOn: settings.clawOn, pouchChancePct: settings.pouchChancePct });
+    // 아직 안 열렸고, 안 연 상자에도 들어 있지 않은 짝꿍만
+    const waiting = pendingItems(ctx.profile.pending).map((x) => x.buddy); const buddies = () => lockedCompanions(ctx.profile).filter((id) => !waiting.includes(id));
+    const roll = (stars) => rollSlotReward(Math.random, stars, { pool: CHARACTER_POOL, pouchOn: settings.pouchOn, moneyOn, keysOn: settings.clawOn, pouchChancePct: settings.pouchChancePct, buddies: buddies() });
     const r = grantSlots(ctx.profile, mission, { nowMs: ctx.now(), sim: isSimRun(), roll });
     mission = r.mission;
     if (r.profile !== ctx.profile) ctx.update((st) => updateActiveProfile(st, () => r.profile));

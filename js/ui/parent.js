@@ -11,6 +11,7 @@ import { recordStats, monthlyBudget } from '../core/budget.js';
 import { minWeekly, earnedThisWeek } from '../core/earnings.js';
 import { addCell, unusedCoupons, useCoupon } from '../core/phoneTime.js';
 import { batteryRow } from './battery.js';
+import { lockedCompanions } from '../core/companions.js';
 import { validateRule, slotCount } from '../core/mission.js';
 import { autoBackupCard } from './autoBackup.js';
 import { offlineCard } from './offline.js';
@@ -102,7 +103,7 @@ function phoneCard(ctx, { num, toggle, field }) {
 function budgetRows(ctx) {
   const s = ctx.state.settings; const p = ctx.profile;
   const stats = recordStats(p.missions, ctx.now(), s.dailyMissionLimit);
-  const b = monthlyBudget({ settings: s, slots: slotCount(s.distanceM, s.slotM), stats, bankBalance: balance(p.ledger, 'bank'), children: s.budgetChildren });
+  const b = monthlyBudget({ settings: s, slots: slotCount(s.distanceM, s.slotM), stats, bankBalance: balance(p.ledger, 'bank'), children: s.budgetChildren, buddiesLeft: lockedCompanions(p).length > 0 });
   const about = (n) => `약 ${won(Math.round(n / 10) * 10)}`;
   const row = (label, value) => h('div', { class: 'entry' }, h('span', {}, label), h('b', {}, value));
   return [
@@ -115,6 +116,7 @@ function budgetRows(ctx) {
     row('이번 주 번 돈', `${won(earnedThisWeek(p.ledger, ctx.now()))} / ${won(s.weeklyEarnLimit)}`),
     row('미션 1번 평균', about(b.perMission)),
     s.phoneOn && row('📱 폰 시간 (아이 1명)', `월 약 ${b.phoneCoupons.toFixed(1)}장 · ${Math.round(b.phoneCoupons * s.phoneMinutes)}분`),
+    b.clawPhoneMinutes > 0 && row('· 랜덤박스에서 더', `월 최대 약 ${Math.round(b.clawPhoneMinutes)}분`),
     h('div', { class: 'dim', style: { fontSize: '15px', whiteSpace: 'pre-line' } },
       `${stats.fromRecord ? `성공률 ${Math.round(stats.successRate * 100)}% (최근 ${stats.days}일 기록)` : `성공률 ${Math.round(stats.successRate * 100)}%로 가정 (기록이 ${DEFAULTS.budget.minDays}일 쌓이면 실제 값 사용)`}\n`
       + `미션 1번: ⭐ 없음 ${about(b.byStars[0])} · ⭐ ${about(b.byStars[1])} · ⭐⭐ ${about(b.byStars[2])}\n`
@@ -207,9 +209,9 @@ function panel(ctx, root) {
       field('완주 보너스 (원) — 목표 거리를 다 걸으면', num('finishBonus', L.finishBonus)),
       field('빠르기 보너스 (원) — 전체 평균 속도의 ⭐ 하나마다 더', num('starBonus', L.starBonus)),
       field('한 주에 벌 수 있는 돈 (원) — 이자는 따로, 일요일에 새로 시작', num('weeklyEarnLimit', L.weeklyEarnLimit)),
-      toggle('보물 상자 (칸마다 가끔 친구 대신 돈이나 황금열쇠가 나와요)', 'pouchOn'),
+      toggle('보물 상자 (칸마다 가끔 돈·황금열쇠·희귀한 친구·짝꿍이 든 상자가 나와요)', 'pouchOn'),
       field('보물 상자 확률 (칸당 %, 0~30)', num('pouchChancePct', { min: 0, max: 30 })),
-      toggle('황금열쇠와 인형뽑기 (열쇠는 걸어서만 얻고, 돈으로 살 수 없어요)', 'clawOn'),
+      toggle('황금열쇠와 랜덤박스 (열쇠는 걸어서만 얻고, 돈으로 살 수 없어요)', 'clawOn'),
       field('하루 미션 횟수 상한 (목표 거리를 다 걸으면 1번, 쉬었다 이어 걸어도 같은 1번)', num('dailyMissionLimit', { min: 1, max: 10 })),
       field('한 주 출금 한도 (원) — 일요일에 새로 시작', num('weeklyWithdrawLimit', L.weeklyWithdrawLimit)),
       field(`주간 이자 (%, ${L.interestRatePct.min}~${L.interestRatePct.max}) — 한 주 최저 은행 잔고 기준`, num('interestRatePct', L.interestRatePct, 1)),
@@ -237,7 +239,7 @@ function panel(ctx, root) {
       h('button', { onclick: () => {
         const id = `t${ctx.now()}`; ctx.update((st) => updateActiveProfile(st, (p) => ({ ...p, claw: addKey(p.claw, { id, ts: ctx.now(), sim: true }) })));
         ctx.toast(`🧪 시험 열쇠를 넣었어요 (모두 ${ctx.profile.claw.keys.length}개)`);
-      } }, '🧪 인형뽑기 시험 열쇠 넣기'),
+      } }, '🧪 랜덤박스 시험 열쇠 넣기'),
       h('button', { onclick: () => {
         ctx.update((st) => updateActiveProfile(st, (p) => clearSimData(p, ctx.now())));
         ctx.toast('🧪 거래·기록을 지웠어요');
