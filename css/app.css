@@ -78,7 +78,8 @@ small, .fine { font-size: var(--fs-small); }
 .slot.met { background: var(--c-ok-soft); border: 2px solid var(--c-ok); } .slot.met u { background: var(--c-ok); }
 .slot.now { background: var(--c-surface-2); border: 2px solid var(--c-primary); } .slot.now u { background: var(--c-primary); }
 .walk-stats { position: absolute; top: 8px; left: 8px; right: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; line-height: 1.1; }
-.walk-stats > div { padding: 5px 4px 6px; background: var(--c-surface); border: var(--line); }
+/* 상자 없이 하늘에 숫자만. 구름·하늘 위에서도 읽히게 흰 테두리를 두른다 */
+.walk-stats > div { font-weight: 900; text-shadow: 2px 0px 0 var(--c-surface),-2px 0px 0 var(--c-surface),0px 2px 0 var(--c-surface),0px -2px 0 var(--c-surface),2px 2px 0 var(--c-surface),-2px 2px 0 var(--c-surface),2px -2px 0 var(--c-surface),-2px -2px 0 var(--c-surface); }
 .walk-top .pace { flex: 1; max-width: none; text-align: center; }
 .walk-stats > div > div > b { font-size: 40px; margin-right: 3px; font-variant-numeric: tabular-nums; } .walk-stats small { display: block; } .walk-stats > div:first-child > div > b { color: var(--c-primary); }
 .pace-row { display: grid; grid-template-columns: 60px 1fr 60px; gap: 8px; align-items: center; }

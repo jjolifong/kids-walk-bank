@@ -1,5 +1,5 @@
 {
- "version": "2026-12-30-6258a6a9",
+ "version": "2026-12-30-6278fafc",
  "files": {
   "assets/characters/c01.svg": "3fc49f010d7690702406ad0d09669fdbda5a14b79229c5852241131bd60a6209",
   "assets/characters/c02.svg": "92527ce8438f4b3603287f07e45b62650ef3e144cf20df68f19b86670f74d4cf",
@@ -128,7 +128,7 @@
   "assets/ui/prize-wings.svg": "499962cbea8e6e1d230bb10d27bb356fed24f475c7b3afe0b5b3804e897a7179",
   "assets/ui/scene-catch.svg": "42ecdc66022ae8b35e00895bb47ce929ed882df28b13a3934709169ef4bcbcc0",
   "assets/ui/scene-shut.svg": "81b7b7934ba65f9aec4cc4365f306754391baafe1a917ab0cc34060fa36034a6",
-  "assets/ui/scene-walk.svg": "b15c2746c726e5588e701f40456478e1111027203bcefb3968c5f145dc0c076a",
+  "assets/ui/scene-walk.svg": "905891713d5388416f8ad4708e7f6c5e54e71b6c269691f714e4e068638d7317",
   "assets/ui/scene-win.svg": "246441256ffda4b7813587e2c96696e289a40c02575694735a541c50388ff9a4",
   "assets/ui/shop.svg": "4a10100be6c21b12e8daaebebc4803a6da6791f334616bcd136b272945e6eac7",
   "assets/ui/stamp.svg": "421fa78ab1fa2d1a5c93f4b94310a810362a343220490d34ec938e42e20445d3",
@@ -139,7 +139,7 @@
   "assets/ui/trail-far.svg": "3f414da3759fe7150589206745b0d5c101c55832ee1d77b485e25051dc7e1e14",
   "assets/ui/trail-ground.svg": "2030840bf6399ca6665222b206ea847b908af16021ee950f2f889832e4cf782e",
   "assets/ui/trail-hill.svg": "c05e54b4bee1d2a9bf55781a4a8597aec2cad8a9a299c67fb6436968439dcede",
-  "css/app.css": "5c27a72d6eea5af6b2f806099fd70347ebdb97200b364cd2cc7aa76766bcd51c",
+  "css/app.css": "286b62ca1ac75cd106ac91e684fd6f371bdbf6495b59faefe160874df9a7d830",
   "css/tokens.css": "6f54453f08358170c1444b62ea8672d2259bfc19b7082da57339ea57476501c0",
   "css/toy.css": "fb132622abc7552b9ac28c6a26c1d42307499ecfe21461553b0df2d476323c13",
   "index.html": "3496b9340131631aa3d0517798c76d115537baa08c6ed2477e7e04ca420aafa4",
