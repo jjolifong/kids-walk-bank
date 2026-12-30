@@ -35,9 +35,9 @@ test('확률이 전부 0이면 오류', () => {
   assert.throws(() => rollRarity(() => 0.5, { common: 0, rare: 0, legend: 0 }));
 });
 
-test('캐릭터 풀: 흔함6·희귀4·전설2, id 중복 없음, 기본 확률 합 1', () => {
+test('캐릭터 풀: 흔함6·희귀10·전설8, id 중복 없음, 기본 확률 합 1', () => {
   const by = (r) => CHARACTER_POOL.filter((c) => c.rarity === r).length;
-  assert.deepEqual([by('common'), by('rare'), by('legend')], [6, 4, 2]);
+  assert.deepEqual([by('common'), by('rare'), by('legend')], [6, 10, 8]);
   assert.equal(new Set(CHARACTER_POOL.map((c) => c.id)).size, CHARACTER_POOL.length);
   const sum = Object.values(DEFAULTS.rarityChances).reduce((a, b) => a + b, 0);
   assert.ok(Math.abs(sum - 1) < 1e-9);
