@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { PRIZES, PARTS, defaultLook } from '../js/core/look.js';
 import { heroSvg, W, H } from '../js/ui/hero.js';
+import { CHARACTER_POOL } from '../js/core/characters.js';
 
 test('화면 코드와 스타일이 부르는 그림이 모두 저장소에 있다', () => {
   const css = ['app.css', 'toy.css'].flatMap((f) => [...readFileSync(`css/${f}`, 'utf8').matchAll(/url\(\.\.\/(assets\/[^)]+)\)/g)].map((m) => m[1]));
@@ -11,6 +12,10 @@ test('화면 코드와 스타일이 부르는 그림이 모두 저장소에 있�
   const made = [...PRIZES.map((p) => `prize-${p.id}`), 'box-a', 'box-b', 'box-c', 'menu-claw', 'menu-shop', 'menu-shop-shut', 'menu-book', ...['x', 'y'].flatMap((a) => ['', '-down', '-off'].map((e) => `claw-btn-${a}${e}`)),
     ...['cloud', 'far', 'hill', 'ground'].map((n) => `trail-${n}`), ...['walk', 'pass', 'run', 'tuck', 'jump'].map((p) => `bipi-${p}`)].map((n) => `assets/ui/${n}.svg`);
   for (const f of new Set([...css, ...js, ...made])) assert.ok(existsSync(f), f);
+});
+
+test('예전 그림(굵은 점)도 친구와 랜덤박스 상품이 빠짐없이 있다', () => {
+  for (const f of [...CHARACTER_POOL.flatMap((c) => [`assets/characters/${c.id}.svg`, `assets/characters/old/${c.id}.svg`]), ...PRIZES.map((p) => `assets/ui/old/prize-${p.id}.svg`)]) assert.ok(existsSync(f), f);
 });
 
 test('걷고 뛰는 네 자세가 모든 옷에서 서로 다르고 점판을 벗어나지 않는다', () => {

@@ -45,4 +45,3 @@ export function heroSvg(look, pose = 'front') {
   drawFront(p, look.face, pose, dy);
   return toSvg(px);
 }
-export const heroSrc = (look, pose) => `data:image/svg+xml,${encodeURIComponent(heroSvg(look, pose))}`;

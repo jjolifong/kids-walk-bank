@@ -229,6 +229,7 @@ export function defaultSettings() {
     ruleRev: RULE_REV,
     dailyMissionLimit: DEFAULTS.dailyMissionLimit,
     finderOn: false,             // 카메라 돋보기로 친구 찾기 (부모가 켠다)
+    artStyle: 'new',             // 그림: 'new' 고운 점, 'old' 예전의 굵은 점 (아이가 꾸미기에서 고른다)
     simMode: false,
     soundOn: true,
     voiceOn: true,

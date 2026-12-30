@@ -6,8 +6,7 @@ import { CHARACTER_POOL, RARITY_LABEL } from '../core/characters.js';
 import { PRIZES, lookOf, choosePart } from '../core/look.js';
 import { layoutBoxes, aim, assist, playRound, openPrize, missHint, missingPrizes } from '../core/claw.js';
 import { updateActiveProfile } from '../core/state.js';
-import { heroSrc } from './hero.js';
-import { art, buddyImg, friendImg } from './art.js';
+import { art, buddyImg, friendImg, heroSrc } from './art.js';
 
 const C = DEFAULTS.claw;
 const pct = (n) => `${(n / C.size) * 100}%`;

@@ -117,6 +117,7 @@ button.catch { animation: blink 1s steps(2) infinite; }
 /* 짝꿍 고르기 */
 .buddy-scene { height: 170px; } .buddy-scene .hero { left: 18%; bottom: 28px; height: 138px; } .buddy-scene .buddy { left: 56%; bottom: 30px; height: 100px; }
 button.pick { display: block; padding: 6px 2px; } .pick img { height: 92px; width: 100%; object-fit: contain; } .pick b { display: block; } .pick small { color: var(--c-text-dim); }
+.grid.duo { grid-template-columns: 1fr 1fr; } .pick img.big { height: 150px; } .pick .trio { display: flex; } .pick .trio img { flex: 1; min-width: 0; height: 46px; }
 .pick.on { background: var(--c-gold); } .pick.on small { color: var(--c-ink); }
 
 /* 목록·도감·상점 */
@@ -201,7 +202,7 @@ button.update { width: 100%; background: var(--c-gold); }
 .me-go { flex: none; font-size: 24px; line-height: 1; color: var(--c-primary); }
 .dress-top { position: sticky; top: 0; z-index: 5; background: var(--c-bg); padding-bottom: 6px; display: flex; flex-direction: column; gap: 10px; }
 .dress-top .names { position: absolute; inset: auto 0 4px; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; } .names b { background: var(--c-surface); border: var(--line); padding: 0 7px; font-size: var(--fs-small); }
-.chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; } .chips button { padding: 4px 0; font-size: 17px; min-height: 48px; }
+.chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } .chips button { padding: 4px 0; font-size: 17px; min-height: 48px; }
 .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } .swatches button { min-height: 48px; padding: 0; } .swatches .on { outline: 4px solid var(--c-primary); outline-offset: 2px; }
 .pick.lock { background: var(--c-disabled); } .pick.lock img { opacity: .55; } .pick.lock b { display: flex; justify-content: center; gap: 3px; } .pick.lock .ico { width: 18px; height: 18px; margin: 0; opacity: 1; }
 .level-pair { flex: 1; display: flex; align-items: center; justify-content: center; gap: 24px; } .level-pair img { height: 170px; }

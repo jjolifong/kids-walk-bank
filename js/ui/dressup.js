@@ -1,19 +1,19 @@
-// 꾸미기: [나]는 이름·머리·옷·소품, [짝꿍]은 함께 걸을 짝꿍과 이름. 랜덤박스 상품은 뽑아야 열리고, 나머지는 모두 공짜다. 언제든 바꿀 수 있다.
+// 꾸미기: [나]는 이름·머리·옷·소품·그림(굵은 점과 고운 점), [짝꿍]은 함께 걸을 짝꿍과 이름. 랜덤박스 상품은 뽑아야 열리고, 나머지는 모두 공짜다. 언제든 바꿀 수 있다.
 import { h, show } from './dom.js';
 import { DEFAULTS } from '../core/defaults.js';
 import { COMPANIONS, companionOf, isCompanionOpen, chooseCompanion, renameCompanion } from '../core/companions.js';
 import { PARTS, lookOf, choosePart, renameProfile, isLocked } from '../core/look.js';
 import { levelOf } from '../core/level.js';
 import { updateActiveProfile } from '../core/state.js';
-import { heroSrc } from './hero.js';
 import { km, levelCard } from './level.js';
-import { art, backBar, buddyImg, heroImg, scene } from './art.js';
+import { art, backBar, buddyImg, friendImg, heroImg, heroSrc, isOldArt, scene } from './art.js';
 
 // 한 번에 보여 주는 묶음: 모양 칸과(있으면) 색 칸
 const GROUPS = [
   { label: '이름' },
   { part: 'hair', label: '머리', color: 'hairColor' }, { part: 'outfit', label: '옷', color: 'outfitColor' },
   { part: 'hat', label: '모자' }, { part: 'face', label: '얼굴' }, { part: 'back', label: '등' },
+  { label: '그림', art: true },
 ];
 
 export function dressupScreen(ctx, root, args = {}) {
@@ -48,6 +48,13 @@ export function dressupScreen(ctx, root, args = {}) {
       h('img', { src: heroSrc({ ...look, [part]: o.id }), alt: '' }), h('b', {}, o.name));
   }
 
+  // 그림 고르기: 이 폰의 주인공·꾸미기·상품·도감 친구가 함께 바뀐다
+  function styleCell(old, label, note, look) {
+    const on = isOldArt() === old;
+    return h('button', { class: `cell pick${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick: () => { ctx.update((st) => ({ ...st, settings: { ...st.settings, artStyle: old ? 'old' : 'new' } })); pop(); render(); } },
+      h('img', { class: 'big', src: heroSrc(look, 'front', old), alt: '' }), h('span', { class: 'trio' }, ['c01', 'r01', 'l01'].map((id) => friendImg(id, { old }))), h('b', {}, label), h('small', {}, note));
+  }
+
   function me() {
     const p = ctx.profile; const look = lookOf(p); const { level } = levelOf(p);
     return [
@@ -57,8 +64,9 @@ export function dressupScreen(ctx, root, args = {}) {
         return h('button', { class: on ? 'on' : '', style: { background: c.main }, 'aria-label': `${group.label} 색 ${c.name}`, 'aria-pressed': String(on), onclick: () => { save((x) => choosePart(x, group.color, c.id)); pop(); render(); } });
       })),
       group.part && h('div', { class: 'grid' }, PARTS[group.part].filter((o) => !o.prize || ctx.state.settings.clawOn || ctx.profile.claw.items.some((x) => x.id === o.id)).map((o) => optionCell(o, look, level))),
-      !group.part && nameCard('내 이름 짓기', p.name, !named(p), (text) => { save((x) => renameProfile(x, text)); ctx.toast(`이제 ${ctx.profile.name}!`); }),
-      !group.part && levelCard(ctx),
+      group.art && h('div', { class: 'grid duo' }, styleCell(true, '굵은 점', '예전 그림', look), styleCell(false, '고운 점', '지금 그림', look)),
+      !group.part && !group.art && nameCard('내 이름 짓기', p.name, !named(p), (text) => { save((x) => renameProfile(x, text)); ctx.toast(`이제 ${ctx.profile.name}!`); }),
+      !group.part && !group.art && levelCard(ctx),
     ];
   }
 

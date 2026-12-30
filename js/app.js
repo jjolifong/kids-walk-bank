@@ -15,6 +15,7 @@ import { dressupScreen } from './ui/dressup.js';
 import { clawScreen } from './ui/claw.js';
 import { finderTryScreen } from './ui/finder.js';
 import { createAutoBackup } from './ui/autoBackup.js';
+import { bindArtStyle } from './ui/art.js';
 import { createOffline, retryImages } from './device/offline.js';
 
 const SCREENS = { home: homeScreen, mission: missionScreen, collect: collectScreen, fail: failScreen, bank: bankScreen, collection: collectionScreen, shop: shopScreen, dressup: dressupScreen, claw: clawScreen, finderTry: finderTryScreen, parent: parentScreen };
@@ -53,6 +54,7 @@ function settle() {
   if (paid > 0) ctx.toast(`은행에 이자 +${won(paid)}!`);
 }
 ctx.feedback = createFeedback(() => ctx.state.settings);
+bindArtStyle(() => ctx.state.settings.artStyle);
 ctx.wake = createWakeLock();
 ctx.autoBackup = createAutoBackup(ctx);
 ctx.offline = createOffline({ isWalking: () => ctx.screen === 'mission' });
