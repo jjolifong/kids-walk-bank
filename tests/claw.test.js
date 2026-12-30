@@ -13,7 +13,7 @@ const C = DEFAULTS.claw; const rng = mulberry32(1);
 const withKeys = (n, sim) => { let c = emptyClaw(); for (let i = 0; i < n; i++) c = addKey(c, { id: `k${i}`, ts: i, sim }); return c; };
 
 test('보물 상자: 열쇠 40%·돈 30%·친구 20%·짝꿍 10%, 상한이면 돈 상자만 안 나온다', () => {
-  const count = (o) => { const r = mulberry32(4); const n = { key: 0, money: 0, char: 0, buddy: 0 }; for (let i = 0; i < 100000; i++) { const x = rollSlotReward(r, 0, { pool, keysOn: true, ...o }); if (x.kind === 'pouch') { n[x.key ? 'key' : x.buddy ? 'buddy' : x.charId ? 'char' : 'money']++; if (x.charId) assert.notEqual(pool.find((c) => c.id === x.charId).rarity, 'common'); if (x.key || x.buddy) assert.equal(x.amount, 50); } } return n; };
+  const count = (o) => { const r = mulberry32(4); const n = { key: 0, money: 0, char: 0, buddy: 0 }; for (let i = 0; i < 100000; i++) { const x = rollSlotReward(r, 0, { pool, keysOn: true, ...o }); if (x.kind === 'pouch') { n[x.key ? 'key' : x.buddy ? 'buddy' : x.charId ? 'char' : 'money']++; if (x.charId) assert.notEqual(pool.find((c) => c.id === x.charId).rarity, 'common'); if (x.key || x.buddy) assert.equal(x.amount, 60); } } return n; };
   const near = (n, share) => assert.ok(Math.abs(n / 1e5 - 0.15 * share) < 0.005, `${n} ${share}`); const buddies = ['shark', 'dragon'];
   const a = count({ buddies }); near(a.key, 0.4); near(a.money, 0.3); near(a.char, 0.2); near(a.buddy, 0.1);
   const none = count({}); assert.equal(none.buddy, 0); near(none.char, 0.3); near(none.key, 0.4);
@@ -21,7 +21,7 @@ test('보물 상자: 열쇠 40%·돈 30%·친구 20%·짝꿍 10%, 상한이면 �
   assert.equal(count({ keysOn: false }).key, 0);
 });
 
-test('열쇠 상자가 있어도 7일 최저 3,710원', () => assert.equal(minWeekly(defaultSettings(), 4), 3710));
+test('열쇠 상자가 있어도 7일 최저 3,990원', () => assert.equal(minWeekly(defaultSettings(), 4), 3990));
 
 test('상자 놓기: 개수가 맞고, 판 안에 있고, 서로 겹치지 않는다', () => {
   for (let i = 0; i < 300; i++) {

@@ -16,8 +16,8 @@ export function expandSelection(selection, pool = CHARACTER_POOL) {
 }
 
 /**
- * 견적. 한 벌 세트(흔함+희귀+전설 각 1마리)를 먼저 묶어 +50%, 남은 것 중 같은 등급 3마리씩 +20%.
- * 보너스는 해당 묶음 판매가 합계 기준, 원 단위 내림.
+ * 견적. 한 벌 세트(흔함+희귀+전설 각 1마리)를 먼저 묶고, 남은 것 중 같은 등급 3마리씩 묶는다.
+ * 덤은 한 묶음마다 정해진 금액(원)이고 등급과 상관없다.
  * 반환: { base, bonuses: [{ type: 'fullSet'|'sameRarity', times, amount }], bonusTotal, total }
  */
 export function quoteSale(chars, econ = DEFAULTS.economy) {
@@ -29,18 +29,12 @@ export function quoteSale(chars, econ = DEFAULTS.economy) {
 
   const sets = Math.min(cnt.common, cnt.rare, cnt.legend);
   if (sets > 0) {
-    const amount = Math.floor(sets * (price.common + price.rare + price.legend) * econ.bundleBonus.fullSet + 1e-9);
-    bonuses.push({ type: 'fullSet', times: sets, amount });
+    bonuses.push({ type: 'fullSet', times: sets, amount: sets * econ.bundleBonus.fullSet });
     for (const r of RARITIES) cnt[r] -= sets;
   }
   const k = econ.bundleBonus.sameRarityCount;
-  let groups = 0, sameAmount = 0;
-  for (const r of RARITIES) {
-    const g = Math.floor(cnt[r] / k);
-    groups += g;
-    sameAmount += g * k * price[r] * econ.bundleBonus.sameRarity;
-  }
-  if (groups > 0) bonuses.push({ type: 'sameRarity', times: groups, amount: Math.floor(sameAmount + 1e-9) });
+  const groups = RARITIES.reduce((s, r) => s + Math.floor(cnt[r] / k), 0);
+  if (groups > 0) bonuses.push({ type: 'sameRarity', times: groups, amount: groups * econ.bundleBonus.sameRarity });
 
   const bonusTotal = bonuses.reduce((s, b) => s + b.amount, 0);
   return { base, bonuses, bonusTotal, total: base + bonusTotal };

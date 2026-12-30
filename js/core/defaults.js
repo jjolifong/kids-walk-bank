@@ -113,12 +113,12 @@ export const DEFAULTS = Object.freeze({
 
   // 경제 (계획서 5.1)
   economy: Object.freeze({
-    // 수입은 ① 완주 보너스 ② 상점에서 파는 돈 ③ 가끔 만나는 보물 상자. 같은 거리를 걸은 형제가 운과 속도로 크게 벌어지지 않게 ①을 크게, ②③의 값 차이를 작게 둔다(v2.16). 7일 모두 걸으면 최저 3,710원.
+    // 수입은 ① 완주 보너스 ② 상점에서 파는 돈 ③ 가끔 만나는 보물 상자. 같은 거리를 걸은 형제가 운과 속도로 크게 벌어지지 않게 ①을 크게, ②③의 값 차이를 작게 둔다(v2.16, 값은 v2.20). 7일 모두 걸으면 최저 3,990원.
     finishBonus: 330,           // 목표 거리를 다 걸으면 운과 상관없이 받는 돈
     starBonus: 30,              // 전체 평균 속도의 ⭐ 하나마다 더 받는 돈
     weeklyEarnLimit: 5000,      // 한 주에 벌 수 있는 최대 금액(이자는 따로)
     // 상점은 오늘 미션을 성공한 날만 열린다.
-    sellPrice: Object.freeze({ common: 50, rare: 70, legend: 120 }), // 상점 판매가
+    sellPrice: Object.freeze({ common: 60, rare: 70, legend: 90 }), // 상점 판매가: 희귀할수록 비싸지만 차이는 작게
     // 보물 상자(기록의 이름은 예전 그대로 pouch): 칸마다 이 확률로 친구 대신 나온다. 황금열쇠·돈·친구(희귀나 전설)·짝꿍 가운데 하나가 들었다.
     // 돈은 weight 비율로 뽑는다. 나머지(1 − 세 비율)는 돈. 열쇠와 짝꿍 상자에는 동전도 든다. keyCoins는 7일 최저 금액을 지키려고 가장 싼 친구 값과 같게 둔다.
     pouch: Object.freeze({
@@ -127,15 +127,15 @@ export const DEFAULTS = Object.freeze({
       friendShare: 0.2,         // 친구가 든 비율
       buddyShare: 0.1,          // 아직 안 열린 짝꿍이 든 비율(다 열렸으면 친구가 대신 나온다)
       friendChances: Object.freeze({ common: 0, rare: 0.75, legend: 0.25 }),
-      keyCoins: 50,             // 황금열쇠나 짝꿍과 함께 든 돈
+      keyCoins: 60,             // 황금열쇠나 짝꿍과 함께 든 돈
       amounts: Object.freeze([
-        Object.freeze({ amount: 50, weight: 60 }),
-        Object.freeze({ amount: 100, weight: 30 }),
-        Object.freeze({ amount: 150, weight: 10 }),
+        Object.freeze({ amount: 60, weight: 60 }),
+        Object.freeze({ amount: 70, weight: 30 }),
+        Object.freeze({ amount: 90, weight: 10 }),
       ]),
     }),
-    // 묶음 판매 보너스: 한 번에 같이 팔 때만 적용 (한 벌 세트가 같은 등급 묶음보다 우선)
-    bundleBonus: Object.freeze({ fullSet: 0.2, sameRarity: 0.1, sameRarityCount: 3 }),
+    // 묶음 판매 덤(원): 등급과 상관없이 같은 금액이라 흔한 친구도 모으는 보람이 있다. 한 번에 같이 팔 때만 적용 (한 벌 세트가 같은 등급 묶음보다 우선)
+    bundleBonus: Object.freeze({ fullSet: 40, sameRarity: 20, sameRarityCount: 3 }),
   }),
 
   // 데이터 없이 쓰기 (계획서 v2.11)

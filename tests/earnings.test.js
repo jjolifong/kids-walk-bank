@@ -24,13 +24,13 @@ test('이번 주에 번 돈: 이자·저금·지난주·시뮬레이션은 빼�
 
 test('완주 보너스: 빠를수록 많다', () => assert.deepEqual([0, 1, 2].map((s) => finishBonusFor(s, S)), [330, 360, 390]));
 
-test('기본 설정으로 7일 걸으면 최저 3,710원을 넘는다(한 마리씩 팔아도)', () => {
-  assert.equal(minWeekly(S, 4), 3710);
+test('기본 설정으로 7일 걸으면 최저 3,990원을 넘는다(한 마리씩 팔아도)', () => {
+  assert.equal(minWeekly(S, 4), 3990);
   const rng = mulberry32(3); const price = (id) => DEFAULTS.economy.sellPrice[CHARACTER_POOL.find((c) => c.id === id).rarity];
   for (let w = 0; w < 5000; w++) {
     let sum = 0;
     for (let d = 0; d < 7; d++) { sum += finishBonusFor(0, S); for (let i = 0; i < 4; i++) { const x = rollSlotReward(rng, 0, { pool: CHARACTER_POOL }); sum += x.amount ?? price(x.charId); } }
-    assert.ok(sum >= 3710, String(sum));
+    assert.ok(sum >= 3990, String(sum));
   }
   assert.equal(minWeekly({ ...S, weeklyEarnLimit: 2000 }, 4), 2000);
 });

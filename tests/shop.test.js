@@ -3,20 +3,21 @@ import assert from 'node:assert/strict';
 import { expandSelection, quoteSale, validateSelection, applySale, vanishing } from '../js/core/shop.js';
 import { DEFAULTS } from '../js/core/defaults.js';
 
-// 묶음 보너스 계산은 가격표와 무관하므로 계산이 쉬운 고정 가격표(50/150/500, 세트 50%·같은 등급 20%)로 검증한다.
-const FIXED = { ...DEFAULTS.economy, sellPrice: { common: 50, rare: 150, legend: 500 }, bundleBonus: { fullSet: 0.5, sameRarity: 0.2, sameRarityCount: 3 } };
+// 묶음 보너스 계산은 가격표와 무관하므로 계산이 쉬운 고정 가격표(50/150/500, 세트 350원·같은 등급 30원)로 검증한다.
+const FIXED = { ...DEFAULTS.economy, sellPrice: { common: 50, rare: 150, legend: 500 }, bundleBonus: { fullSet: 350, sameRarity: 30, sameRarityCount: 3 } };
 const q = (sel) => quoteSale(expandSelection(sel), FIXED);
 // c01 흔함 50, r01 희귀 150, l01 전설 500
 
-test('현재 기본 가격표는 50/70/120, 세트 +20%·같은 등급 +10%', () => {
-  assert.deepEqual({ ...DEFAULTS.economy.sellPrice }, { common: 50, rare: 70, legend: 120 });
-  assert.equal(quoteSale(expandSelection({ l01: 1 })).total, 120);
-  assert.equal(quoteSale(expandSelection({ c01: 1, r01: 1, l01: 1 })).total, 288);
+test('현재 기본 가격표는 60/70/90, 세트 +40원·같은 등급 +20원', () => {
+  assert.deepEqual({ ...DEFAULTS.economy.sellPrice }, { common: 60, rare: 70, legend: 90 });
+  assert.equal(quoteSale(expandSelection({ l01: 1 })).total, 90);
+  assert.equal(quoteSale(expandSelection({ c01: 1, r01: 1, l01: 1 })).total, 260);
+  for (const id of ['c01', 'r01', 'l01']) assert.equal(quoteSale(expandSelection({ [id]: 3 })).bonusTotal, 20);   // 흔한 친구도 덤은 똑같다
 });
 
-test('하루 4마리 최대 판매액은 516원 (전설 4마리 + 같은 등급 묶음 보너스)', () => {
+test('하루 4마리 최대 판매액은 380원 (전설 4마리 + 같은 등급 묶음 보너스)', () => {
   const chars = expandSelection({ l01: 2, l02: 2 });
-  assert.equal(quoteSale(chars).total, 516);
+  assert.equal(quoteSale(chars).total, 380);
 });
 
 test('한 마리: 보너스 없음', () => {
@@ -24,7 +25,7 @@ test('한 마리: 보너스 없음', () => {
   assert.equal(q({ l01: 1 }).total, 500);
 });
 
-test('서로 다른 흔함 3마리 = 같은 등급 묶음 +20% (150 → 180)', () => {
+test('서로 다른 흔함 3마리 = 같은 등급 묶음 +30원 (150 → 180)', () => {
   const r = q({ c01: 1, c02: 1, c03: 1 });
   assert.equal(r.base, 150); assert.equal(r.bonusTotal, 30); assert.equal(r.total, 180);
   assert.deepEqual(r.bonuses, [{ type: 'sameRarity', times: 1, amount: 30 }]);
@@ -34,14 +35,14 @@ test('같은 캐릭터 3마리도 같은 등급 묶음', () => assert.equal(q({ 
 
 test('2마리는 보너스 없음', () => assert.equal(q({ c01: 2 }).bonusTotal, 0));
 
-test('한 벌 세트(흔함+희귀+전설) = +50% (700 → 1050)', () => {
+test('한 벌 세트(흔함+희귀+전설) = +350원 (700 → 1050)', () => {
   const r = q({ c01: 1, r01: 1, l01: 1 });
   assert.equal(r.base, 700); assert.equal(r.bonusTotal, 350); assert.equal(r.total, 1050);
   assert.deepEqual(r.bonuses.map((b) => b.type), ['fullSet']);
 });
 
 test('한 벌 세트가 먼저, 남은 것으로 같은 등급 묶음: 흔함4+희귀1+전설1', () => {
-  // 세트 1벌(700×0.5=350) + 남은 흔함 3마리(150×0.2=30)
+  // 세트 1벌(350) + 남은 흔함 3마리(30)
   const r = q({ c01: 2, c02: 2, r01: 1, l01: 1 });
   assert.equal(r.base, 4 * 50 + 150 + 500);
   assert.equal(r.bonusTotal, 380);
@@ -54,7 +55,7 @@ test('세트 2벌 + 남는 것 없음', () => {
   assert.equal(r.total, 1400 + 700);
 });
 
-test('희귀 3마리는 보너스 90(450×0.2) 내림 처리 없이 정확', () => assert.equal(q({ r01: 1, r02: 1, r03: 1 }).bonusTotal, 90));
+test('같은 등급 두 묶음은 덤도 두 번', () => assert.equal(q({ c01: 3, r01: 1, r02: 1, r03: 1 }).bonusTotal, 60));
 
 test('빈 선택은 0원', () => assert.equal(quoteSale([]).total, 0));
 

@@ -70,10 +70,10 @@ test('⭐⭐는 전설이 더 자주 나온다 (10만 번 추첨)', () => {
 import { rollSlotReward, rollPouchAmount } from '../js/core/spawn.js';
 import { CHARACTER_POOL as POOL } from '../js/core/characters.js';
 
-test('돈 주머니: 금액은 50/100/150만, 비율 60/30/10', () => {
-  const rng = mulberry32(11); const cnt = { 50: 0, 100: 0, 150: 0 };
+test('돈 주머니: 금액은 60/70/90만, 비율 60/30/10', () => {
+  const rng = mulberry32(11); const cnt = { 60: 0, 70: 0, 90: 0 };
   for (let i = 0; i < 100000; i++) cnt[rollPouchAmount(rng)]++;
-  assert.ok(Math.abs(cnt[50] / 1e5 - 0.6) < 0.01); assert.ok(Math.abs(cnt[100] / 1e5 - 0.3) < 0.01); assert.ok(Math.abs(cnt[150] / 1e5 - 0.1) < 0.01);
+  assert.ok(Math.abs(cnt[60] / 1e5 - 0.6) < 0.01); assert.ok(Math.abs(cnt[70] / 1e5 - 0.3) < 0.01); assert.ok(Math.abs(cnt[90] / 1e5 - 0.1) < 0.01);
 });
 
 test('칸 보상: 보물 상자는 약 15%, 끄면 0%, 확률 설정을 따른다', () => {
