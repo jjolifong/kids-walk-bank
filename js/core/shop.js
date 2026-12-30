@@ -51,7 +51,7 @@ export function validateSelection(collection, selection) {
   return total > 0 ? { ok: true } : { ok: false, reason: 'empty' };
 }
 
-// 판 뒤의 도감(보유 수량). 0이 되면 항목을 지운다 → 도감에서 실루엣으로 돌아감.
+// 판 뒤의 도감(보유 수량). 0이 되면 항목을 지운다 → 도감에서 숫자가 사라짐.
 export function applySale(collection, selection) {
   const next = { ...collection };
   for (const [id, n] of Object.entries(selection)) {
@@ -62,7 +62,7 @@ export function applySale(collection, selection) {
   return next;
 }
 
-// 판매로 도감에서 사라지게 될 캐릭터 id들 (마지막 한 마리를 파는 경우)
+// 판매로 한 마리도 안 남게 될 캐릭터 id들 (마지막 한 마리를 파는 경우)
 export function vanishing(collection, selection) {
   return Object.entries(selection).filter(([id, n]) => n > 0 && n >= (collection[id] || 0)).map(([id]) => id);
 }

@@ -131,7 +131,7 @@ button.pick { display: block; padding: 6px 2px; } .pick img { height: 92px; widt
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .cell { border: var(--line); box-shadow: var(--shadow); padding: 6px 2px; text-align: center; line-height: 1.25; }
 .cell img { width: 88%; margin: 0 auto 2px; } .cell small { display: block; }
-.cell.locked { background: var(--c-surface); box-shadow: none; border: 2px dashed var(--c-text-dim); } .cell.locked img { filter: brightness(0) opacity(.3); }
+.cell.dex { position: relative; } .cell.dex:not([class*='bg-']) { background: var(--c-surface); box-shadow: none; } .cell .num { position: absolute; top: -7px; right: -5px; min-width: 32px; padding: 1px 6px; border: var(--line); border-radius: 16px; background: var(--c-gold); font-style: normal; font-weight: 900; font-size: 19px; }
 .shop-scene { height: 210px; }
 .shop-who { display: flex; gap: 6px; align-items: center; } .shop-who img { width: 56px; }
 .shop-row { padding: 8px; gap: 4px; font-size: 17px; }

@@ -178,6 +178,7 @@ export function bankScreen(ctx, root) {
   return () => clearTimeout(stampTimer);
 }
 
+// 도감: 모든 친구의 그림과 이름을 처음부터 보여 주고, 가진 친구에는 몇 마리인지 숫자를 단다
 export function collectionScreen(ctx, root) {
   const p = ctx.profile;
   push(root,
@@ -185,11 +186,10 @@ export function collectionScreen(ctx, root) {
     say(ctx, `${CHARACTER_POOL.length}마리 중 ${Object.keys(p.collection).length}마리 모았어!`, 'cheer'),
     h('div', { class: 'grid' }, CHARACTER_POOL.map((c) => {
       const n = p.collection[c.id] || 0;
-      return h('div', { class: `cell ${n ? `bg-${c.rarity}` : 'locked'}` },
-        friendImg(c.id, { hidden: !n }),
-        h('b', {}, n ? c.name : '???'),
-        h('small', { class: `rarity-${c.rarity}` }, RARITY_LABEL[c.rarity]),
-        n > 1 && h('small', { class: 'dim' }, `${n}마리`));
+      return h('div', { class: `cell dex ${n ? `bg-${c.rarity}` : ''}` },
+        friendImg(c.id), n > 0 && h('i', { class: 'num', 'aria-label': `${n}마리` }, n),
+        h('b', {}, c.name),
+        h('small', { class: `rarity-${c.rarity}` }, RARITY_LABEL[c.rarity]));
     })),
   );
 }

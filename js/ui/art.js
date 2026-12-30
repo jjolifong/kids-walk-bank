@@ -18,9 +18,9 @@ export function art(name, size, cls = '') {
   const dir = isOldArt() && name.startsWith('prize-') ? 'assets/ui/old' : 'assets/ui';
   return h('img', { src: `${dir}/${name}.svg`, alt: '', class: size ? `ico ${cls}` : cls, ...(size ? { width: size, height: size } : {}) });
 }
-// 친구 그림. hidden이면 아직 못 만난 친구라 이름을 알려 주지 않는다.
-export function friendImg(id, { cls = '', hidden = false, old = isOldArt() } = {}) {
-  return h('img', { src: `assets/characters/${old ? 'old/' : ''}${id}.svg`, alt: hidden ? '아직 못 만난 친구' : nameOf(id), class: cls });
+// 친구 그림
+export function friendImg(id, { cls = '', old = isOldArt() } = {}) {
+  return h('img', { src: `assets/characters/${old ? 'old/' : ''}${id}.svg`, alt: nameOf(id), class: cls });
 }
 export function starRow(n, size = 18) {
   return h('span', { class: 'stars', role: 'img', 'aria-label': `별 ${n}개` }, Array.from({ length: n }, () => art('star', size)));

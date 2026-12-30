@@ -26,7 +26,7 @@ export function shopScreen(ctx, root) {
   const leftNow = () => earnLeft(ctx.profile.ledger, ctx.now(), weeklyEarnLimit, simNow());
   const cheapest = Math.min(...Object.values(DEFAULTS.economy.sellPrice));
   let sel = {};            // { 캐릭터id: 팔 수량 }
-  let armed = false;       // 도감에서 사라지는 판매의 확인 단계
+  let armed = false;       // 마지막 한 마리를 파는 확인 단계
 
   function render() {
     const col = ctx.profile.collection;
@@ -74,7 +74,7 @@ export function shopScreen(ctx, root) {
         h('div', { class: 'entry' }, h('span', {}, `기본 ${chars.length}마리`), h('b', {}, won(quote.base))),
         quote.bonuses.map((b) => h('div', { class: 'entry' }, h('span', {}, `${BONUS_LABEL[b.type]} ×${b.times}`), h('b', { class: 'amt in' }, `+${won(b.amount)}`))),
         h('div', { class: 'entry' }, h('b', {}, '받을 돈'), h('b', { class: 'amt in' }, won(quote.total)))),
-      armed && h('div', { class: 'banner' }, gone.map((id) => friendImg(id, { cls: 'mini' })), h('div', {}, '마지막 한 마리야. 팔면 도감에서 사라져!')),
+      armed && h('div', { class: 'banner' }, gone.map((id) => friendImg(id, { cls: 'mini' })), h('div', {}, '마지막 한 마리야. 팔면 한 마리도 안 남아!')),
       sellBtn,
     );
   }

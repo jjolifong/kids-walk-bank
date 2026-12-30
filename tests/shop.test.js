@@ -70,7 +70,7 @@ test('검증: 가진 수량 초과·음수·빈 선택은 거부', () => {
   assert.equal(validateSelection(col, { c01: 0 }).reason, 'empty');
 });
 
-test('판매 후 도감: 수량 감소, 0이면 항목 삭제(실루엣), 원본 불변', () => {
+test('판매 후 도감: 수량 감소, 0이면 항목 삭제, 원본 불변', () => {
   const col = Object.freeze({ c01: 2, r01: 1 });
   const next = applySale(col, { c01: 1, r01: 1 });
   assert.deepEqual(next, { c01: 1 });
