@@ -5,9 +5,9 @@
 <div class="g" id="g"></div>
 <script type="module">
 import { heroSvg } from '/js/ui/hero.js'; import { oldHeroSvg } from '/js/ui/heroOld.js'; import { defaultLook } from '/js/core/look.js';
-const A=[['dog','댕댕이',75],['hedgehog','고슴도치',49]];const g=document.getElementById('g');const all=[];
-for(const [id,name,x] of A)for(const old of [false,true]){const d=document.createElement('div');d.innerHTML=`<h2>${name} · ${old?'굵은 점':'고운 점'}</h2><div class=s></div><div class=p>${['stand','cheer'].map(p=>`<img src="companions_walk/${old?'old/':''}${id}-${p}.svg">`).join('')}</div>`;g.append(d);
-const s=d.querySelector('.s');const hero={},pet={};for(const p of ['walk','pass','run','tuck']){const h=new Image();h.src='data:image/svg+xml,'+encodeURIComponent((old?oldHeroSvg:heroSvg)(defaultLook(),p));h.style='height:144px;left:200px;bottom:12px';const b=new Image();b.src=`companions_walk/${old?'old/':''}${id}-${p}.svg`;b.style=`height:${x}px;left:${165-x}px;bottom:12px`;hero[p]=h;pet[p]=b;s.append(h,b);}all.push([hero,pet]);}
+const A=[['dog','댕댕이',78,0],['cat','고양이',68,0],['hedgehog','고슴도치',52,0],['croc','아기 악어',101,0],['reindeer','아기 순록',111,0],['dragon','아기 용',107,0],['shark','상어',95,29],['eagle','독수리',86,50]];const g=document.getElementById('g');const all=[];
+for(const [id,name,x,up] of A)for(const old of [false,true]){const d=document.createElement('div');d.innerHTML=`<h2>${name} · ${old?'굵은 점':'고운 점'}</h2><div class=s></div><div class=p>${['stand','cheer'].map(p=>`<img src="../../assets/companions/${old?'old/':''}${id}-${p}.svg">`).join('')}</div>`;g.append(d);
+const s=d.querySelector('.s');const hero={},pet={};for(const p of ['walk','pass','run','tuck']){const h=new Image();h.src='data:image/svg+xml,'+encodeURIComponent((old?oldHeroSvg:heroSvg)(defaultLook(),p));h.style='height:144px;left:200px;bottom:12px';const b=new Image();b.src=`../../assets/companions/${old?'old/':''}${id}-${p}.svg`;b.style=`height:${x}px;left:${165-x}px;bottom:${12+up}px`;hero[p]=h;pet[p]=b;s.append(h,b);}all.push([hero,pet]);}
 let n=0;const still=new URLSearchParams(location.search).get('pose');
 const show=(o,p,up)=>{for(const k in o){o[k].style.visibility=k===p?'visible':'hidden';o[k].style.transform=`translateY(${-up}px)`}};
 function step(){const run=n%60>40;const a=n%2;n++;const hp=run?(a?'run':'tuck'):(a?'walk':'pass');const bp=run?(a?'tuck':'run'):(a?'pass':'walk');for(const [h,b] of all){show(h,still||hp,0);show(b,still||bp,run&&!a?4:0)}setTimeout(step,run?125:230)}step();

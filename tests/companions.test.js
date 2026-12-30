@@ -9,7 +9,8 @@ import { levelOf } from '../js/core/level.js';
 const P = createProfile('p1', '용사', '');
 
 test('처음에는 비피, 고르면 바뀌고 다른 칸은 그대로', () => {
-  assert.deepEqual(companionOf(P), { id: 'bipi', name: '비피', defaultName: '비피' });
+  const { id, name, defaultName } = companionOf(P); assert.deepEqual({ id, name, defaultName }, { id: 'bipi', name: '비피', defaultName: '비피' });
+  for (const c of COMPANIONS) { const { size } = companionOf(P, c.id); assert.ok(size > 0.3 && size < 0.9, c.id); }   // 주인공보다 작다
   const q = chooseCompanion(P, 'cat');
   assert.equal(companionOf(q).name, '고양이');
   assert.deepEqual({ ...q, companion: null }, { ...P, companion: null });

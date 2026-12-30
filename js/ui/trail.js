@@ -1,6 +1,6 @@
 // 홈의 움직이는 그림: 주인공과 짝꿍이 나란히 걷다가 가끔 뛰고, 뒤 풍경이 지나간다. 오늘 다 걸었으면 멈춰서 기뻐한다.
 import { h } from './dom.js';
-import { buddyImg, heroImg } from './art.js';
+import { buddyImg, heroImg, setSize } from './art.js';
 
 const DOT = 4.5;                                              // 그림 속 점 하나의 크기(px). css/toy.css의 --d와 같다
 const LAYERS = [['cloud', 120], ['far', 70], ['hill', 26], ['ground', 9]];   // 뒤에서 앞으로, 한 바퀴 도는 시간(초)
@@ -26,6 +26,7 @@ export function createTrail(ctx, { done = false, line, runLine = line, onHero, o
   };
   const hero = actor('hero', '나 꾸미기', onHero, done ? ['front'] : GAIT, (p) => heroImg(ctx, p));
   const buddy = actor('buddy', '짝꿍 바꾸기', onBuddy, done ? ['jump'] : GAIT, (p) => buddyImg(ctx, p));
+  setSize(buddy.el, ctx, done ? 'jump' : 'walk');
   const words = h('div', {}, line);
   const el = h('div', { class: 'trail' }, layers, [14, 19, 52, 56].map((x) => h('i', { class: 'puff', style: { left: `${x}%` } })),
     buddy.el, hero.el, h('div', { class: 'nine bub' }, words), extra);

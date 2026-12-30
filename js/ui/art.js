@@ -28,12 +28,19 @@ export function starRow(n, size = 18) {
 export const heroSrc = (look, pose, old = isOldArt()) => `data:image/svg+xml,${encodeURIComponent((old ? oldHeroSvg : heroSvg)(look, pose))}`;
 // 내 캐릭터 그림(꾸민 모습). pose: front | walk | pass | run | tuck
 export const heroImg = (ctx, pose, cls = '') => h('img', { src: heroSrc(lookOf(ctx.profile), pose), alt: '', class: cls });
-// 짝꿍 그림. pose: face | wave | walk | pass | run | tuck | cheer | jump | bank. 동물 친구는 동작이 셋이라 가까운 것으로 바꾼다.
+// 짝꿍 그림. pose: face | wave | walk | pass | run | tuck | cheer | jump | bank. 동물 친구는 동작이 여섯이라 가까운 것으로 바꾼다.
+// --s(주인공 그림 높이에 대한 크기)와 --up(떠 있는 높이)은 주인공과 나란히 나오는 화면의 스타일이 쓴다.
 const POSE = { walk: 'walk', pass: 'pass', run: 'run', tuck: 'tuck', cheer: 'cheer', jump: 'cheer' };
+const MOVES = ['walk', 'pass', 'run', 'tuck'];
+export function setSize(el, ctx, pose, id) {
+  const { size, fly = 0, perch } = companionOf(ctx.profile, id);
+  el.style.setProperty('--s', size); el.style.setProperty('--up', perch && !MOVES.includes(pose) ? 0 : fly);
+}
 export function buddyImg(ctx, pose, cls = '', id = undefined) {
   const c = companionOf(ctx.profile, id);
-  const bipi = c.id === 'bipi';
-  return h('img', { src: bipi ? `assets/ui/bipi-${pose}.svg` : `assets/companions/${c.id}-${POSE[pose] || 'stand'}.svg`, alt: '', class: `${cls}${bipi && pose === 'face' ? '' : ' animal'}` });
+  const bipi = c.id === 'bipi'; const old = isOldArt() ? 'old/' : '';
+  const img = h('img', { src: bipi ? `assets/ui/${old}bipi-${pose}.svg` : `assets/companions/${old}${c.id}-${POSE[pose] || 'stand'}.svg`, alt: '', class: `${cls}${bipi && pose === 'face' ? '' : ' animal'}` });
+  setSize(img, ctx, pose, id); return img;
 }
 // 짝꿍이 하는 말
 export function say(ctx, text, pose = 'face') {

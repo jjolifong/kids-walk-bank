@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { PRIZES, PARTS, defaultLook } from '../js/core/look.js';
 import { heroSvg, W, H } from '../js/ui/hero.js';
 import { CHARACTER_POOL } from '../js/core/characters.js';
+import { COMPANIONS } from '../js/core/companions.js';
 
 test('화면 코드와 스타일이 부르는 그림이 모두 저장소에 있다', () => {
   const css = ['app.css', 'toy.css'].flatMap((f) => [...readFileSync(`css/${f}`, 'utf8').matchAll(/url\(\.\.\/(assets\/[^)]+)\)/g)].map((m) => m[1]));
@@ -16,6 +17,13 @@ test('화면 코드와 스타일이 부르는 그림이 모두 저장소에 있�
 
 test('예전 그림(굵은 점)도 친구와 랜덤박스 상품이 빠짐없이 있다', () => {
   for (const f of [...CHARACTER_POOL.flatMap((c) => [`assets/characters/${c.id}.svg`, `assets/characters/old/${c.id}.svg`]), ...PRIZES.map((p) => `assets/ui/old/prize-${p.id}.svg`)]) assert.ok(existsSync(f), f);
+});
+
+test('모든 짝꿍은 두 그림(고운 점·굵은 점)에 자세가 빠짐없이 있다', () => {
+  for (const { id } of COMPANIONS) for (const old of ['', 'old/']) {
+    const list = id === 'bipi' ? ['walk', 'pass', 'run', 'tuck', 'cheer', 'jump', 'wave', 'face', 'bank'].map((p) => `assets/ui/${old}bipi-${p}.svg`) : ['walk', 'pass', 'run', 'tuck', 'stand', 'cheer'].map((p) => `assets/companions/${old}${id}-${p}.svg`);
+    for (const f of list) { assert.ok(existsSync(f), f); assert.doesNotMatch(readFileSync(f, 'utf8'), /<script|<text|href|foreignObject/, f); }
+  }
 });
 
 test('걷고 뛰는 네 자세가 모든 옷에서 서로 다르고 점판을 벗어나지 않는다', () => {
